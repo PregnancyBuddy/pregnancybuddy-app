@@ -19,3 +19,15 @@ ios/Pods/
 .vscode/
 .DS_Store
 Thumbs.db
+# Expo / React Native
+web-build/
+expo-env.d.ts
+.kotlin/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+npm-debug.*
+yarn-error.*
