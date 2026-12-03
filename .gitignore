@@ -31,3 +31,14 @@ expo-env.d.ts
 *.orig.*
 npm-debug.*
 yarn-error.*
+# Python backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
