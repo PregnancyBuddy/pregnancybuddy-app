@@ -1,3 +1,4 @@
+"""Planning endpoints: pregnancy week and trimester (later: tasks, reminders)."""
 import uuid
 from datetime import date
 
@@ -13,6 +14,11 @@ router = APIRouter(prefix="/pregnancies", tags=["planning"])
 
 @router.get("/{pregnancy_id}/week")
 def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Return the current pregnancy week and trimester.
+
+    Uses due_date, or calculates it from last_period_date.
+    404 if the pregnancy does not exist, 422 if it has no dates or has not started yet.
+    """
     pregnancy = db.get(Pregnancy, pregnancy_id)
     if pregnancy is None:
         raise HTTPException(status_code=404, detail="Pregnancy not found")

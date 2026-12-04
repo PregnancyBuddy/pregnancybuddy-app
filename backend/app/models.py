@@ -1,3 +1,8 @@
+"""Database tables (SQLAlchemy models).
+
+After changing this file, create a new Alembic migration:
+    docker compose exec api alembic revision --autogenerate -m "<what changed>"
+"""
 import uuid
 from datetime import date, datetime
 
@@ -8,6 +13,8 @@ from app.database import Base
 
 
 class User(Base):
+    """Everyone who uses the app: pregnant women, partners, helpers, midwives, admins."""
+
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -27,6 +34,8 @@ class User(Base):
 
 
 class Pregnancy(Base):
+    """One pregnancy of a user. The planning engine starts from due_date."""
+
     __tablename__ = "pregnancies"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -43,6 +52,8 @@ class Pregnancy(Base):
 
 
 class TaskRule(Base):
+    """Template task for everyone, e.g. "Book the 20-week ultrasound" in weeks 18-22."""
+
     __tablename__ = "task_rules"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -56,6 +67,8 @@ class TaskRule(Base):
 
 
 class UserTask(Base):
+    """A task_rule applied to one user, with a real deadline date."""
+
     __tablename__ = "user_tasks"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
