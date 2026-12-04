@@ -3,8 +3,10 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.routers import planning
 
 app = FastAPI(title="PregnancyBuddy API")
+app.include_router(planning.router)
 
 
 @app.get("/health")
