@@ -18,12 +18,27 @@ def last_period_from_due_date(due_date: date) -> date:
     return due_date - timedelta(days=PREGNANCY_DAYS)
 
 
+def days_pregnant(due_date: date, today: date) -> int:
+    """Number of days since the first day of the last period."""
+    days = (today - last_period_from_due_date(due_date)).days
+    if days < 0:
+        raise ValueError("today is before the start of the pregnancy")
+    return days
+
+
+def days_left(due_date: date, today: date) -> int:
+    """Days until the due date (0 on or after the due date)."""
+    return max((due_date - today).days, 0)
+
+
+def progress(due_date: date, today: date) -> int:
+    """Pregnancy progress in percent (0-100), for the progress circle in the app."""
+    return min(round(days_pregnant(due_date, today) * 100 / PREGNANCY_DAYS), 100)
+
+
 def pregnancy_week(due_date: date, today: date) -> int:
     """Number of completed weeks of pregnancy on a given day."""
-    days_pregnant = (today - last_period_from_due_date(due_date)).days
-    if days_pregnant < 0:
-        raise ValueError("today is before the start of the pregnancy")
-    return days_pregnant // 7
+    return days_pregnant(due_date, today) // 7
 
 
 def trimester(week: int) -> int:

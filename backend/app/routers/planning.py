@@ -7,14 +7,21 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Pregnancy
-from app.planning import due_date_from_last_period, pregnancy_week, trimester
+from app.planning import (
+    days_left,
+    days_pregnant,
+    due_date_from_last_period,
+    pregnancy_week,
+    progress,
+    trimester,
+)
 
 router = APIRouter(prefix="/pregnancies", tags=["planning"])
 
 
 @router.get("/{pregnancy_id}/week")
 def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)):
-    """Return the current pregnancy week and trimester.
+    """Return the current pregnancy week, trimester and progress.
 
     Uses due_date, or calculates it from last_period_date.
     404 if the pregnancy does not exist, 422 if it has no dates or has not started yet.
@@ -31,8 +38,9 @@ def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)):
             status_code=422, detail="Pregnancy has no due date or last period date"
         )
 
+    today = date.today()
     try:
-        week = pregnancy_week(due_date, date.today())
+        week = pregnancy_week(due_date, today)
     except ValueError:
         raise HTTPException(status_code=422, detail="Pregnancy has not started yet")
 
@@ -41,4 +49,7 @@ def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)):
         "due_date": due_date,
         "week": week,
         "trimester": trimester(week),
+        "days_pregnant": days_pregnant(due_date, today),
+        "days_left": days_left(due_date, today),
+        "progress": progress(due_date, today),
     }

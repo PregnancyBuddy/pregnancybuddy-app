@@ -3,9 +3,12 @@ from datetime import date, timedelta
 import pytest
 
 from app.planning import (
+    days_left,
+    days_pregnant,
     due_date_from_last_period,
     last_period_from_due_date,
     pregnancy_week,
+    progress,
     task_deadline,
     task_start,
     trimester,
@@ -52,3 +55,21 @@ def test_task_window_for_ultrasound_weeks_11_to_13():
     assert pregnancy_week(DUE_DATE, start) == 11
     assert pregnancy_week(DUE_DATE, deadline) == 13
     assert pregnancy_week(DUE_DATE, deadline + timedelta(days=1)) == 14
+
+
+def test_days_pregnant_and_days_left_on_first_day():
+    assert days_pregnant(DUE_DATE, LAST_PERIOD) == 0
+    assert days_left(DUE_DATE, LAST_PERIOD) == 280
+
+
+def test_days_left_is_0_after_due_date():
+    assert days_left(DUE_DATE, DUE_DATE) == 0
+    assert days_left(DUE_DATE, DUE_DATE + timedelta(days=5)) == 0
+
+
+@pytest.mark.parametrize(
+    "days, expected",
+    [(0, 0), (101, 36), (140, 50), (280, 100), (290, 100)],
+)
+def test_progress(days, expected):
+    assert progress(DUE_DATE, LAST_PERIOD + timedelta(days=days)) == expected
