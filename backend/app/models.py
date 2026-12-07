@@ -6,7 +6,18 @@ After changing this file, create a new Alembic migration:
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -63,6 +74,7 @@ class TaskRule(Base):
     week_to: Mapped[int] = mapped_column(Integer)
     after_birth: Mapped[bool] = mapped_column(Boolean, default=False)
     remind_after_days: Mapped[int | None] = mapped_column(Integer)
+    source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))  # where the info comes from
     approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
 
 
@@ -80,3 +92,40 @@ class UserTask(Base):
 
     user: Mapped["User"] = relationship(back_populates="tasks")
     task_rule: Mapped["TaskRule"] = relationship()
+
+
+class Source(Base):
+    """A trusted source for content, e.g. a guideline of Kind en Gezin.
+
+    Shared with the chatbot (Marwan): the app and the chatbot only show
+    information that comes from one of these sources.
+    """
+
+    __tablename__ = "sources"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    partner: Mapped[str] = mapped_column(String(100))  # e.g. "Kind en Gezin"
+    guideline_name: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str | None] = mapped_column(String(500))
+
+
+class WeekInfo(Base):
+    """Information shown for one pregnancy week in one language (baby and body).
+
+    Example: week 14 in Dutch -> the baby is the size of a lemon, 8.7 cm.
+    Content is only shown in the app once a midwife approved it (approved_by).
+    """
+
+    __tablename__ = "week_info"
+    __table_args__ = (UniqueConstraint("week", "language", name="uq_week_info_week_language"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    week: Mapped[int] = mapped_column(Integer)  # 0-42
+    language: Mapped[str] = mapped_column(String(2), default="nl")  # nl or fr
+    fruit: Mapped[str | None] = mapped_column(String(50))  # size comparison, e.g. "lemon"
+    length_cm: Mapped[float | None] = mapped_column(Float)
+    weight_g: Mapped[float | None] = mapped_column(Float)
+    baby_text: Mapped[str | None] = mapped_column(Text)  # how the baby develops this week
+    body_text: Mapped[str | None] = mapped_column(Text)  # what changes in the mother's body
+    source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
