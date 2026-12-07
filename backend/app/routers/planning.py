@@ -15,12 +15,13 @@ from app.planning import (
     progress,
     trimester,
 )
+from app.schemas.planning import PregnancyWeek
 
 router = APIRouter(prefix="/pregnancies", tags=["planning"])
 
 
-@router.get("/{pregnancy_id}/week")
-def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)):
+@router.get("/{pregnancy_id}/week", response_model=PregnancyWeek)
+def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)) -> PregnancyWeek:
     """Return the current pregnancy week, trimester and progress.
 
     Uses due_date, or calculates it from last_period_date.
@@ -44,12 +45,12 @@ def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)):
     except ValueError:
         raise HTTPException(status_code=422, detail="Pregnancy has not started yet")
 
-    return {
-        "pregnancy_id": pregnancy.id,
-        "due_date": due_date,
-        "week": week,
-        "trimester": trimester(week),
-        "days_pregnant": days_pregnant(due_date, today),
-        "days_left": days_left(due_date, today),
-        "progress": progress(due_date, today),
-    }
+    return PregnancyWeek(
+        pregnancy_id=pregnancy.id,
+        due_date=due_date,
+        week=week,
+        trimester=trimester(week),
+        days_pregnant=days_pregnant(due_date, today),
+        days_left=days_left(due_date, today),
+        progress=progress(due_date, today),
+    )
