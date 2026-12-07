@@ -3,7 +3,10 @@
 Every feature has its own router in app/routers/. Only add one
 app.include_router(...) line here per new router.
 """
+import os
+
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -11,6 +14,17 @@ from app.database import get_db
 from app.routers import planning
 
 app = FastAPI(title="PregnancyBuddy API")
+
+# CORS: which web origins may call the API (Expo web runs on localhost:8081).
+# Native apps on a phone do not need CORS. Override with CORS_ORIGINS in .env (comma-separated).
+cors_origins = os.environ.get("CORS_ORIGINS", "http://localhost:8081,http://localhost:19006")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in cors_origins.split(",") if origin.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(planning.router)
 
 
