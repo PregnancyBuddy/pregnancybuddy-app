@@ -129,3 +129,6 @@ class WeekInfo(Base):
     body_text: Mapped[str | None] = mapped_column(Text)  # what changes in the mother's body
     source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))
     approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+
+    # ORM link only (no new column, no migration): week_info.source gives the Source row.
+    source: Mapped["Source | None"] = relationship()

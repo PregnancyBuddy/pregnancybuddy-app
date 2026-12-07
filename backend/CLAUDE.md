@@ -86,7 +86,7 @@ Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-
 - Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`), `user_tasks`, `sources`, `week_info`
 - Planned tables: `organisations`, `buddy_profiles`, `help_requests` (buddies), `follow_links`, `health_settings`,
   `calendar_feeds`, `devices`, `notifications`, `consents`; full schema in the team doc "Databankschema" (version 3)
-- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`)
+- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week)
 - No login yet: `user_id` is sent in the request for now; later it comes from the JWT token (`/me/...` endpoints).
 
 ## Build order (who)
