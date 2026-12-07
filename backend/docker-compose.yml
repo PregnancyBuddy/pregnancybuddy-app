@@ -1,3 +1,7 @@
+# Local development setup: two containers.
+#   api: our FastAPI code (reloads automatically when files in app/ change)
+#   db:  PostgreSQL 16 with pgvector (for the chatbot's RAG)
+# Start: docker compose up -d   Stop: docker compose down (add -v to also delete the data)
 services:
   api:
     build: .
@@ -7,13 +11,13 @@ services:
     depends_on:
       db:
         condition: service_healthy  # wait until PostgreSQL accepts connections
-    volumes:
+    volumes:  # mount the code, so changes are visible without rebuilding
       - ./app:/app/app
       - ./alembic:/app/alembic
       - ./alembic.ini:/app/alembic.ini
       - ./tests:/app/tests
       - ./pytest.ini:/app/pytest.ini
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload  # --reload: restart on code changes
   db:
     image: pgvector/pgvector:pg16
     env_file: .env
@@ -21,6 +25,8 @@ services:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+    # Docker checks every 5 s if PostgreSQL accepts connections;
+    # the api container only starts when the db is healthy.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s

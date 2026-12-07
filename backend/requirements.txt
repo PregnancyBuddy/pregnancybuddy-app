@@ -1,3 +1,6 @@
+# Python packages for the API. Every version is pinned (name==x.y.z) so that
+# everyone, and later Azure, installs exactly the same packages.
+# After changing this file, rebuild the image: docker compose up --build -d
 fastapi==0.165.1
 # Pinned: fastapi 0.165.1 breaks with opentelemetry-api 1.46.0 (get_logger TypeError -> 500 on every route)
 opentelemetry-api==1.45.3
@@ -6,4 +9,4 @@ sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
 alembic==1.20.1
 pytest==9.2.0
-httpx==0.29.0
+httpx==0.29.0  # needed by FastAPI's TestClient for API tests
