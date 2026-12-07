@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.database import SessionLocal
 from app.main import app
-from app.models import Pregnancy, User
+from app.models import Pregnancy, Source, User, WeekInfo
 
 client = TestClient(app)
 
@@ -24,14 +24,14 @@ def make_pregnancy():
     """Create a test user + pregnancy; everything is deleted after the test."""
     created = []
 
-    def _make(due_date=None, last_period_date=None):
+    def _make(due_date=None, last_period_date=None, language="nl"):
         with SessionLocal() as db:
             user = User(
                 id=uuid.uuid4(),
                 email=f"test-{uuid.uuid4()}@pregnancybuddy.test",
                 password_hash="not-a-real-hash",
                 role="pregnant",
-                language="nl",
+                language=language,
                 status="active",
             )
             pregnancy = Pregnancy(
@@ -113,6 +113,107 @@ def test_week_endpoint_without_dates_gives_422(make_pregnancy):
     pregnancy_id = make_pregnancy()
     response = client.get(f"/pregnancies/{pregnancy_id}/week")
     assert response.status_code == 422
+
+
+# --- /week-info ------------------------------------------------------------------
+# We test with week 42 (two weeks after the due date): real content will rarely have
+# a row for that week, so the test rows never clash with the seed data
+# (week + language is unique in week_info).
+
+WEEK_INFO_WEEK = 42
+
+
+def due_date_for_week_42() -> date:
+    """Due date 14 days ago = day 294 of the pregnancy = week 42."""
+    return date.today() - timedelta(days=14)
+
+
+@pytest.fixture
+def make_week_info():
+    """Create a test source + week_info row; everything is deleted after the test."""
+    created = []
+
+    def _make(language="nl", baby_text="Test baby text"):
+        with SessionLocal() as db:
+            source = Source(id=uuid.uuid4(), partner="Test partner", guideline_name="Test guideline")
+            info = WeekInfo(
+                id=uuid.uuid4(),
+                week=WEEK_INFO_WEEK,
+                language=language,
+                fruit="watermeloen",
+                length_cm=51.0,
+                weight_g=3500,
+                baby_text=baby_text,
+                body_text="Test body text",
+                source_id=source.id,
+            )
+            db.add(source)
+            db.flush()  # insert the source first (foreign key)
+            db.add(info)
+            db.commit()
+            created.append((info.id, source.id))
+
+    yield _make
+
+    with SessionLocal() as db:
+        for info_id, source_id in created:
+            db.delete(db.get(WeekInfo, info_id))
+            db.flush()
+            db.delete(db.get(Source, source_id))
+        db.commit()
+
+
+def test_week_info_returns_info_and_source(make_pregnancy, make_week_info):
+    make_week_info(language="nl")
+    pregnancy_id = make_pregnancy(due_date=due_date_for_week_42())
+
+    response = client.get(f"/pregnancies/{pregnancy_id}/week-info")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["week"] == WEEK_INFO_WEEK
+    assert body["language"] == "nl"
+    assert body["fruit"] == "watermeloen"
+    assert body["baby_text"] == "Test baby text"
+    assert body["source"]["partner"] == "Test partner"
+
+
+def test_week_info_uses_language_of_user(make_pregnancy, make_week_info):
+    make_week_info(language="nl", baby_text="Nederlandse tekst")
+    make_week_info(language="fr", baby_text="Texte en fran\u00e7ais")
+    pregnancy_id = make_pregnancy(due_date=due_date_for_week_42(), language="fr")
+
+    response = client.get(f"/pregnancies/{pregnancy_id}/week-info")
+
+    assert response.status_code == 200
+    assert response.json()["language"] == "fr"
+    assert response.json()["baby_text"] == "Texte en fran\u00e7ais"
+
+
+def test_week_info_falls_back_to_dutch(make_pregnancy, make_week_info):
+    # Only a Dutch text exists: a French user gets the Dutch one instead of a 404.
+    make_week_info(language="nl")
+    pregnancy_id = make_pregnancy(due_date=due_date_for_week_42(), language="fr")
+
+    response = client.get(f"/pregnancies/{pregnancy_id}/week-info")
+
+    assert response.status_code == 200
+    assert response.json()["language"] == "nl"
+
+
+def test_week_info_without_info_gives_404(make_pregnancy):
+    # No week_info row for week 42 (we created none).
+    pregnancy_id = make_pregnancy(due_date=due_date_for_week_42())
+
+    response = client.get(f"/pregnancies/{pregnancy_id}/week-info")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == f"No week info for week {WEEK_INFO_WEEK} yet"
+
+
+def test_week_info_unknown_pregnancy_gives_404():
+    response = client.get(f"/pregnancies/{uuid.uuid4()}/week-info")
+    assert response.status_code == 404
 
 
 def test_cors_allows_expo_web():
