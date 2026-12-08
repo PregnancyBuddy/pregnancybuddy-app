@@ -1,0 +1,72 @@
+"""Pregnancy endpoints: create a pregnancy and read it back.
+
+POST /pregnancies       -> the first step in the app (due date or last period)
+GET  /pregnancies/{id}  -> the pregnancy, e.g. for the profile screen
+"""
+import uuid
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models import Pregnancy, User
+from app.planning import due_date_from_last_period
+from app.schemas.pregnancies import PregnancyCreate, PregnancyRead
+
+router = APIRouter(prefix="/pregnancies", tags=["pregnancies"])
+
+
+# --- Helpers ----------------------------------------------------------------------
+
+
+def add_twelve_months(day: date) -> date:
+    """Return the same day one year (12 months) later; 29 February becomes 28 February."""
+    try:
+        return day.replace(year=day.year + 1)
+    except ValueError:
+        return day.replace(year=day.year + 1, day=28)
+
+
+# --- Endpoints --------------------------------------------------------------------
+
+
+@router.post("", response_model=PregnancyRead, status_code=status.HTTP_201_CREATED)
+def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pregnancy:
+    """Create a pregnancy from a due date or from the first day of the last period.
+
+    404 if the user does not exist. 422 (from the schema) if there is no date or both dates.
+    delete_after = due date + 12 months, so the data can be deleted later (privacy).
+    """
+    # 1. Check the user
+    if db.get(User, data.user_id) is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # 2. Work out the due date
+    due_date = data.due_date
+    if due_date is None:
+        due_date = due_date_from_last_period(data.last_period_date)
+
+    # 3. Save the pregnancy
+    pregnancy = Pregnancy(
+        user_id=data.user_id,
+        due_date=due_date,
+        last_period_date=data.last_period_date,
+        status="active",
+        born=False,
+        delete_after=add_twelve_months(due_date),
+    )
+    db.add(pregnancy)
+    db.commit()
+    db.refresh(pregnancy)
+    # TODO: generate the user's tasks here once generate_user_tasks() exists.
+    return pregnancy
+
+
+@router.get("/{pregnancy_id}", response_model=PregnancyRead)
+def get_pregnancy(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)) -> Pregnancy:
+    """Return one pregnancy. 404 if the id does not exist."""
+    pregnancy = db.get(Pregnancy, pregnancy_id)
+    if pregnancy is None:
+        raise HTTPException(status_code=404, detail="Pregnancy not found")
+    return pregnancy

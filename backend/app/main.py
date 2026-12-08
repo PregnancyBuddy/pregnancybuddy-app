@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.routers import planning
+from app.routers import planning, pregnancies
 
 app = FastAPI(title="PregnancyBuddy API")
 
@@ -26,6 +26,7 @@ app.add_middleware(
 )
 
 app.include_router(planning.router)
+app.include_router(pregnancies.router)
 
 
 @app.get("/health")
