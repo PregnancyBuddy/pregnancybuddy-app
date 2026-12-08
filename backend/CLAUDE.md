@@ -1,0 +1,104 @@
+# PregnancyBuddy backend – instructions for AI assistants
+
+This file explains the project and our rules to an AI assistant (Claude Code reads it
+automatically; for other assistants, paste it at the start of the chat).
+Team: Ismael and Hassan (backend), Marwan (chatbot), Rania and Amine (frontend).
+EhB, IT Project TI2, group 6.
+
+## The project
+
+PregnancyBuddy is a mobile app (React Native + Expo) so that no pregnant woman has to manage alone.
+Core (decided 7 Dec 2026, "start small and grow step by step"):
+- **Buddies (main goal)**: recognised people from a non-profit (vzw) who give practical help
+  (groceries, going along to an appointment, household). Never medical advice. Recognition is simulated in the project.
+- **Proactive follow-up**: week, trimester, progress, tasks per week (ultrasounds, vaccines, admin), reminders, iCal feed.
+- **Simple chatbot** (Marwan): only everyday questions (sport, food, sleep, drinking), checked sources, no medical advice.
+- **Follow link**: family and friends get a link to follow along (only follow-up and planning). They are not buddies and have no account.
+- **Basic settings** (allergies, diabetes): optional, encrypted, for professionals.
+- The app never judges how serious a symptom is: alarm signs -> 112/emergency, otherwise midwife, GP or gynaecologist.
+- Later (after the evaluation, with Televitas): teleconsultation. No eHealth integration.
+Health data is sensitive (GDPR): privacy comes first.
+
+## Stack
+
+- Python 3.12, FastAPI, Uvicorn
+- PostgreSQL 16 + pgvector (image `pgvector/pgvector:pg16`), SQLAlchemy 2.0 (`Mapped`/`mapped_column`), psycopg3
+- Alembic (migrations), pytest + FastAPI `TestClient` (tests)
+- Docker Compose locally (`api` + `db`). Later: Azure (Container Apps + Azure Database for PostgreSQL), EU region
+- The chatbot (RAG, Marwan) will live in the same FastAPI app under `/api/v1/chat`
+
+## Folder structure (backend/)
+
+```
+app/
+  main.py          # creates the app, CORS, includes the routers (only one include_router line per router)
+  database.py      # engine, SessionLocal, Base, get_db()
+  models.py        # all tables (SQLAlchemy)
+  planning.py      # planning engine: pure date functions, no database
+  calendar_feed.py # build_ics(): .ics text for the iCal feed (pure, no database)
+  tasks.py         # task_rules -> user_tasks: tasks_to_create() (pure) + generate_user_tasks(db, pregnancy)
+  seed.py          # fixed test data: python -m app.seed
+  routers/         # one file per feature (planning.py + tasks.py + calendar.py = Ismael, pregnancies.py = Hassan)
+  schemas/         # Pydantic request/response schemas, one file per feature
+alembic/versions/  # migrations (never edit an old one)
+tests/             # test_planning.py (pure logic), test_api.py + test_tasks.py + test_calendar.py (use the real db)
+```
+
+## Commands (run in backend/)
+
+```
+docker compose up --build -d                  # start (use --build after requirements.txt changes)
+docker compose exec api alembic upgrade head  # apply migrations
+docker compose exec api python -m app.seed    # test data
+docker compose exec api pytest                # all tests must pass
+docker compose logs api --tail 30             # see errors (e.g. after a 500)
+docker compose down                           # stop (add -v to also delete the data)
+```
+
+Useful URLs: http://localhost:8000/health, /health/db, /docs (Swagger).
+Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-2222-2222-222222222222`.
+
+## Rules
+
+- **English** in all code, names, comments, docstrings, commit messages and placeholders.
+- **Explain how things work**: every file, class and important function gets a short docstring or comment.
+- **Small steps**: do one thing at a time and explain it simply. Do not change files outside the task.
+- **Never commit or push** unless the user asks. The user makes commits in GitHub Desktop.
+- **Branches**: `feature/<name>` (or `fix/`, `docs/`) from `backend-develop`. Merge back when done and all tests pass.
+- **Database**: only Ismael creates migrations. Change `app/models.py`, then
+  `alembic revision --autogenerate -m "<what changed>"`; give foreign keys a name so `downgrade()` works.
+- **Shared files**: `main.py` (only add your own `include_router` line), `requirements.txt`
+  (always `name==x.y.z`; tell the team when you add a package; rebuild with `--build`).
+- **Tests**: every new function or endpoint gets a test; API tests create and delete their own data.
+- **Never commit `.env`** or any secret. Settings come from environment variables.
+- **Privacy**: health dates (`due_date`, `last_period_date`) will be encrypted; push notifications use generic text only;
+  data is deleted 12 months after the due date (`delete_after`).
+
+## Planning engine (app/planning.py)
+
+- A pregnancy is 280 days, counted from the first day of the last period: `last_period = due_date - 280 days`.
+- `days_pregnant = (today - last_period).days` (ValueError before the start); `pregnancy_week = days_pregnant // 7`
+- `trimester`: week < 14 -> 1, < 28 -> 2, else 3
+- `days_left = max(due_date - today, 0)`; `progress = days_pregnant / 280` in %, max 100
+- `task_start` = first day of `week_from`; `task_deadline` = last day of `week_to`
+- The week is never stored: it is calculated from today's date on every request.
+
+## Current state
+
+- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`, `important`), `user_tasks` (+ `pregnancy_id`, ON DELETE CASCADE), `sources`, `week_info`, `calendar_feeds` (secret token per user, `revoked_at`)
+- Planned tables: `organisations`, `buddy_profiles`, `help_requests` (buddies), `follow_links`, `health_settings`,
+  `devices`, `notifications`, `consents`; full schema in the team doc "Databankschema" (version 3)
+- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week), `GET /pregnancies/{id}/tasks` (sorted by deadline, with `overdue`), `PATCH /tasks/{id}` (`{"done": true|false}`), `POST|DELETE /users/{id}/calendar-feed` (get or revoke the secret link), `GET /calendar/{token}.ics` (open tasks as all-day events on the deadline, no login: the token is the key)
+- Tasks: `generate_user_tasks()` skips after-birth rules, existing tasks, and passed rules unless `important`. It only flushes: the caller commits. Hassan calls it in `POST /pregnancies`.
+- No login yet: `user_id` is sent in the request for now; later it comes from the JWT token (`/me/...` endpoints).
+
+## Build order (who)
+
+1. Frontend-ready: CORS, schemas, seed, healthcheck, pinned versions, API tests, `sources` + `week_info` (Ismael, done)
+2. Create/get pregnancy: `POST /pregnancies`, `GET /pregnancies/{id}` + example data `app/seed_data.py` (Hassan)
+3. `week_info` endpoint, tasks and iCal feed (Ismael, done)
+4. Buddies, the main goal: organisations, buddy profiles, help requests (create, list, accept, status) (Hassan)
+5. When the frontend is ready: login (JWT + Argon2), consents (Hassan); reminders with Expo Push (Ismael)
+6. Privacy: encrypt dates, basic settings, delete after 12 months (Hassan); follow link (Ismael); chatbot tables (Ismael + Marwan)
+7. Deploy to Azure (together), before the evaluation on 13 January. Login and encryption must be done first.
+8. Later: teleconsultation (with Televitas), appointments
