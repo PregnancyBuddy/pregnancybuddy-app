@@ -16,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -60,6 +61,8 @@ class Pregnancy(Base):
     baby_name: Mapped[str | None] = mapped_column(String(100))
 
     user: Mapped["User"] = relationship(back_populates="pregnancies")
+    # Deleting a pregnancy (e.g. after 12 months) also deletes its tasks, done by the database.
+    tasks: Mapped[list["UserTask"]] = relationship(back_populates="pregnancy", passive_deletes=True)
 
 
 class TaskRule(Base):
@@ -74,6 +77,9 @@ class TaskRule(Base):
     week_to: Mapped[int] = mapped_column(Integer)
     after_birth: Mapped[bool] = mapped_column(Boolean, default=False)
     remind_after_days: Mapped[int | None] = mapped_column(Integer)
+    # Important tasks (e.g. a blood test) are also created when the user registers after week_to:
+    # the app shows them as overdue. Not important ones are skipped. Decided by the midwife.
+    important: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))  # where the info comes from
     approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
 
@@ -85,12 +91,17 @@ class UserTask(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    # The pregnancy this task belongs to; deleted together with the pregnancy.
+    pregnancy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pregnancies.id", ondelete="CASCADE"), index=True
+    )
     task_rule_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("task_rules.id"))
     deadline: Mapped[date] = mapped_column(Date)
     done: Mapped[bool] = mapped_column(Boolean, default=False)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user: Mapped["User"] = relationship(back_populates="tasks")
+    pregnancy: Mapped["Pregnancy"] = relationship(back_populates="tasks")
     task_rule: Mapped["TaskRule"] = relationship()
 
 
