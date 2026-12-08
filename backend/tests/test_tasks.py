@@ -185,3 +185,43 @@ def test_tick_and_untick_task(pregnancy_with_tasks):
 def test_update_unknown_task_gives_404():
     response = client.patch(f"/tasks/{uuid.uuid4()}", json={"done": True})
     assert response.status_code == 404
+
+
+# --- POST /pregnancies creates the tasks at once ---------------------------------
+
+
+def test_create_pregnancy_also_creates_tasks():
+    """A new pregnancy (week 14) gets a task for a rule that is still to come."""
+    with SessionLocal() as db:
+        user = User(
+            id=uuid.uuid4(),
+            email=f"test-{uuid.uuid4()}@pregnancybuddy.test",
+            password_hash="not-a-real-hash",
+            role="pregnant",
+            language="nl",
+            status="active",
+        )
+        future_rule = rule(30, 32)
+        db.add_all([user, future_rule])
+        db.commit()
+        user_id, rule_id = user.id, future_rule.id
+
+    pregnancy_id = None
+    try:
+        response = client.post(
+            "/pregnancies",
+            json={"user_id": str(user_id), "due_date": (date.today() + timedelta(days=179)).isoformat()},
+        )
+        assert response.status_code == 201
+        pregnancy_id = response.json()["id"]
+
+        tasks = client.get(f"/pregnancies/{pregnancy_id}/tasks").json()
+        assert any(t["week_to"] == 32 and t["week_from"] == 30 for t in tasks)
+    finally:
+        with SessionLocal() as db:
+            if pregnancy_id:
+                db.delete(db.get(Pregnancy, uuid.UUID(pregnancy_id)))  # tasks go too (CASCADE)
+                db.flush()
+            db.delete(db.get(TaskRule, rule_id))
+            db.delete(db.get(User, user_id))
+            db.commit()

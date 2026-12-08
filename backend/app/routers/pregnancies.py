@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import Pregnancy, User
 from app.planning import due_date_from_last_period
 from app.schemas.pregnancies import PregnancyCreate, PregnancyRead
+from app.tasks import generate_user_tasks
 
 router = APIRouter(prefix="/pregnancies", tags=["pregnancies"])
 
@@ -57,9 +58,13 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
         delete_after=add_twelve_months(due_date),
     )
     db.add(pregnancy)
+    db.flush()  # gives the pregnancy its id, needed for the tasks
+
+    # 4. Create the tasks of this pregnancy (app/tasks.py); same transaction as the pregnancy
+    generate_user_tasks(db, pregnancy)
+
     db.commit()
     db.refresh(pregnancy)
-    # TODO: generate the user's tasks here once generate_user_tasks() exists.
     return pregnancy
 
 
