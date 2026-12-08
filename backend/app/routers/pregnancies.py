@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import Pregnancy, User
 from app.planning import due_date_from_last_period
 from app.schemas.pregnancies import PregnancyCreate, PregnancyRead
+from app.tasks import generate_user_tasks
 
 router = APIRouter(prefix="/pregnancies", tags=["pregnancies"])
 
@@ -37,6 +38,7 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
 
     404 if the user does not exist. 422 (from the schema) if there is no date or both dates.
     delete_after = due date + 12 months, so the data can be deleted later (privacy).
+    The tasks of the pregnancy are created at once.
     """
     # 1. Check the user
     if db.get(User, data.user_id) is None:
@@ -57,9 +59,12 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
         delete_after=add_twelve_months(due_date),
     )
     db.add(pregnancy)
+    db.flush()
+
+    # 4. Create the tasks (saved together with the pregnancy in one commit)
+    generate_user_tasks(db, pregnancy)
     db.commit()
     db.refresh(pregnancy)
-    # TODO: generate the user's tasks here once generate_user_tasks() exists.
     return pregnancy
 
 
