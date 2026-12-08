@@ -35,11 +35,12 @@ app/
   database.py      # engine, SessionLocal, Base, get_db()
   models.py        # all tables (SQLAlchemy)
   planning.py      # planning engine: pure date functions, no database
+  tasks.py         # task_rules -> user_tasks: tasks_to_create() (pure) + generate_user_tasks(db, pregnancy)
   seed.py          # fixed test data: python -m app.seed
-  routers/         # one file per feature (planning.py = Ismael, pregnancies.py = Hassan)
+  routers/         # one file per feature (planning.py + tasks.py = Ismael, pregnancies.py = Hassan)
   schemas/         # Pydantic request/response schemas, one file per feature
 alembic/versions/  # migrations (never edit an old one)
-tests/             # test_planning.py (pure logic), test_api.py (endpoints, uses the real db)
+tests/             # test_planning.py (pure logic), test_api.py + test_tasks.py (use the real db)
 ```
 
 ## Commands (run in backend/)
@@ -83,17 +84,18 @@ Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-
 
 ## Current state
 
-- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`), `user_tasks`, `sources`, `week_info`
+- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`, `important`), `user_tasks` (+ `pregnancy_id`, ON DELETE CASCADE), `sources`, `week_info`
 - Planned tables: `organisations`, `buddy_profiles`, `help_requests` (buddies), `follow_links`, `health_settings`,
   `calendar_feeds`, `devices`, `notifications`, `consents`; full schema in the team doc "Databankschema" (version 3)
-- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week)
+- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week), `GET /pregnancies/{id}/tasks` (sorted by deadline, with `overdue`), `PATCH /tasks/{id}` (`{"done": true|false}`)
+- Tasks: `generate_user_tasks()` skips after-birth rules, existing tasks, and passed rules unless `important`. It only flushes: the caller commits. Hassan calls it in `POST /pregnancies`.
 - No login yet: `user_id` is sent in the request for now; later it comes from the JWT token (`/me/...` endpoints).
 
 ## Build order (who)
 
 1. Frontend-ready: CORS, schemas, seed, healthcheck, pinned versions, API tests, `sources` + `week_info` (Ismael, done)
 2. Create/get pregnancy: `POST /pregnancies`, `GET /pregnancies/{id}` + example data `app/seed_data.py` (Hassan)
-3. `week_info` endpoint, tasks (`task_rules` -> `user_tasks`, list, mark done), iCal feed (Ismael)
+3. `week_info` endpoint and tasks (done); iCal feed (Ismael)
 4. Buddies, the main goal: organisations, buddy profiles, help requests (create, list, accept, status) (Hassan)
 5. When the frontend is ready: login (JWT + Argon2), consents (Hassan); reminders with Expo Push (Ismael)
 6. Privacy: encrypt dates, basic settings, delete after 12 months (Hassan); follow link (Ismael); chatbot tables (Ismael + Marwan)
