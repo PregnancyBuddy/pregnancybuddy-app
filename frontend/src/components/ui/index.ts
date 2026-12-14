@@ -1,7 +1,12 @@
 /** Verzamelpunt: importeer alle basiscomponenten via '@/components/ui'. */
 export { AppText } from './AppText';
+export { BottomBar } from './BottomBar';
 export { Button } from './Button';
 export { Card } from './Card';
+export { FormulierScherm } from './FormulierScherm';
 export { GradientHeader } from './GradientHeader';
+export { InfoKaart } from './InfoKaart';
+export { KeuzeKaart } from './KeuzeKaart';
 export { Screen } from './Screen';
 export { TextField } from './TextField';
+export { Vinkvak } from './Vinkvak';

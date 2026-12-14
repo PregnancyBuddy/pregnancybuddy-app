@@ -1,7 +1,73 @@
 {
   "algemeen": {
     "terug": "Retour",
-    "binnenkort": "Cet écran sera bientôt disponible."
+    "binnenkort": "Cet écran sera bientôt disponible.",
+    "stap": "Étape {{stap}} sur {{totaal}}"
+  },
+  "welkom": {
+    "titel": "Bienvenue sur",
+    "slogan": "Ta grossesse, notre priorité",
+    "accountMaken": "Créer un compte",
+    "alAccount": "J'ai déjà un compte",
+    "buddyWorden": "Je veux devenir buddy"
+  },
+  "registreren": {
+    "titel": "Créer un compte",
+    "ondertitel": "Ça ne prend que 2 minutes.",
+    "wieBenJe": "Qui es-tu ?",
+    "zwanger": "Je suis enceinte",
+    "zwangerUitleg": "Chronologie, rappels et aide près de chez toi",
+    "buddy": "Je deviens buddy",
+    "buddyUitleg": "Bénévole via une asbl ou professionnel de la santé",
+    "voornaam": "Prénom",
+    "email": "Adresse e-mail",
+    "wachtwoord": "Mot de passe",
+    "wachtwoordHulp": "Au moins 12 caractères",
+    "partnerVet": "Partenaire ou famille ?",
+    "partnerTekst": "Ils ne créent pas de compte complet. Tu les invites plus tard par e-mail et ils peuvent seulement suivre.",
+    "verder": "Continuer",
+    "verderBuddy": "Continuer comme buddy",
+    "alAccount": "Tu as déjà un compte ?",
+    "aanmelden": "Se connecter"
+  },
+  "validatie": {
+    "voornaamVerplicht": "Indique ton prénom.",
+    "emailOngeldig": "Indique une adresse e-mail valide.",
+    "wachtwoordKort": "Ton mot de passe doit contenir au moins 12 caractères.",
+    "wachtwoordVerplicht": "Indique ton mot de passe.",
+    "controleerVelden": "Vérifie les champs ci-dessus.",
+    "onbekend": "Un problème est survenu. Réessaie."
+  },
+  "aanmelden": {
+    "titel": "Bon retour",
+    "ondertitel": "Connecte-toi pour continuer avec ta chronologie.",
+    "email": "Adresse e-mail",
+    "wachtwoord": "Mot de passe",
+    "vergeten": "Mot de passe oublié ?",
+    "vergetenVerstuurd": "Nous t'avons envoyé un e-mail pour réinitialiser ton mot de passe.",
+    "blokkering": "Après 5 tentatives incorrectes, nous bloquons ton compte pendant 15 minutes, pour protéger tes données.",
+    "knop": "Se connecter",
+    "geenAccount": "Pas encore de compte ?",
+    "accountMaken": "Créer un compte"
+  },
+  "toestemming": {
+    "titel": "Ta vie privée",
+    "ondertitel": "Ta grossesse est une information sensible. C'est pourquoi nous te demandons d'abord ton accord.",
+    "bewarenTitel": "Ce que nous gardons",
+    "bewarenTekst": "Date prévue d'accouchement, commune, tâches et rendez-vous",
+    "nooitTitel": "Ce que nous ne gardons jamais",
+    "nooitTekst": "Les résultats médicaux. Seul le buddy qui accepte ta demande d'aide voit ton adresse.",
+    "waarTitel": "Où et combien de temps",
+    "waarTekst": "Sur des serveurs dans l'UE, jusqu'à 12 mois après ta date prévue d'accouchement",
+    "voorwaardenVoor": "J'accepte les",
+    "voorwaardenLink": "conditions et la déclaration de confidentialité",
+    "voorwaardenNa": ".",
+    "gegevens": "J'accepte que mes données de grossesse soient utilisées pour ma chronologie. Révocable à tout moment.",
+    "herinneringen": "Envoie-moi des rappels par e-mail.",
+    "verplicht": "Obligatoire",
+    "optioneel": "Facultatif · modifiable plus tard",
+    "knopUit": "Coche les cases obligatoires",
+    "knop": "D'accord, continuer"
   },
   "schermen": {
     "welkom": "Bienvenue",
@@ -16,7 +82,8 @@
     "buddy": "Buddy",
     "familie": "Famille",
     "vroedvrouw": "Sage-femme",
-    "beheer": "Administration"
+    "beheer": "Administration",
+    "privacy": "Confidentialité"
   },
   "vraag": {
     "ondertitel": "Questions du quotidien, réponses vérifiées",

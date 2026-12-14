@@ -1,7 +1,73 @@
 {
   "algemeen": {
     "terug": "Back",
-    "binnenkort": "This screen is coming soon."
+    "binnenkort": "This screen is coming soon.",
+    "stap": "Step {{stap}} of {{totaal}}"
+  },
+  "welkom": {
+    "titel": "Welcome to",
+    "slogan": "Your pregnancy, our care",
+    "accountMaken": "Create an account",
+    "alAccount": "I already have an account",
+    "buddyWorden": "I want to become a buddy"
+  },
+  "registreren": {
+    "titel": "Create an account",
+    "ondertitel": "It only takes 2 minutes.",
+    "wieBenJe": "Who are you?",
+    "zwanger": "I'm pregnant",
+    "zwangerUitleg": "Timeline, reminders and help nearby",
+    "buddy": "I'm becoming a buddy",
+    "buddyUitleg": "Volunteer through a non-profit, or a care professional",
+    "voornaam": "First name",
+    "email": "Email address",
+    "wachtwoord": "Password",
+    "wachtwoordHulp": "At least 12 characters",
+    "partnerVet": "Partner or family?",
+    "partnerTekst": "They don't create a full account. You invite them later by email and they can only follow along.",
+    "verder": "Continue",
+    "verderBuddy": "Continue as a buddy",
+    "alAccount": "Already have an account?",
+    "aanmelden": "Log in"
+  },
+  "validatie": {
+    "voornaamVerplicht": "Enter your first name.",
+    "emailOngeldig": "Enter a valid email address.",
+    "wachtwoordKort": "Your password must be at least 12 characters.",
+    "wachtwoordVerplicht": "Enter your password.",
+    "controleerVelden": "Check the fields above.",
+    "onbekend": "Something went wrong. Please try again."
+  },
+  "aanmelden": {
+    "titel": "Welcome back",
+    "ondertitel": "Log in to continue with your timeline.",
+    "email": "Email address",
+    "wachtwoord": "Password",
+    "vergeten": "Forgot your password?",
+    "vergetenVerstuurd": "We sent you an email to reset your password.",
+    "blokkering": "After 5 wrong attempts, we lock your account for 15 minutes to protect your data.",
+    "knop": "Log in",
+    "geenAccount": "No account yet?",
+    "accountMaken": "Create an account"
+  },
+  "toestemming": {
+    "titel": "Your privacy",
+    "ondertitel": "Your pregnancy is sensitive information. That's why we ask for your consent first.",
+    "bewarenTitel": "What we store",
+    "bewarenTekst": "Due date, municipality, tasks and appointments",
+    "nooitTitel": "What we never store",
+    "nooitTekst": "Medical results. Only the buddy who accepts your help request sees your address.",
+    "waarTitel": "Where and for how long",
+    "waarTekst": "On servers in the EU, until 12 months after your due date",
+    "voorwaardenVoor": "I accept the",
+    "voorwaardenLink": "terms and privacy policy",
+    "voorwaardenNa": ".",
+    "gegevens": "I agree that my pregnancy data is used for my timeline. You can withdraw this at any time.",
+    "herinneringen": "Send me reminders by email.",
+    "verplicht": "Required",
+    "optioneel": "Optional · can be changed later",
+    "knopUit": "Tick the required boxes",
+    "knop": "Agree and continue"
   },
   "schermen": {
     "welkom": "Welcome",
@@ -16,7 +82,8 @@
     "buddy": "Buddy",
     "familie": "Family",
     "vroedvrouw": "Midwife",
-    "beheer": "Admin"
+    "beheer": "Admin",
+    "privacy": "Privacy"
   },
   "vraag": {
     "ondertitel": "Everyday questions, checked answers",
