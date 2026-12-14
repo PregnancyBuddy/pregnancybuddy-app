@@ -8,20 +8,62 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     false,
     func,
+    text,
+    true,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.encryption import EncryptedDate
+
+# --- Fixed lists (decided 14/12) ------------------------------------------------
+# Two kinds of helpers (decided 14/12):
+#   buddy   = mantelzorger: only practical help, always belongs to a vzw, free;
+#   midwife = vroedvrouw: only medical help (home visit), with a vzw or independent.
+# An independent midwife (no organisation) is paid; this is simulated and not stored separately.
+HELPER_TYPES = ("buddy", "midwife")
+# Practical help, only given by buddies.
+PRACTICAL_HELP_TYPES = ("groceries", "accompaniment", "household")
+# Medical help, only given by midwives.
+MEDICAL_HELP_TYPES = ("medical_visit",)
+# Every kind of help a helper can give or a pregnant woman can ask for.
+HELP_TYPES = PRACTICAL_HELP_TYPES + MEDICAL_HELP_TYPES
+# Life cycle of a help request (an appointment in a time slot of a helper, decided 14/12):
+# requested -> accepted -> done, or declined (by the helper) / cancelled.
+HELP_REQUEST_STATUSES = ("requested", "accepted", "declined", "done", "cancelled")
+# Statuses that keep a time slot booked; after 'declined' or 'cancelled' the slot is free again.
+ACTIVE_HELP_REQUEST_STATUSES = ("requested", "accepted")
+# --- Reminders (task 5) ---
+# Phones that can get push notifications (Expo Push works for iOS and Android).
+DEVICE_PLATFORMS = ("ios", "android")
+# Kinds of notifications. The push text is always generic (privacy): never the task title.
+#   task_reminder   = an open task (user_task_id is set);
+#   booking_request = a helper got a new booking of one of her time slots (user_task_id is empty).
+NOTIFICATION_KINDS = ("task_reminder", "booking_request")
+
+
+def _in_list(column: str, values: tuple) -> str:
+    """SQL check that a column only holds one of the given values, e.g. type IN ('a', 'b')."""
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+def _sql_array(values: tuple) -> str:
+    """A PostgreSQL text array, e.g. ARRAY['a', 'b']::varchar[] (used in the array checks)."""
+    return "ARRAY[" + ", ".join(repr(v) for v in values) + "]::varchar[]"
 
 
 class User(Base):
@@ -52,17 +94,22 @@ class Pregnancy(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
-    due_date: Mapped[date | None] = mapped_column(Date)  # TODO: encrypt (health data)
-    last_period_date: Mapped[date | None] = mapped_column(Date)  # TODO: encrypt
+    # Health dates: encrypted in the database (EncryptedDate), normal dates in Python.
+    due_date: Mapped[date | None] = mapped_column(EncryptedDate())
+    last_period_date: Mapped[date | None] = mapped_column(EncryptedDate())
     status: Mapped[str] = mapped_column(String(20), default="active")
-    delete_after: Mapped[date | None] = mapped_column(Date)  # due_date + 12 months
+    # Not encrypted: the delete job must compare it with today. Rounded up to the first day
+    # of the next month, so it does not reveal the exact due date (see delete_after_date()).
+    delete_after: Mapped[date | None] = mapped_column(Date)
     born: Mapped[bool] = mapped_column(Boolean, default=False)
-    birth_date: Mapped[date | None] = mapped_column(Date)
+    birth_date: Mapped[date | None] = mapped_column(EncryptedDate())  # the baby's birth date (encrypted)
     baby_name: Mapped[str | None] = mapped_column(String(100))
 
     user: Mapped["User"] = relationship(back_populates="pregnancies")
     # Deleting a pregnancy (e.g. after 12 months) also deletes its tasks, done by the database.
     tasks: Mapped[list["UserTask"]] = relationship(back_populates="pregnancy", passive_deletes=True)
+    # Follow links of this pregnancy; also deleted by the database together with the pregnancy.
+    follow_links: Mapped[list["FollowLink"]] = relationship(back_populates="pregnancy", passive_deletes=True)
 
 
 class TaskRule(Base):
@@ -123,6 +170,88 @@ class CalendarFeed(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set = link stops working
 
 
+class FollowLink(Base):
+    """Secret link so family and friends can follow the pregnancy, without an account.
+
+    The pregnant woman creates one link per person or group (name, e.g. "mama") and
+    chooses what they may see. Anyone with the link can open it, so the token is long
+    and random, and the link can be revoked. Never shows health data.
+    """
+
+    __tablename__ = "follow_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Deleted together with the pregnancy (ON DELETE CASCADE, e.g. after 12 months).
+    pregnancy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pregnancies.id", ondelete="CASCADE"), index=True
+    )
+    token: Mapped[str] = mapped_column(String(64), unique=True)  # part of the secret URL
+    name: Mapped[str] = mapped_column(String(50))  # who the link is for, e.g. "mama"
+    # What the followers may see: timeline = week + progress; planning = open tasks.
+    show_timeline: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    show_planning: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set = link stops working
+
+    pregnancy: Mapped["Pregnancy"] = relationship(back_populates="follow_links")
+
+
+class Device(Base):
+    """A phone of a user that can receive push notifications (reminders).
+
+    The app sends its Expo push token once after login (POST /devices).
+    Deleted together with the user.
+    """
+
+    __tablename__ = "devices"
+    __table_args__ = (
+        CheckConstraint(_in_list("platform", DEVICE_PLATFORMS), name="ck_devices_platform"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # e.g. "ExponentPushToken[xxxxxxxx]"; unique: one phone belongs to one user at a time.
+    push_token: Mapped[str] = mapped_column(String(255), unique=True)
+    platform: Mapped[str] = mapped_column(String(10))  # ios or android
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Updated every time the app sends the token again; old phones can be cleaned up later.
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Notification(Base):
+    """One reminder for one user: planned for a day (send_on), sent or not yet (sent_at).
+
+    For now only reminders for open tasks. The text of the push is generic, so it is
+    not stored here and never shows health information on the lock screen.
+    """
+
+    __tablename__ = "notifications"
+    __table_args__ = (
+        CheckConstraint(_in_list("kind", NOTIFICATION_KINDS), name="ck_notifications_kind"),
+        # At most one reminder of a kind per task per day (daily reminders, decided 14/12).
+        UniqueConstraint("user_task_id", "kind", "send_on", name="uq_notifications_user_task_kind_send_on"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # The task this reminder is about; deleted together with the task (and so with the pregnancy).
+    user_task_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("user_tasks.id", ondelete="CASCADE")
+    )
+    kind: Mapped[str] = mapped_column(String(30), default="task_reminder")
+    send_on: Mapped[date] = mapped_column(Date, index=True)  # the day the reminder must be sent
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not sent yet
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class Source(Base):
     """A trusted source for content, e.g. a guideline of Kind en Gezin.
 
@@ -161,3 +290,151 @@ class WeekInfo(Base):
 
     # ORM link only (no new column, no migration): week_info.source gives the Source row.
     source: Mapped["Source | None"] = relationship()
+
+
+# --- Buddies (main goal, decided 7/12) -------------------------------------------
+# A helper is a user with role "buddy" or "midwife" and one buddy_profile.
+# A buddy is recognised by a non-profit (vzw). A midwife works for a vzw or independently.
+# In the project the recognition is simulated: an admin sets recognized = True.
+
+
+class Organisation(Base):
+    """The non-profit (vzw) that trains, recognises and insures its buddies."""
+
+    __tablename__ = "organisations"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    contact_email: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    buddies: Mapped[list["BuddyProfile"]] = relationship(back_populates="organisation")
+
+
+class BuddyProfile(Base):
+    """Extra info of a helper (buddy or midwife): which vzw, recognised or not,
+    where and with what she can help."""
+
+    __tablename__ = "buddy_profiles"
+    __table_args__ = (
+        # Only help types from the fixed list: <@ means "every element is in this list".
+        CheckConstraint(
+            f"help_types <@ {_sql_array(HELP_TYPES)}",
+            name="ck_buddy_profiles_help_types",
+        ),
+        CheckConstraint(_in_list("helper_type", HELPER_TYPES), name="ck_buddy_profiles_helper_type"),
+        # A buddy always belongs to a vzw; only a midwife can be independent (no organisation).
+        CheckConstraint(
+            "helper_type = 'midwife' OR organisation_id IS NOT NULL",
+            name="ck_buddy_profiles_organisation",
+        ),
+        # A buddy only gives practical help, a midwife only medical help.
+        CheckConstraint(
+            f"(helper_type = 'buddy' AND help_types <@ {_sql_array(PRACTICAL_HELP_TYPES)})"
+            f" OR (helper_type = 'midwife' AND help_types <@ {_sql_array(MEDICAL_HELP_TYPES)})",
+            name="ck_buddy_profiles_helper_help_types",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # One profile per user (unique).
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), unique=True)
+    # "buddy" (practical help) or "midwife" (medical help); see HELPER_TYPES.
+    helper_type: Mapped[str] = mapped_column(String(20), default="buddy")
+    # Empty only for an independent midwife (checked by ck_buddy_profiles_organisation).
+    organisation_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organisations.id"))
+    recognized: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    recognized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Belgian postal code (4 digits), e.g. "9400"; used to find buddies nearby.
+    postal_code: Mapped[str] = mapped_column(String(4), index=True)
+    # e.g. ["groceries", "household"] for a buddy, ["medical_visit"] for a midwife.
+    help_types: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list)
+
+    user: Mapped["User"] = relationship()
+    organisation: Mapped["Organisation | None"] = relationship(back_populates="buddies")
+
+
+class AvailabilitySlot(Base):
+    """A free time slot that a helper (buddy or midwife) publishes, e.g. Monday 9:00-11:00.
+
+    A pregnant woman books one slot with a help request. Deleted together with the helper's
+    profile, but a booked slot cannot be deleted (see HelpRequest).
+    """
+
+    __tablename__ = "availability_slots"
+    __table_args__ = (
+        CheckConstraint("ends_at > starts_at", name="ck_availability_slots_period"),
+        # A helper cannot publish two slots that start at the same moment.
+        UniqueConstraint("helper_id", "starts_at", name="uq_availability_slots_helper_start"),
+        # Needed for the composite foreign key in help_requests (slot + its helper).
+        UniqueConstraint("id", "helper_id", name="uq_availability_slots_id_helper"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    helper_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("buddy_profiles.id", ondelete="CASCADE"), index=True
+    )
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    helper: Mapped["BuddyProfile"] = relationship()
+
+
+class HelpRequest(Base):
+    """A booking: a pregnant woman books one free slot of a helper (buddy or midwife).
+
+    The helper accepts or declines it; afterwards it is done or cancelled.
+    The database makes sure the slot belongs to the chosen helper and that a slot
+    is never booked twice at the same time (only one 'requested' or 'accepted' request).
+    """
+
+    __tablename__ = "help_requests"
+    __table_args__ = (
+        CheckConstraint(_in_list("type", HELP_TYPES), name="ck_help_requests_type"),
+        CheckConstraint(_in_list("status", HELP_REQUEST_STATUSES), name="ck_help_requests_status"),
+        # The slot must belong to the chosen helper; a booked slot cannot be deleted (RESTRICT).
+        ForeignKeyConstraint(
+            ["slot_id", "buddy_id"],
+            ["availability_slots.id", "availability_slots.helper_id"],
+            name="fk_help_requests_slot_helper",
+            ondelete="RESTRICT",
+        ),
+        # One slot is never booked twice: at most one active request per slot.
+        Index(
+            "uq_help_requests_active_slot",
+            "slot_id",
+            unique=True,
+            postgresql_where=text(_in_list("status", ACTIVE_HELP_REQUEST_STATUSES)),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    pregnant_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # The helper the woman chose when she booked (buddy or midwife).
+    buddy_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("buddy_profiles.id"))
+    # The booked time slot of that helper (date and time are in the slot).
+    slot_id: Mapped[uuid.UUID] = mapped_column()
+    type: Mapped[str] = mapped_column(String(20))  # one of HELP_TYPES
+    description: Mapped[str | None] = mapped_column(Text)
+    postal_code: Mapped[str] = mapped_column(String(4), index=True)
+    status: Mapped[str] = mapped_column(
+        String(20), default="requested", server_default="requested", index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    pregnant_user: Mapped["User"] = relationship()
+    buddy: Mapped["BuddyProfile"] = relationship()
+    # Read only: set slot_id (and buddy_id) to book a slot.
+    slot: Mapped["AvailabilitySlot"] = relationship(
+        primaryjoin="HelpRequest.slot_id == AvailabilitySlot.id",
+        foreign_keys=[slot_id],
+        viewonly=True,
+    )

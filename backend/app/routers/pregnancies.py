@@ -21,12 +21,17 @@ router = APIRouter(prefix="/pregnancies", tags=["pregnancies"])
 # --- Helpers ----------------------------------------------------------------------
 
 
-def add_twelve_months(day: date) -> date:
-    """Return the same day one year (12 months) later; 29 February becomes 28 February."""
-    try:
-        return day.replace(year=day.year + 1)
-    except ValueError:
-        return day.replace(year=day.year + 1, day=28)
+def delete_after_date(due_date: date) -> date:
+    """Day the pregnancy data may be deleted: 12 months after the due date, rounded UP
+    to the first day of the next month.
+
+    Example: due date 15/06/2027 -> 01/07/2028. Rounding hides the exact due date
+    (delete_after is not encrypted, because the delete job must compare it with today).
+    """
+    year, month = due_date.year + 1, due_date.month + 1
+    if month == 13:
+        year, month = year + 1, 1
+    return date(year, month, 1)
 
 
 # --- Endpoints --------------------------------------------------------------------
@@ -37,7 +42,7 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
     """Create a pregnancy from a due date or from the first day of the last period.
 
     404 if the user does not exist. 422 (from the schema) if there is no date or both dates.
-    delete_after = due date + 12 months, so the data can be deleted later (privacy).
+    delete_after = due date + 12 months, rounded up to the next month, so the data can be deleted later (privacy).
     The tasks of the pregnancy are created at once.
     """
     # 1. Check the user
@@ -56,7 +61,7 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
         last_period_date=data.last_period_date,
         status="active",
         born=False,
-        delete_after=add_twelve_months(due_date),
+        delete_after=delete_after_date(due_date),
     )
     db.add(pregnancy)
     db.flush()
