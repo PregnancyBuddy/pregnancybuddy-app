@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Check, Globe, Lock, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, View } from 'react-native';
 
 import { BottomBar, FormulierScherm, GradientHeader, Vinkvak } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen } from '@/constants/theme';
@@ -32,6 +32,7 @@ export default function ToestemmingScherm() {
   const verplichtOk = voorwaarden && gegevens;
 
   function akkoord() {
+    Keyboard.dismiss();
     // TODO: toestemmingen naar de backend sturen (tabel consents) zodra die er is.
     // TODO: hierna komt stap 3, de onboarding; tot dan gaan we naar home.
     router.replace('/home');

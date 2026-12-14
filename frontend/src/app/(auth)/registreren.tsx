@@ -1,9 +1,9 @@
 /** Scherm A02 Registreren: kies je rol, vul voornaam, e-mail en wachtwoord in (stap 1 van 3). */
 import { router } from 'expo-router';
 import { Lock, Send, User, Users } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
 import {
   BottomBar,
@@ -27,8 +27,12 @@ export default function RegistrerenScherm() {
   const [wachtwoord, setWachtwoord] = useState('');
   const [fouten, setFouten] = useState<Fouten>({});
   const [bezig, setBezig] = useState(false);
+  // Om met de Enter-toets naar het volgende veld te springen.
+  const emailRef = useRef<TextInputInstance>(null);
+  const wachtwoordRef = useRef<TextInputInstance>(null);
 
   async function verder() {
+    Keyboard.dismiss();
     const nieuweFouten: Fouten = {
       voornaam: voornaam.trim() ? undefined : t('validatie.voornaamVerplicht'),
       email: isGeldigEmail(email) ? undefined : t('validatie.emailOngeldig'),
@@ -89,28 +93,38 @@ export default function RegistrerenScherm() {
         onChangeText={setVoornaam}
         autoComplete="given-name"
         textContentType="givenName"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => emailRef.current?.focus()}
         error={fouten.voornaam}
       />
       <TextField
         label={t('registreren.email')}
         icon={Send}
+        ref={emailRef}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => wachtwoordRef.current?.focus()}
         error={fouten.email}
       />
       <TextField
         label={t('registreren.wachtwoord')}
         icon={Lock}
+        ref={wachtwoordRef}
         value={wachtwoord}
         onChangeText={setWachtwoord}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
         textContentType="newPassword"
+        returnKeyType="done"
+        onSubmitEditing={verder}
         hint={t('registreren.wachtwoordHulp')}
         error={fouten.wachtwoord}
       />
