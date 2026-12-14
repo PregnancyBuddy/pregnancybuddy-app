@@ -5,7 +5,6 @@ After changing this file, create a new Alembic migration:
 """
 import uuid
 from datetime import date, datetime
-from datetime import time as time_of_day  # 'time' is also a column name below
 
 from sqlalchemy import (
     Boolean,
@@ -14,13 +13,15 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
-    Time,
     UniqueConstraint,
     false,
     func,
+    text,
     true,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -41,13 +42,18 @@ PRACTICAL_HELP_TYPES = ("groceries", "accompaniment", "household")
 MEDICAL_HELP_TYPES = ("medical_visit",)
 # Every kind of help a helper can give or a pregnant woman can ask for.
 HELP_TYPES = PRACTICAL_HELP_TYPES + MEDICAL_HELP_TYPES
-# Life cycle of a help request: open -> accepted -> done, or cancelled.
-HELP_REQUEST_STATUSES = ("open", "accepted", "done", "cancelled")
+# Life cycle of a help request (an appointment in a time slot of a helper, decided 14/12):
+# requested -> accepted -> done, or declined (by the helper) / cancelled.
+HELP_REQUEST_STATUSES = ("requested", "accepted", "declined", "done", "cancelled")
+# Statuses that keep a time slot booked; after 'declined' or 'cancelled' the slot is free again.
+ACTIVE_HELP_REQUEST_STATUSES = ("requested", "accepted")
 # --- Reminders (task 5) ---
 # Phones that can get push notifications (Expo Push works for iOS and Android).
 DEVICE_PLATFORMS = ("ios", "android")
-# Kinds of reminders. The push text is always generic (privacy): never the task title.
-NOTIFICATION_KINDS = ("task_reminder",)
+# Kinds of notifications. The push text is always generic (privacy): never the task title.
+#   task_reminder   = an open task (user_task_id is set);
+#   booking_request = a helper got a new booking of one of her time slots (user_task_id is empty).
+NOTIFICATION_KINDS = ("task_reminder", "booking_request")
 
 
 def _in_list(column: str, values: tuple) -> str:
@@ -350,29 +356,85 @@ class BuddyProfile(Base):
     organisation: Mapped["Organisation | None"] = relationship(back_populates="buddies")
 
 
+class AvailabilitySlot(Base):
+    """A free time slot that a helper (buddy or midwife) publishes, e.g. Monday 9:00-11:00.
+
+    A pregnant woman books one slot with a help request. Deleted together with the helper's
+    profile, but a booked slot cannot be deleted (see HelpRequest).
+    """
+
+    __tablename__ = "availability_slots"
+    __table_args__ = (
+        CheckConstraint("ends_at > starts_at", name="ck_availability_slots_period"),
+        # A helper cannot publish two slots that start at the same moment.
+        UniqueConstraint("helper_id", "starts_at", name="uq_availability_slots_helper_start"),
+        # Needed for the composite foreign key in help_requests (slot + its helper).
+        UniqueConstraint("id", "helper_id", name="uq_availability_slots_id_helper"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    helper_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("buddy_profiles.id", ondelete="CASCADE"), index=True
+    )
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    helper: Mapped["BuddyProfile"] = relationship()
+
+
 class HelpRequest(Base):
-    """A pregnant woman asks for practical help; one recognised buddy can accept it."""
+    """A booking: a pregnant woman books one free slot of a helper (buddy or midwife).
+
+    The helper accepts or declines it; afterwards it is done or cancelled.
+    The database makes sure the slot belongs to the chosen helper and that a slot
+    is never booked twice at the same time (only one 'requested' or 'accepted' request).
+    """
 
     __tablename__ = "help_requests"
     __table_args__ = (
         CheckConstraint(_in_list("type", HELP_TYPES), name="ck_help_requests_type"),
         CheckConstraint(_in_list("status", HELP_REQUEST_STATUSES), name="ck_help_requests_status"),
+        # The slot must belong to the chosen helper; a booked slot cannot be deleted (RESTRICT).
+        ForeignKeyConstraint(
+            ["slot_id", "buddy_id"],
+            ["availability_slots.id", "availability_slots.helper_id"],
+            name="fk_help_requests_slot_helper",
+            ondelete="RESTRICT",
+        ),
+        # One slot is never booked twice: at most one active request per slot.
+        Index(
+            "uq_help_requests_active_slot",
+            "slot_id",
+            unique=True,
+            postgresql_where=text(_in_list("status", ACTIVE_HELP_REQUEST_STATUSES)),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     pregnant_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
-    # Empty until a buddy accepts the request.
-    buddy_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("buddy_profiles.id"))
+    # The helper the woman chose when she booked (buddy or midwife).
+    buddy_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("buddy_profiles.id"))
+    # The booked time slot of that helper (date and time are in the slot).
+    slot_id: Mapped[uuid.UUID] = mapped_column()
     type: Mapped[str] = mapped_column(String(20))  # one of HELP_TYPES
     description: Mapped[str | None] = mapped_column(Text)
-    date: Mapped[date] = mapped_column(Date)  # the day the help is needed
-    time: Mapped[time_of_day | None] = mapped_column(Time)  # optional time of day
     postal_code: Mapped[str] = mapped_column(String(4), index=True)
-    status: Mapped[str] = mapped_column(String(20), default="open", server_default="open", index=True)
+    status: Mapped[str] = mapped_column(
+        String(20), default="requested", server_default="requested", index=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     pregnant_user: Mapped["User"] = relationship()
-    buddy: Mapped["BuddyProfile | None"] = relationship()
+    buddy: Mapped["BuddyProfile"] = relationship()
+    # Read only: set slot_id (and buddy_id) to book a slot.
+    slot: Mapped["AvailabilitySlot"] = relationship(
+        primaryjoin="HelpRequest.slot_id == AvailabilitySlot.id",
+        foreign_keys=[slot_id],
+        viewonly=True,
+    )
