@@ -27,6 +27,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.encryption import EncryptedDate
 
 # --- Fixed lists (decided 14/12) ------------------------------------------------
 # Two kinds of helpers (decided 14/12):
@@ -82,12 +83,15 @@ class Pregnancy(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
-    due_date: Mapped[date | None] = mapped_column(Date)  # TODO: encrypt (health data)
-    last_period_date: Mapped[date | None] = mapped_column(Date)  # TODO: encrypt
+    # Health dates: encrypted in the database (EncryptedDate), normal dates in Python.
+    due_date: Mapped[date | None] = mapped_column(EncryptedDate())
+    last_period_date: Mapped[date | None] = mapped_column(EncryptedDate())
     status: Mapped[str] = mapped_column(String(20), default="active")
-    delete_after: Mapped[date | None] = mapped_column(Date)  # due_date + 12 months
+    # Not encrypted: the delete job must compare it with today. Rounded up to the first day
+    # of the next month, so it does not reveal the exact due date (see delete_after_date()).
+    delete_after: Mapped[date | None] = mapped_column(Date)
     born: Mapped[bool] = mapped_column(Boolean, default=False)
-    birth_date: Mapped[date | None] = mapped_column(Date)
+    birth_date: Mapped[date | None] = mapped_column(EncryptedDate())  # the baby's birth date (encrypted)
     baby_name: Mapped[str | None] = mapped_column(String(100))
 
     user: Mapped["User"] = relationship(back_populates="pregnancies")

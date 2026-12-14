@@ -16,6 +16,7 @@ from datetime import date, datetime, timezone
 
 from app.database import SessionLocal
 from app.models import BuddyProfile, Organisation, Pregnancy, Source, TaskRule, User, WeekInfo
+from app.routers.pregnancies import delete_after_date
 from app.seed_data import BUDDY, ORGANISATION, SOURCE, TASK_RULES, WEEK_INFO
 from app.tasks import generate_user_tasks
 
@@ -55,7 +56,7 @@ def seed() -> None:
                     user_id=TEST_USER_ID,
                     due_date=TEST_DUE_DATE,
                     status="active",
-                    delete_after=date(TEST_DUE_DATE.year + 1, TEST_DUE_DATE.month, TEST_DUE_DATE.day),
+                    delete_after=delete_after_date(TEST_DUE_DATE),
                     born=False,
                 )
             )
