@@ -21,6 +21,7 @@ from sqlalchemy import (
     UniqueConstraint,
     false,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -92,6 +93,8 @@ class Pregnancy(Base):
     user: Mapped["User"] = relationship(back_populates="pregnancies")
     # Deleting a pregnancy (e.g. after 12 months) also deletes its tasks, done by the database.
     tasks: Mapped[list["UserTask"]] = relationship(back_populates="pregnancy", passive_deletes=True)
+    # Follow links of this pregnancy; also deleted by the database together with the pregnancy.
+    follow_links: Mapped[list["FollowLink"]] = relationship(back_populates="pregnancy", passive_deletes=True)
 
 
 class TaskRule(Base):
@@ -150,6 +153,34 @@ class CalendarFeed(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set = link stops working
+
+
+class FollowLink(Base):
+    """Secret link so family and friends can follow the pregnancy, without an account.
+
+    The pregnant woman creates one link per person or group (name, e.g. "mama") and
+    chooses what they may see. Anyone with the link can open it, so the token is long
+    and random, and the link can be revoked. Never shows health data.
+    """
+
+    __tablename__ = "follow_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Deleted together with the pregnancy (ON DELETE CASCADE, e.g. after 12 months).
+    pregnancy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pregnancies.id", ondelete="CASCADE"), index=True
+    )
+    token: Mapped[str] = mapped_column(String(64), unique=True)  # part of the secret URL
+    name: Mapped[str] = mapped_column(String(50))  # who the link is for, e.g. "mama"
+    # What the followers may see: timeline = week + progress; planning = open tasks.
+    show_timeline: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    show_planning: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set = link stops working
+
+    pregnancy: Mapped["Pregnancy"] = relationship(back_populates="follow_links")
 
 
 class Source(Base):
