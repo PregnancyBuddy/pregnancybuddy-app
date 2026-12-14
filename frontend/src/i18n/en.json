@@ -36,6 +36,18 @@
     "wachtwoordKort": "Your password must be at least 12 characters.",
     "wachtwoordVerplicht": "Enter your password."
   },
+  "aanmelden": {
+    "titel": "Welcome back",
+    "ondertitel": "Log in to continue with your timeline.",
+    "email": "Email address",
+    "wachtwoord": "Password",
+    "vergeten": "Forgot your password?",
+    "vergetenVerstuurd": "We sent you an email to reset your password.",
+    "blokkering": "After 5 wrong attempts, we lock your account for 15 minutes to protect your data.",
+    "knop": "Log in",
+    "geenAccount": "No account yet?",
+    "accountMaken": "Create an account"
+  },
   "schermen": {
     "welkom": "Welcome",
     "registreren": "Sign up",
