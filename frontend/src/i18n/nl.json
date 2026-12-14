@@ -19,13 +19,19 @@
     "beheer": "Beheer"
   },
   "vraag": {
-    "intro": "Stel een vraag over voeding, alcohol, koffie, drinken, sport, slaap of reizen. Elk antwoord komt uit een nagekeken bron.",
-    "geenMedischAdvies": "Ik geef geen medisch advies. Bij een noodgeval: bel 112.",
+    "ondertitel": "Alledaagse vragen, nagekeken antwoorden",
+    "groet": "Waar wil je meer over weten?",
+    "intro": "Kies een onderwerp of typ je vraag. Elk antwoord komt uit een nagekeken bron.",
+    "geenMedischAdvies": "Ik geef geen medisch advies. In nood: bel 112.",
     "label": "Jouw vraag",
-    "placeholder": "Bv. Mag ik koffie drinken?",
-    "verstuur": "Verstuur",
+    "placeholder": "Typ je vraag…",
+    "verstuur": "Verstuur je vraag",
     "bezig": "Even zoeken…",
-    "fout": "De chatbot is nu niet bereikbaar. Probeer het later opnieuw.",
-    "bron": "Bron: {{partner}} – {{naam}}"
+    "fout": "De chatbot is nu niet bereikbaar. Controleer je internet en probeer opnieuw.",
+    "bron": "Bron: {{partner}}",
+    "anderOnderwerp": "Ander onderwerp",
+    "alarm": "Mogelijk alarmsignaal",
+    "medisch": "Medische vraag",
+    "bel112": "Bel 112"
   }
 }
