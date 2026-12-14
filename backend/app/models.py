@@ -228,8 +228,8 @@ class Notification(Base):
     __tablename__ = "notifications"
     __table_args__ = (
         CheckConstraint(_in_list("kind", NOTIFICATION_KINDS), name="ck_notifications_kind"),
-        # Never two reminders of the same kind for the same task.
-        UniqueConstraint("user_task_id", "kind", name="uq_notifications_user_task_kind"),
+        # At most one reminder of a kind per task per day (daily reminders, decided 14/12).
+        UniqueConstraint("user_task_id", "kind", "send_on", name="uq_notifications_user_task_kind_send_on"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
