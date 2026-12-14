@@ -3,6 +3,13 @@
     "terug": "Terug",
     "binnenkort": "Dit scherm wordt binnenkort gebouwd."
   },
+  "welkom": {
+    "titel": "Welkom bij",
+    "slogan": "Jouw zwangerschap, onze zorg",
+    "accountMaken": "Account maken",
+    "alAccount": "Ik heb al een account",
+    "buddyWorden": "Ik wil buddy worden"
+  },
   "schermen": {
     "welkom": "Welkom",
     "registreren": "Registreren",

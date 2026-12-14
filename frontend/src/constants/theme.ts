@@ -20,7 +20,9 @@ export const lettertypen = {
   tekstMedium: 'PlusJakartaSans_500Medium',
   tekstHalfvet: 'PlusJakartaSans_600SemiBold',
   tekstVet: 'PlusJakartaSans_700Bold',
+  tekstExtraVet: 'PlusJakartaSans_800ExtraBold',
   handschrift: 'Caveat_400Regular',
+  handschriftVet: 'Caveat_700Bold',
 } as const;
 
 export const afstanden = {
