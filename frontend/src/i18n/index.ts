@@ -1,6 +1,6 @@
 /** Zet i18next op met NL, FR en EN: kiest de taal van het toestel, anders Nederlands. */
 import { getLocales } from 'expo-localization';
-import i18n from 'i18next';
+import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import en from './en.json';
@@ -15,6 +15,8 @@ function toestelTaal(): Taal {
   const code = getLocales()[0]?.languageCode;
   return talen.find((taal) => taal === code) ?? 'nl';
 }
+
+const i18n = createInstance();
 
 i18n.use(initReactI18next).init({
   resources: {

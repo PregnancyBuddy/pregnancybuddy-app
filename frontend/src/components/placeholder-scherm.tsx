@@ -1,4 +1,5 @@
-/** Tijdelijk scherm dat alleen een vertaalde titel toont, tot het echte scherm gebouwd wordt. */
+/** Tijdelijk scherm met een vertaalde titel (en terugknop), tot het echte scherm gebouwd wordt. */
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -13,9 +14,15 @@ type PlaceholderSchermProps = {
 
 export function PlaceholderScherm({ scherm, children }: PlaceholderSchermProps) {
   const { t } = useTranslation();
+  // Toon een terugknop als er een vorig scherm is.
+  const onBack = router.canGoBack() ? () => router.back() : undefined;
+
+  const header = (
+    <GradientHeader title={t(`schermen.${scherm}`)} onBack={onBack} backLabel={t('algemeen.terug')} />
+  );
 
   return (
-    <Screen header={<GradientHeader title={t(`schermen.${scherm}`)} />}>
+    <Screen header={header}>
       <AppText variant="caption">{t('algemeen.binnenkort')}</AppText>
       {children}
     </Screen>
