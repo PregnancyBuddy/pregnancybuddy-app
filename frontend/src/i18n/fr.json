@@ -3,6 +3,13 @@
     "terug": "Retour",
     "binnenkort": "Cet écran sera bientôt disponible."
   },
+  "welkom": {
+    "titel": "Bienvenue sur",
+    "slogan": "Ta grossesse, notre priorité",
+    "accountMaken": "Créer un compte",
+    "alAccount": "J'ai déjà un compte",
+    "buddyWorden": "Je veux devenir buddy"
+  },
   "schermen": {
     "welkom": "Bienvenue",
     "registreren": "S'inscrire",

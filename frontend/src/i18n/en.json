@@ -3,6 +3,13 @@
     "terug": "Back",
     "binnenkort": "This screen is coming soon."
   },
+  "welkom": {
+    "titel": "Welcome to",
+    "slogan": "Your pregnancy, our care",
+    "accountMaken": "Create an account",
+    "alAccount": "I already have an account",
+    "buddyWorden": "I want to become a buddy"
+  },
   "schermen": {
     "welkom": "Welcome",
     "registreren": "Sign up",
