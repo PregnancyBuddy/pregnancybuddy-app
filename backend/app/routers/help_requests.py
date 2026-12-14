@@ -98,11 +98,21 @@ def create_slot(buddy_id: uuid.UUID, data: SlotCreate, db: Session = Depends(get
     """Add a free period to the agenda of a helper.
 
     404 if the helper does not exist, 422 if the period is in the past,
-    409 if the helper already has a period that starts at the same time.
+    409 if the helper already has a period that starts at the same time
+    or that overlaps the new period (e.g. 9-11 and 10-12). Touching periods (9-10 and 10-11) are fine.
     """
     _get_helper(db, buddy_id)
     if data.starts_at <= _now():
         raise HTTPException(status_code=422, detail="A slot must start in the future")
+
+    # Two periods overlap when each one starts before the other one ends.
+    overlap = exists().where(
+        AvailabilitySlot.helper_id == buddy_id,
+        AvailabilitySlot.starts_at < data.ends_at,
+        AvailabilitySlot.ends_at > data.starts_at,
+    )
+    if db.query(overlap).scalar():
+        raise HTTPException(status_code=409, detail="This period overlaps another slot")
 
     slot = AvailabilitySlot(helper_id=buddy_id, starts_at=data.starts_at, ends_at=data.ends_at)
     db.add(slot)

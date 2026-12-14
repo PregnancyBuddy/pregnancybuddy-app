@@ -153,6 +153,30 @@ def test_same_slot_twice_gives_409(helper_id):
     assert response.status_code == 409
 
 
+def post_slot(helper, start_hour, end_hour, days=3):
+    """Try to add a slot from start_hour to end_hour and return the response."""
+    return client.post(f"/buddies/{helper}/slots", json={
+        "starts_at": in_days(days, start_hour).isoformat(), "ends_at": in_days(days, end_hour).isoformat(),
+    })
+
+
+def test_overlapping_slot_gives_409(helper_id):
+    assert post_slot(helper_id, 9, 11).status_code == 201
+    response = post_slot(helper_id, 10, 12)  # 10-11 is already taken
+    assert response.status_code == 409
+    assert response.json()["detail"] == "This period overlaps another slot"
+
+
+def test_slot_inside_another_slot_gives_409(helper_id):
+    assert post_slot(helper_id, 9, 12).status_code == 201
+    assert post_slot(helper_id, 10, 11).status_code == 409
+
+
+def test_touching_slot_is_allowed(helper_id):
+    assert post_slot(helper_id, 9, 10).status_code == 201
+    assert post_slot(helper_id, 10, 11).status_code == 201  # starts when the other one ends
+
+
 def test_slot_for_unknown_helper_gives_404():
     response = client.post(f"/buddies/{uuid.uuid4()}/slots", json={
         "starts_at": in_days(3).isoformat(), "ends_at": in_days(3, 10).isoformat(),
