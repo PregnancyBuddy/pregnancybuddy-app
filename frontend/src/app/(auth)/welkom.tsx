@@ -72,6 +72,16 @@ export default function WelkomScherm() {
               style={styles.tekstLink}>
               <Text style={styles.tekstLinkTekst}>{t('welkom.buddyWorden')}</Text>
             </Pressable>
+            {/* Tijdelijk, enkel in ontwikkeling: link naar alle schermen. */}
+            {__DEV__ ? (
+              <Pressable
+                onPress={() => router.push('/dev')}
+                accessibilityRole="button"
+                accessibilityLabel="Dev: alle schermen"
+                style={styles.tekstLink}>
+                <Text style={styles.devLink}>Dev: alle schermen</Text>
+              </Pressable>
+            ) : null}
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -137,5 +147,10 @@ const styles = StyleSheet.create({
     fontFamily: lettertypen.tekstVet,
     fontSize: 14,
     color: kleuren.paarsAccent,
+  },
+  devLink: {
+    fontFamily: lettertypen.tekst,
+    fontSize: 12,
+    color: kleuren.tekstGrijs,
   },
 });
