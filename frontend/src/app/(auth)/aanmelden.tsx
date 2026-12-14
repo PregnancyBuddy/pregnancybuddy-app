@@ -1,9 +1,9 @@
 /** Scherm A03 Aanmelden: e-mail en wachtwoord, met "wachtwoord vergeten" en uitleg over blokkering. */
 import { router } from 'expo-router';
 import { CircleCheck, Lock, Send, ShieldCheck } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, type TextInputInstance } from 'react-native';
 
 import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, TextField } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
@@ -19,8 +19,11 @@ export default function AanmeldenScherm() {
   const [fouten, setFouten] = useState<Fouten>({});
   const [bezig, setBezig] = useState(false);
   const [resetVerstuurd, setResetVerstuurd] = useState(false);
+  // Om met de Enter-toets naar het wachtwoordveld te springen.
+  const wachtwoordRef = useRef<TextInputInstance>(null);
 
   async function meldAan() {
+    Keyboard.dismiss();
     const nieuweFouten: Fouten = {
       email: isGeldigEmail(email) ? undefined : t('validatie.emailOngeldig'),
       wachtwoord: wachtwoord ? undefined : t('validatie.wachtwoordVerplicht'),
@@ -36,6 +39,7 @@ export default function AanmeldenScherm() {
   }
 
   async function vergeten() {
+    Keyboard.dismiss();
     if (!isGeldigEmail(email)) {
       setFouten({ email: t('validatie.emailOngeldig') });
       return;
@@ -75,17 +79,23 @@ export default function AanmeldenScherm() {
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => wachtwoordRef.current?.focus()}
         error={fouten.email}
       />
       <TextField
         label={t('aanmelden.wachtwoord')}
         icon={Lock}
+        ref={wachtwoordRef}
         value={wachtwoord}
         onChangeText={setWachtwoord}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="current-password"
         textContentType="password"
+        returnKeyType="done"
+        onSubmitEditing={meldAan}
         error={fouten.wachtwoord}
       />
 

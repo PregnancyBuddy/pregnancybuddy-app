@@ -1,6 +1,7 @@
 /** Invoerveld met label, optioneel icoon, hulptekst en foutmelding; secureTextEntry voor wachtwoorden. */
 import type { LucideIcon } from 'lucide-react-native';
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import type { Ref } from 'react';
+import { StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { afstanden, kleuren, lettertypen } from '@/constants/theme';
 
@@ -11,15 +12,18 @@ type TextFieldProps = TextInputProps & {
   /** Uitleg onder het veld, bv. "Minstens 12 tekens". */
   hint?: string;
   error?: string;
+  /** Om het veld vanuit het scherm te focussen, bv. "volgende veld" met de Enter-toets. */
+  ref?: Ref<TextInputInstance>;
 };
 
-export function TextField({ label, icon: Icoon, hint, error, style, ...rest }: TextFieldProps) {
+export function TextField({ label, icon: Icoon, hint, error, style, ref, ...rest }: TextFieldProps) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.veld, error ? styles.veldFout : null]}>
         {Icoon ? <Icoon color="#8E7CC3" size={20} /> : null}
         <TextInput
+          ref={ref}
           accessibilityLabel={label}
           accessibilityHint={error ?? hint}
           placeholderTextColor={kleuren.grijsLicht}
