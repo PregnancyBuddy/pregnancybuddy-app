@@ -31,3 +31,19 @@ export async function stelVraag(vraag: string): Promise<ChatAntwoord> {
   }
   return antwoord.json();
 }
+
+/** Een onderwerp (categorie) met voorbeeldvragen, voor de knoppen in het vraagscherm. */
+export type Onderwerp = {
+  id: string;
+  label: string;
+  questions: string[];
+};
+
+/** Haalt de onderwerpen en hun vragen op (GET /api/v1/chat/topics). */
+export async function haalOnderwerpen(): Promise<Onderwerp[]> {
+  const antwoord = await fetch(`${API_URL}/api/v1/chat/topics`);
+  if (!antwoord.ok) {
+    throw new Error(`Onderwerpen gaven status ${antwoord.status}`);
+  }
+  return antwoord.json();
+}
