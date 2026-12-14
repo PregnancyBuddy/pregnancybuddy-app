@@ -28,8 +28,17 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 # --- Fixed lists (decided 14/12) ------------------------------------------------
-# Kinds of practical help a buddy can give. Never medical help.
-HELP_TYPES = ("groceries", "accompaniment", "household")
+# Two kinds of helpers (decided 14/12):
+#   buddy   = mantelzorger: only practical help, always belongs to a vzw, free;
+#   midwife = vroedvrouw: only medical help (home visit), with a vzw or independent.
+# An independent midwife (no organisation) is paid; this is simulated and not stored separately.
+HELPER_TYPES = ("buddy", "midwife")
+# Practical help, only given by buddies.
+PRACTICAL_HELP_TYPES = ("groceries", "accompaniment", "household")
+# Medical help, only given by midwives.
+MEDICAL_HELP_TYPES = ("medical_visit",)
+# Every kind of help a helper can give or a pregnant woman can ask for.
+HELP_TYPES = PRACTICAL_HELP_TYPES + MEDICAL_HELP_TYPES
 # Life cycle of a help request: open -> accepted -> done, or cancelled.
 HELP_REQUEST_STATUSES = ("open", "accepted", "done", "cancelled")
 
@@ -37,6 +46,11 @@ HELP_REQUEST_STATUSES = ("open", "accepted", "done", "cancelled")
 def _in_list(column: str, values: tuple) -> str:
     """SQL check that a column only holds one of the given values, e.g. type IN ('a', 'b')."""
     return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+def _sql_array(values: tuple) -> str:
+    """A PostgreSQL text array, e.g. ARRAY['a', 'b']::varchar[] (used in the array checks)."""
+    return "ARRAY[" + ", ".join(repr(v) for v in values) + "]::varchar[]"
 
 
 class User(Base):
@@ -179,7 +193,8 @@ class WeekInfo(Base):
 
 
 # --- Buddies (main goal, decided 7/12) -------------------------------------------
-# A buddy is a user with role "buddy", recognised by a non-profit (vzw).
+# A helper is a user with role "buddy" or "midwife" and one buddy_profile.
+# A buddy is recognised by a non-profit (vzw). A midwife works for a vzw or independently.
 # In the project the recognition is simulated: an admin sets recognized = True.
 
 
@@ -199,30 +214,46 @@ class Organisation(Base):
 
 
 class BuddyProfile(Base):
-    """Extra info of a buddy: which vzw, recognised or not, where and with what she can help."""
+    """Extra info of a helper (buddy or midwife): which vzw, recognised or not,
+    where and with what she can help."""
 
     __tablename__ = "buddy_profiles"
     __table_args__ = (
         # Only help types from the fixed list: <@ means "every element is in this list".
         CheckConstraint(
-            "help_types <@ ARRAY[" + ", ".join(repr(t) for t in HELP_TYPES) + "]::varchar[]",
+            f"help_types <@ {_sql_array(HELP_TYPES)}",
             name="ck_buddy_profiles_help_types",
+        ),
+        CheckConstraint(_in_list("helper_type", HELPER_TYPES), name="ck_buddy_profiles_helper_type"),
+        # A buddy always belongs to a vzw; only a midwife can be independent (no organisation).
+        CheckConstraint(
+            "helper_type = 'midwife' OR organisation_id IS NOT NULL",
+            name="ck_buddy_profiles_organisation",
+        ),
+        # A buddy only gives practical help, a midwife only medical help.
+        CheckConstraint(
+            f"(helper_type = 'buddy' AND help_types <@ {_sql_array(PRACTICAL_HELP_TYPES)})"
+            f" OR (helper_type = 'midwife' AND help_types <@ {_sql_array(MEDICAL_HELP_TYPES)})",
+            name="ck_buddy_profiles_helper_help_types",
         ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # One profile per user (unique).
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), unique=True)
-    organisation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organisations.id"))
+    # "buddy" (practical help) or "midwife" (medical help); see HELPER_TYPES.
+    helper_type: Mapped[str] = mapped_column(String(20), default="buddy")
+    # Empty only for an independent midwife (checked by ck_buddy_profiles_organisation).
+    organisation_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organisations.id"))
     recognized: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     recognized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Belgian postal code (4 digits), e.g. "9400"; used to find buddies nearby.
     postal_code: Mapped[str] = mapped_column(String(4), index=True)
-    # e.g. ["groceries", "household"]; only values from HELP_TYPES.
+    # e.g. ["groceries", "household"] for a buddy, ["medical_visit"] for a midwife.
     help_types: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list)
 
     user: Mapped["User"] = relationship()
-    organisation: Mapped["Organisation"] = relationship(back_populates="buddies")
+    organisation: Mapped["Organisation | None"] = relationship(back_populates="buddies")
 
 
 class HelpRequest(Base):
