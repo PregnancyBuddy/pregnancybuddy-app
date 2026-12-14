@@ -21,3 +21,11 @@ class ChatAnswer(BaseModel):
     )
     answer: str
     source: SourceRead | None = Field(default=None, description="Only filled when kind is info")
+
+
+class ChatCategory(BaseModel):
+    """A category with example questions, shown as buttons in the app."""
+
+    id: str = Field(examples=["food"])
+    label: str = Field(examples=["Voeding"])
+    questions: list[str] = Field(examples=[["Mag ik vis en sushi eten?"]])

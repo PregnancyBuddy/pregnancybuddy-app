@@ -5,31 +5,36 @@ No database is needed: the chatbot does not store anything.
 import pytest
 from fastapi.testclient import TestClient
 
-from app.chat import KNOWLEDGE, answer_question
+from app.chat import CATEGORIES, KNOWLEDGE, answer_question
 from app.main import app
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize("item", KNOWLEDGE, ids=[item["topic"] for item in KNOWLEDGE])
+def test_every_button_question_gets_its_own_answer(item):
+    # The app sends the text of a question button, so it must find its own answer.
+    result = answer_question(item["question"])
+    assert result["kind"] == "info"
+    assert result["answer"] == item["answer"]
+    assert result["source"] == item["source"]
 
 
 @pytest.mark.parametrize(
     "question, topic",
     [
         ("Mag ik een glaasje wijn drinken?", "alcohol"),
-        ("Hoeveel koffie mag ik per dag?", "caffeine"),
-        ("Mag ik sushi eten?", "fish"),
-        ("Is kaas van rauwe melk ok?", "raw_food"),
-        ("Hoeveel water moet ik drinken?", "water"),
-        ("Mag ik nog zwemmen en fietsen?", "sport"),
-        ("Ik ben zo moe, hoe kan ik beter slapen?", "sleep"),
-        ("Mag ik op vakantie met het vliegtuig?", "travel"),
+        ("Mag ik gerookte zalm eten?", "fish"),
+        ("Is kaas van rauwe melk ok?", "dairy"),
+        ("Mag ik op mijn buik slapen?", "sleep_position"),
+        ("Ik ben zo moe", "tiredness"),
+        ("Mag ik nog zwemmen en fietsen?", "exercise"),
+        ("Mag ik met het vliegtuig op vakantie?", "travel"),
     ],
 )
-def test_everyday_questions_get_a_sourced_answer(question, topic):
-    result = answer_question(question)
+def test_typed_questions_get_a_sourced_answer(question, topic):
     expected = next(item for item in KNOWLEDGE if item["topic"] == topic)
-    assert result["kind"] == "info"
-    assert result["answer"] == expected["answer"]
-    assert result["source"]["partner"]
+    assert answer_question(question)["answer"] == expected["answer"]
 
 
 @pytest.mark.parametrize(
@@ -62,9 +67,19 @@ def test_short_keywords_do_not_match_inside_other_words():
     assert answer_question("Mag ik pilates doen?")["kind"] == "unknown"
 
 
-def test_every_answer_has_a_source():
+def test_every_answer_has_a_source_and_a_known_category():
+    category_ids = {category["id"] for category in CATEGORIES}
     for item in KNOWLEDGE:
         assert item["source"]["partner"] and item["source"]["guideline_name"]
+        assert item["category"] in category_ids
+
+
+def test_topics_endpoint():
+    response = client.get("/api/v1/chat/topics")
+    assert response.status_code == 200
+    body = response.json()
+    assert [category["id"] for category in body] == [category["id"] for category in CATEGORIES]
+    assert all(category["questions"] for category in body)
 
 
 def test_chat_endpoint():
