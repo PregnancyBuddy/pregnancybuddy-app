@@ -36,6 +36,18 @@
     "wachtwoordKort": "Je wachtwoord moet minstens 12 tekens hebben.",
     "wachtwoordVerplicht": "Vul je wachtwoord in."
   },
+  "aanmelden": {
+    "titel": "Welkom terug",
+    "ondertitel": "Meld je aan om verder te gaan met je tijdlijn.",
+    "email": "E-mailadres",
+    "wachtwoord": "Wachtwoord",
+    "vergeten": "Wachtwoord vergeten?",
+    "vergetenVerstuurd": "We stuurden je een e-mail om je wachtwoord opnieuw in te stellen.",
+    "blokkering": "Na 5 foute pogingen blokkeren we je account 15 minuten, om je gegevens te beschermen.",
+    "knop": "Aanmelden",
+    "geenAccount": "Nog geen account?",
+    "accountMaken": "Account maken"
+  },
   "schermen": {
     "welkom": "Welkom",
     "registreren": "Registreren",
