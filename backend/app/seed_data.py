@@ -65,3 +65,7 @@ WEEK_INFO = [
      "baby_text": "Halverwege! De baby slikt en heeft een slaap-waakritme.",
      "body_text": "Je voelt de bewegingen van de baby steeds duidelijker."},
 ]
+
+# Example vzw and buddy, so the buddy endpoints have test data (recognition is simulated).
+ORGANISATION = {"name": "Voorbeeld-vzw (testdata)", "contact_email": "info@vzw.pregnancybuddy.test"}
+BUDDY = {"first_name": "Testbuddy", "postal_code": "9400", "help_types": ["groceries", "accompaniment"]}

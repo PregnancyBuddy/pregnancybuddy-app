@@ -5,9 +5,11 @@ After changing this file, create a new Alembic migration:
 """
 import uuid
 from datetime import date, datetime
+from datetime import time as time_of_day  # 'time' is also a column name below
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Float,
@@ -15,13 +17,26 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    Time,
     UniqueConstraint,
     false,
     func,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+# --- Fixed lists (decided 14/12) ------------------------------------------------
+# Kinds of practical help a buddy can give. Never medical help.
+HELP_TYPES = ("groceries", "accompaniment", "household")
+# Life cycle of a help request: open -> accepted -> done, or cancelled.
+HELP_REQUEST_STATUSES = ("open", "accepted", "done", "cancelled")
+
+
+def _in_list(column: str, values: tuple) -> str:
+    """SQL check that a column only holds one of the given values, e.g. type IN ('a', 'b')."""
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
 
 
 class User(Base):
@@ -161,3 +176,78 @@ class WeekInfo(Base):
 
     # ORM link only (no new column, no migration): week_info.source gives the Source row.
     source: Mapped["Source | None"] = relationship()
+
+
+# --- Buddies (main goal, decided 7/12) -------------------------------------------
+# A buddy is a user with role "buddy", recognised by a non-profit (vzw).
+# In the project the recognition is simulated: an admin sets recognized = True.
+
+
+class Organisation(Base):
+    """The non-profit (vzw) that trains, recognises and insures its buddies."""
+
+    __tablename__ = "organisations"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    contact_email: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    buddies: Mapped[list["BuddyProfile"]] = relationship(back_populates="organisation")
+
+
+class BuddyProfile(Base):
+    """Extra info of a buddy: which vzw, recognised or not, where and with what she can help."""
+
+    __tablename__ = "buddy_profiles"
+    __table_args__ = (
+        # Only help types from the fixed list: <@ means "every element is in this list".
+        CheckConstraint(
+            "help_types <@ ARRAY[" + ", ".join(repr(t) for t in HELP_TYPES) + "]::varchar[]",
+            name="ck_buddy_profiles_help_types",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # One profile per user (unique).
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), unique=True)
+    organisation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organisations.id"))
+    recognized: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    recognized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Belgian postal code (4 digits), e.g. "9400"; used to find buddies nearby.
+    postal_code: Mapped[str] = mapped_column(String(4), index=True)
+    # e.g. ["groceries", "household"]; only values from HELP_TYPES.
+    help_types: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list)
+
+    user: Mapped["User"] = relationship()
+    organisation: Mapped["Organisation"] = relationship(back_populates="buddies")
+
+
+class HelpRequest(Base):
+    """A pregnant woman asks for practical help; one recognised buddy can accept it."""
+
+    __tablename__ = "help_requests"
+    __table_args__ = (
+        CheckConstraint(_in_list("type", HELP_TYPES), name="ck_help_requests_type"),
+        CheckConstraint(_in_list("status", HELP_REQUEST_STATUSES), name="ck_help_requests_status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    pregnant_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # Empty until a buddy accepts the request.
+    buddy_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("buddy_profiles.id"))
+    type: Mapped[str] = mapped_column(String(20))  # one of HELP_TYPES
+    description: Mapped[str | None] = mapped_column(Text)
+    date: Mapped[date] = mapped_column(Date)  # the day the help is needed
+    time: Mapped[time_of_day | None] = mapped_column(Time)  # optional time of day
+    postal_code: Mapped[str] = mapped_column(String(4), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="open", server_default="open", index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    pregnant_user: Mapped["User"] = relationship()
+    buddy: Mapped["BuddyProfile | None"] = relationship()

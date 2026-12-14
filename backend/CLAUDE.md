@@ -85,11 +85,12 @@ Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-
 
 ## Current state
 
-- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`, `important`), `user_tasks` (+ `pregnancy_id`, ON DELETE CASCADE), `sources`, `week_info`, `calendar_feeds` (secret token per user, `revoked_at`)
-- Planned tables: `organisations`, `buddy_profiles`, `help_requests` (buddies), `follow_links`, `health_settings`,
+- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`, `important`), `user_tasks` (+ `pregnancy_id`, ON DELETE CASCADE), `sources`, `week_info`, `calendar_feeds` (secret token per user, `revoked_at`), `organisations`, `buddy_profiles` (one per user, `recognized`, `postal_code`, `help_types`), `help_requests` (`type`, `postal_code`, `status`, `buddy_id` empty until accepted)
+- Planned tables: `follow_links`, `health_settings`,
   `devices`, `notifications`, `consents`; full schema in the team doc "Databankschema" (version 3)
 - Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week), `GET /pregnancies/{id}/tasks` (sorted by deadline, with `overdue`), `PATCH /tasks/{id}` (`{"done": true|false}`), `POST|DELETE /users/{id}/calendar-feed` (get or revoke the secret link), `GET /calendar/{token}.ics` (open tasks as all-day events on the deadline, no login: the token is the key)
 - Tasks: `generate_user_tasks()` skips after-birth rules, existing tasks, and passed rules unless `important`. It only flushes: the caller commits. Hassan calls it in `POST /pregnancies`.
+- Fixed lists in `app/models.py` (also checked by the database): `HELP_TYPES` = groceries, accompaniment, household; `HELP_REQUEST_STATUSES` = open, accepted, done, cancelled. Region = Belgian postal code (4 characters). Example buddy in the seed: user 33333333-..., profile 44444444-..., recognised.
 - No login yet: `user_id` is sent in the request for now; later it comes from the JWT token (`/me/...` endpoints).
 
 ## Build order (who)
