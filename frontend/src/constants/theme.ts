@@ -20,7 +20,9 @@ export const lettertypen = {
   tekstMedium: 'PlusJakartaSans_500Medium',
   tekstHalfvet: 'PlusJakartaSans_600SemiBold',
   tekstVet: 'PlusJakartaSans_700Bold',
+  tekstExtraVet: 'PlusJakartaSans_800ExtraBold',
   handschrift: 'Caveat_400Regular',
+  handschriftVet: 'Caveat_700Bold',
 } as const;
 
 export const afstanden = {
@@ -41,8 +43,17 @@ export const afronding = {
 /** Minimale hoogte van een knop, zodat die goed te tikken is. */
 export const knopHoogte = 44;
 
-/** Verloop van aubergine naar paars naar zacht roze, voor de header. */
-export const headerVerloop = [kleuren.aubergine, kleuren.paarsAccent, kleuren.rozeLicht] as const;
+/** Verticaal verloop van de header: aubergine bovenaan naar zacht roze onderaan. */
+export const headerVerloop = {
+  kleuren: [kleuren.aubergine, kleuren.paarsDonker, kleuren.paarsAccent, '#C79BD2', '#F9DCE8'],
+  posities: [0, 0.55, 0.74, 0.88, 1],
+} as const;
+
+/** Lichtroze schermachtergrond onder een header (formulieren zoals registreren en aanmelden). */
+export const formulierVerloop = {
+  kleuren: ['#F9DCE8', '#FCEEF4', '#FEF8FA', '#FFFFFF'],
+  posities: [0, 0.4, 0.75, 1],
+} as const;
 
 const schaduwNative: ViewStyle = {
   shadowColor: kleuren.aubergine,

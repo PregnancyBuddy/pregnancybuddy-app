@@ -1,7 +1,73 @@
 {
   "algemeen": {
     "terug": "Terug",
-    "binnenkort": "Dit scherm wordt binnenkort gebouwd."
+    "binnenkort": "Dit scherm wordt binnenkort gebouwd.",
+    "stap": "Stap {{stap}} van {{totaal}}"
+  },
+  "welkom": {
+    "titel": "Welkom bij",
+    "slogan": "Jouw zwangerschap, onze zorg",
+    "accountMaken": "Account maken",
+    "alAccount": "Ik heb al een account",
+    "buddyWorden": "Ik wil buddy worden"
+  },
+  "registreren": {
+    "titel": "Account maken",
+    "ondertitel": "Het duurt maar 2 minuten.",
+    "wieBenJe": "Wie ben je?",
+    "zwanger": "Ik ben zwanger",
+    "zwangerUitleg": "Tijdlijn, herinneringen en hulp in je buurt",
+    "buddy": "Ik word buddy",
+    "buddyUitleg": "Vrijwilliger via een vzw of zorgprofessional",
+    "voornaam": "Voornaam",
+    "email": "E-mailadres",
+    "wachtwoord": "Wachtwoord",
+    "wachtwoordHulp": "Minstens 12 tekens",
+    "partnerVet": "Partner of familie?",
+    "partnerTekst": "Die maken geen volledig account. Jij nodigt hen later uit via e-mail en zij kunnen enkel meevolgen.",
+    "verder": "Verder",
+    "verderBuddy": "Verder als buddy",
+    "alAccount": "Heb je al een account?",
+    "aanmelden": "Aanmelden"
+  },
+  "validatie": {
+    "voornaamVerplicht": "Vul je voornaam in.",
+    "emailOngeldig": "Vul een geldig e-mailadres in.",
+    "wachtwoordKort": "Je wachtwoord moet minstens 12 tekens hebben.",
+    "wachtwoordVerplicht": "Vul je wachtwoord in.",
+    "controleerVelden": "Controleer de velden hierboven.",
+    "onbekend": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "aanmelden": {
+    "titel": "Welkom terug",
+    "ondertitel": "Meld je aan om verder te gaan met je tijdlijn.",
+    "email": "E-mailadres",
+    "wachtwoord": "Wachtwoord",
+    "vergeten": "Wachtwoord vergeten?",
+    "vergetenVerstuurd": "We stuurden je een e-mail om je wachtwoord opnieuw in te stellen.",
+    "blokkering": "Na 5 foute pogingen blokkeren we je account 15 minuten, om je gegevens te beschermen.",
+    "knop": "Aanmelden",
+    "geenAccount": "Nog geen account?",
+    "accountMaken": "Account maken"
+  },
+  "toestemming": {
+    "titel": "Je privacy",
+    "ondertitel": "Je zwangerschap is gevoelige info. Daarom vragen we eerst je toestemming.",
+    "bewarenTitel": "Wat we bewaren",
+    "bewarenTekst": "Uitgerekende datum, gemeente, taken en afspraken",
+    "nooitTitel": "Wat nooit",
+    "nooitTekst": "Medische resultaten. Je adres ziet enkel de buddy die jouw hulpaanvraag aanvaardt.",
+    "waarTitel": "Waar en hoe lang",
+    "waarTekst": "Op servers in de EU, tot 12 maanden na je uitgerekende datum",
+    "voorwaardenVoor": "Ik aanvaard de",
+    "voorwaardenLink": "voorwaarden en privacyverklaring",
+    "voorwaardenNa": ".",
+    "gegevens": "Ik geef toestemming om mijn zwangerschapsgegevens te gebruiken voor mijn tijdlijn. Altijd intrekbaar.",
+    "herinneringen": "Stuur me herinneringen per e-mail.",
+    "verplicht": "Verplicht",
+    "optioneel": "Optioneel · later aan te passen",
+    "knopUit": "Vink de verplichte vakjes aan",
+    "knop": "Akkoord, verder"
   },
   "schermen": {
     "welkom": "Welkom",
@@ -16,6 +82,7 @@
     "buddy": "Buddy",
     "familie": "Familie",
     "vroedvrouw": "Vroedvrouw",
-    "beheer": "Beheer"
+    "beheer": "Beheer",
+    "privacy": "Privacy"
   }
 }
