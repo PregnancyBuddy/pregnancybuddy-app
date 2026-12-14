@@ -43,6 +43,11 @@ MEDICAL_HELP_TYPES = ("medical_visit",)
 HELP_TYPES = PRACTICAL_HELP_TYPES + MEDICAL_HELP_TYPES
 # Life cycle of a help request: open -> accepted -> done, or cancelled.
 HELP_REQUEST_STATUSES = ("open", "accepted", "done", "cancelled")
+# --- Reminders (task 5) ---
+# Phones that can get push notifications (Expo Push works for iOS and Android).
+DEVICE_PLATFORMS = ("ios", "android")
+# Kinds of reminders. The push text is always generic (privacy): never the task title.
+NOTIFICATION_KINDS = ("task_reminder",)
 
 
 def _in_list(column: str, values: tuple) -> str:
@@ -185,6 +190,60 @@ class FollowLink(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set = link stops working
 
     pregnancy: Mapped["Pregnancy"] = relationship(back_populates="follow_links")
+
+
+class Device(Base):
+    """A phone of a user that can receive push notifications (reminders).
+
+    The app sends its Expo push token once after login (POST /devices).
+    Deleted together with the user.
+    """
+
+    __tablename__ = "devices"
+    __table_args__ = (
+        CheckConstraint(_in_list("platform", DEVICE_PLATFORMS), name="ck_devices_platform"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # e.g. "ExponentPushToken[xxxxxxxx]"; unique: one phone belongs to one user at a time.
+    push_token: Mapped[str] = mapped_column(String(255), unique=True)
+    platform: Mapped[str] = mapped_column(String(10))  # ios or android
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Updated every time the app sends the token again; old phones can be cleaned up later.
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Notification(Base):
+    """One reminder for one user: planned for a day (send_on), sent or not yet (sent_at).
+
+    For now only reminders for open tasks. The text of the push is generic, so it is
+    not stored here and never shows health information on the lock screen.
+    """
+
+    __tablename__ = "notifications"
+    __table_args__ = (
+        CheckConstraint(_in_list("kind", NOTIFICATION_KINDS), name="ck_notifications_kind"),
+        # Never two reminders of the same kind for the same task.
+        UniqueConstraint("user_task_id", "kind", name="uq_notifications_user_task_kind"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # The task this reminder is about; deleted together with the task (and so with the pregnancy).
+    user_task_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("user_tasks.id", ondelete="CASCADE")
+    )
+    kind: Mapped[str] = mapped_column(String(30), default="task_reminder")
+    send_on: Mapped[date] = mapped_column(Date, index=True)  # the day the reminder must be sent
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not sent yet
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Source(Base):
