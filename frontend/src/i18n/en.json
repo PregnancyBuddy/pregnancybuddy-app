@@ -1,7 +1,8 @@
 {
   "algemeen": {
     "terug": "Back",
-    "binnenkort": "This screen is coming soon."
+    "binnenkort": "This screen is coming soon.",
+    "stap": "Step {{stap}} of {{totaal}}"
   },
   "welkom": {
     "titel": "Welcome to",

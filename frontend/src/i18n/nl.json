@@ -1,7 +1,8 @@
 {
   "algemeen": {
     "terug": "Terug",
-    "binnenkort": "Dit scherm wordt binnenkort gebouwd."
+    "binnenkort": "Dit scherm wordt binnenkort gebouwd.",
+    "stap": "Stap {{stap}} van {{totaal}}"
   },
   "welkom": {
     "titel": "Welkom bij",

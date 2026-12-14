@@ -1,7 +1,8 @@
 {
   "algemeen": {
     "terug": "Retour",
-    "binnenkort": "Cet écran sera bientôt disponible."
+    "binnenkort": "Cet écran sera bientôt disponible.",
+    "stap": "Étape {{stap}} sur {{totaal}}"
   },
   "welkom": {
     "titel": "Bienvenue sur",

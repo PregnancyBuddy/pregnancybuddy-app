@@ -38,9 +38,12 @@ export function Button({
         size === 'large' && styles.groot,
         styles[variant],
         pressed && styles.ingedrukt,
-        disabled && styles.uitgeschakeld,
+        // Een uitgeschakelde donkere knop krijgt eigen zachte kleuren; de andere worden doorzichtiger.
+        disabled && (variant === 'dark' ? styles.darkUit : styles.uitgeschakeld),
       ]}>
-      <AppText style={[styles.tekst, { color: tekstKleur[variant] }]}>{title}</AppText>
+      <AppText style={[styles.tekst, { color: disabled && variant === 'dark' ? '#6B6290' : tekstKleur[variant] }]}>
+        {title}
+      </AppText>
     </Pressable>
   );
 }
@@ -87,6 +90,11 @@ const styles = StyleSheet.create({
   },
   uitgeschakeld: {
     opacity: 0.4,
+  },
+  darkUit: {
+    backgroundColor: '#E6DDF3',
+    shadowOpacity: 0,
+    elevation: 0,
   },
   tekst: {
     fontFamily: lettertypen.tekstHalfvet,
