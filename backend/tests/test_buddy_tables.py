@@ -113,3 +113,61 @@ def test_help_request_with_unknown_status_is_refused(db):
     ))
     with pytest.raises(IntegrityError):
         db.flush()
+
+
+# --- Helper types (buddy or midwife, decided 14/12) -------------------------------
+
+
+def new_helper(db, helper_type: str, help_types: list[str], with_vzw: bool) -> BuddyProfile:
+    """Add a helper profile (not flushed yet), with or without a vzw."""
+    user = new_user(helper_type)  # role buddy or midwife
+    db.add(user)
+    organisation_id = None
+    if with_vzw:
+        organisation = Organisation(id=uuid.uuid4(), name=f"Test vzw {uuid.uuid4()}")
+        db.add(organisation)
+        organisation_id = organisation.id
+    db.flush()
+    profile = BuddyProfile(
+        user_id=user.id,
+        helper_type=helper_type,
+        organisation_id=organisation_id,
+        postal_code="9400",
+        help_types=help_types,
+    )
+    db.add(profile)
+    return profile
+
+
+def test_buddy_without_vzw_is_refused(db):
+    new_helper(db, "buddy", ["groceries"], with_vzw=False)  # a buddy always belongs to a vzw
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_independent_midwife_without_vzw_is_accepted(db):
+    profile = new_helper(db, "midwife", ["medical_visit"], with_vzw=False)
+    db.flush()
+    assert profile.organisation_id is None  # independent midwife (paid, simulated)
+
+
+def test_buddy_with_medical_visit_is_refused(db):
+    new_helper(db, "buddy", ["groceries", "medical_visit"], with_vzw=True)  # buddies never give medical help
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_midwife_with_practical_help_is_refused(db):
+    new_helper(db, "midwife", ["groceries"], with_vzw=True)  # midwives only give medical help
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_unknown_helper_type_is_refused(db):
+    new_helper(db, "nurse", [], with_vzw=True)  # not in HELPER_TYPES
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_new_profile_is_a_buddy_by_default(db, buddy):
+    assert buddy.helper_type == "buddy"  # model default, so old code keeps working
