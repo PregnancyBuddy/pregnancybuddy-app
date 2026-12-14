@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function MeerScherm() {
-  return <PlaceholderScherm titel="Meer" />;
+  return <PlaceholderScherm scherm="meer" />;
 }

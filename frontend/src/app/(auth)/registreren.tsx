@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function RegistrerenScherm() {
-  return <PlaceholderScherm titel="Registreren" />;
+  return <PlaceholderScherm scherm="registreren" />;
 }

@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function TijdlijnScherm() {
-  return <PlaceholderScherm titel="Tijdlijn" />;
+  return <PlaceholderScherm scherm="tijdlijn" />;
 }

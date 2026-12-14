@@ -1,0 +1,21 @@
+{
+  "algemeen": {
+    "terug": "Back",
+    "binnenkort": "This screen is coming soon."
+  },
+  "schermen": {
+    "welkom": "Welcome",
+    "registreren": "Sign up",
+    "aanmelden": "Log in",
+    "toestemming": "Consent",
+    "home": "Home",
+    "tijdlijn": "Timeline",
+    "hulp": "Help",
+    "vraag": "Question",
+    "meer": "More",
+    "buddy": "Buddy",
+    "familie": "Family",
+    "vroedvrouw": "Midwife",
+    "beheer": "Admin"
+  }
+}

@@ -1,30 +1,23 @@
-/** Tijdelijk scherm dat alleen een titel toont, tot het echte scherm gebouwd wordt. */
-import { StyleSheet, Text, View } from 'react-native';
+/** Tijdelijk scherm dat alleen een vertaalde titel toont, tot het echte scherm gebouwd wordt. */
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { kleuren, lettertypen } from '@/constants/theme';
+import { AppText, GradientHeader, Screen } from '@/components/ui';
+import type nl from '@/i18n/nl.json';
 
 type PlaceholderSchermProps = {
-  titel: string;
+  /** Naam van het scherm, zoals in "schermen" van de vertaalbestanden. */
+  scherm: keyof typeof nl.schermen;
+  children?: ReactNode;
 };
 
-export function PlaceholderScherm({ titel }: PlaceholderSchermProps) {
+export function PlaceholderScherm({ scherm, children }: PlaceholderSchermProps) {
+  const { t } = useTranslation();
+
   return (
-    <View style={styles.scherm}>
-      <Text style={styles.titel}>{titel}</Text>
-    </View>
+    <Screen header={<GradientHeader title={t(`schermen.${scherm}`)} />}>
+      <AppText variant="caption">{t('algemeen.binnenkort')}</AppText>
+      {children}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  scherm: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: kleuren.achtergrond,
-  },
-  titel: {
-    fontFamily: lettertypen.tekstVet,
-    fontSize: 28,
-    color: kleuren.aubergine,
-  },
-});

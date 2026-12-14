@@ -1,0 +1,21 @@
+{
+  "algemeen": {
+    "terug": "Terug",
+    "binnenkort": "Dit scherm wordt binnenkort gebouwd."
+  },
+  "schermen": {
+    "welkom": "Welkom",
+    "registreren": "Registreren",
+    "aanmelden": "Aanmelden",
+    "toestemming": "Toestemming",
+    "home": "Home",
+    "tijdlijn": "Tijdlijn",
+    "hulp": "Hulp",
+    "vraag": "Vraag",
+    "meer": "Meer",
+    "buddy": "Buddy",
+    "familie": "Familie",
+    "vroedvrouw": "Vroedvrouw",
+    "beheer": "Beheer"
+  }
+}

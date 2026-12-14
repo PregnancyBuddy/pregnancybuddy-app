@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function VroedvrouwScherm() {
-  return <PlaceholderScherm titel="Vroedvrouw" />;
+  return <PlaceholderScherm scherm="vroedvrouw" />;
 }
