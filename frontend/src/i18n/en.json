@@ -11,6 +11,31 @@
     "alAccount": "I already have an account",
     "buddyWorden": "I want to become a buddy"
   },
+  "registreren": {
+    "titel": "Create an account",
+    "ondertitel": "It only takes 2 minutes.",
+    "wieBenJe": "Who are you?",
+    "zwanger": "I'm pregnant",
+    "zwangerUitleg": "Timeline, reminders and help nearby",
+    "buddy": "I'm becoming a buddy",
+    "buddyUitleg": "Volunteer through a non-profit, or a care professional",
+    "voornaam": "First name",
+    "email": "Email address",
+    "wachtwoord": "Password",
+    "wachtwoordHulp": "At least 12 characters",
+    "partnerVet": "Partner or family?",
+    "partnerTekst": "They don't create a full account. You invite them later by email and they can only follow along.",
+    "verder": "Continue",
+    "verderBuddy": "Continue as a buddy",
+    "alAccount": "Already have an account?",
+    "aanmelden": "Log in"
+  },
+  "validatie": {
+    "voornaamVerplicht": "Enter your first name.",
+    "emailOngeldig": "Enter a valid email address.",
+    "wachtwoordKort": "Your password must be at least 12 characters.",
+    "wachtwoordVerplicht": "Enter your password."
+  },
   "schermen": {
     "welkom": "Welcome",
     "registreren": "Sign up",
