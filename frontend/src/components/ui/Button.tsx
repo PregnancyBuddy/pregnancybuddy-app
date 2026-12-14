@@ -1,33 +1,49 @@
-/** Pilvormige knop in drie varianten (primary, secondary, ghost), minstens 44 px hoog. */
+/** Pilvormige knop in vijf varianten en twee groottes, minstens 44 px hoog. */
 import { Pressable, StyleSheet } from 'react-native';
 
-import { afronding, afstanden, kleuren, knopHoogte, lettertypen } from '@/constants/theme';
+import { afronding, afstanden, kleuren, knopHoogte, lettertypen, schaduwen } from '@/constants/theme';
 
 import { AppText } from './AppText';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'dark' | 'light';
+export type ButtonSize = 'normal' | 'large';
 
 type ButtonProps = {
   title: string;
   onPress: () => void;
   variant?: ButtonVariant;
+  size?: ButtonSize;
   disabled?: boolean;
+  /** Voorleestekst als die anders moet zijn dan de titel. */
+  accessibilityLabel?: string;
 };
 
-export function Button({ title, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  size = 'normal',
+  disabled = false,
+  accessibilityLabel,
+}: ButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.knop,
+        size === 'large' && styles.groot,
         styles[variant],
         pressed && styles.ingedrukt,
-        disabled && styles.uitgeschakeld,
+        // Een uitgeschakelde donkere knop krijgt eigen zachte kleuren; de andere worden doorzichtiger.
+        disabled && (variant === 'dark' ? styles.darkUit : styles.uitgeschakeld),
       ]}>
-      <AppText style={[styles.tekst, { color: tekstKleur[variant] }]}>{title}</AppText>
+      <AppText style={[styles.tekst, { color: disabled && variant === 'dark' ? '#6B6290' : tekstKleur[variant] }]}>
+        {title}
+      </AppText>
     </Pressable>
   );
 }
@@ -36,6 +52,8 @@ const tekstKleur: Record<ButtonVariant, string> = {
   primary: kleuren.kaart,
   secondary: kleuren.paarsAccent,
   ghost: kleuren.paarsAccent,
+  dark: kleuren.kaart,
+  light: kleuren.paarsDonker,
 };
 
 const styles = StyleSheet.create({
@@ -46,6 +64,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  groot: {
+    minHeight: 54,
+  },
   primary: {
     backgroundColor: kleuren.paarsAccent,
   },
@@ -55,11 +76,25 @@ const styles = StyleSheet.create({
   ghost: {
     backgroundColor: 'transparent',
   },
+  dark: {
+    backgroundColor: kleuren.paarsDonker,
+    ...schaduwen.kaart,
+  },
+  light: {
+    backgroundColor: kleuren.kaart,
+    borderWidth: 1,
+    borderColor: '#E6DDF3',
+  },
   ingedrukt: {
     opacity: 0.8,
   },
   uitgeschakeld: {
     opacity: 0.4,
+  },
+  darkUit: {
+    backgroundColor: '#E6DDF3',
+    shadowOpacity: 0,
+    elevation: 0,
   },
   tekst: {
     fontFamily: lettertypen.tekstHalfvet,
