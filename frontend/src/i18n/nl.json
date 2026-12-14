@@ -34,7 +34,9 @@
     "voornaamVerplicht": "Vul je voornaam in.",
     "emailOngeldig": "Vul een geldig e-mailadres in.",
     "wachtwoordKort": "Je wachtwoord moet minstens 12 tekens hebben.",
-    "wachtwoordVerplicht": "Vul je wachtwoord in."
+    "wachtwoordVerplicht": "Vul je wachtwoord in.",
+    "controleerVelden": "Controleer de velden hierboven.",
+    "onbekend": "Er ging iets mis. Probeer het opnieuw."
   },
   "aanmelden": {
     "titel": "Welkom terug",
