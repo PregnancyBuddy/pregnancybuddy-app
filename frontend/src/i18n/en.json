@@ -48,6 +48,25 @@
     "geenAccount": "No account yet?",
     "accountMaken": "Create an account"
   },
+  "toestemming": {
+    "titel": "Your privacy",
+    "ondertitel": "Your pregnancy is sensitive information. That's why we ask for your consent first.",
+    "bewarenTitel": "What we store",
+    "bewarenTekst": "Due date, municipality, tasks and appointments",
+    "nooitTitel": "What we never store",
+    "nooitTekst": "Medical results. Only the buddy who accepts your help request sees your address.",
+    "waarTitel": "Where and for how long",
+    "waarTekst": "On servers in the EU, until 12 months after your due date",
+    "voorwaardenVoor": "I accept the",
+    "voorwaardenLink": "terms and privacy policy",
+    "voorwaardenNa": ".",
+    "gegevens": "I agree that my pregnancy data is used for my timeline. You can withdraw this at any time.",
+    "herinneringen": "Send me reminders by email.",
+    "verplicht": "Required",
+    "optioneel": "Optional · can be changed later",
+    "knopUit": "Tick the required boxes",
+    "knop": "Agree and continue"
+  },
   "schermen": {
     "welkom": "Welcome",
     "registreren": "Sign up",
@@ -61,6 +80,7 @@
     "buddy": "Buddy",
     "familie": "Family",
     "vroedvrouw": "Midwife",
-    "beheer": "Admin"
+    "beheer": "Admin",
+    "privacy": "Privacy"
   }
 }
