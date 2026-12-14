@@ -17,5 +17,15 @@
     "familie": "Familie",
     "vroedvrouw": "Vroedvrouw",
     "beheer": "Beheer"
+  },
+  "vraag": {
+    "intro": "Stel een vraag over voeding, alcohol, koffie, drinken, sport, slaap of reizen. Elk antwoord komt uit een nagekeken bron.",
+    "geenMedischAdvies": "Ik geef geen medisch advies. Bij een noodgeval: bel 112.",
+    "label": "Jouw vraag",
+    "placeholder": "Bv. Mag ik koffie drinken?",
+    "verstuur": "Verstuur",
+    "bezig": "Even zoeken…",
+    "fout": "De chatbot is nu niet bereikbaar. Probeer het later opnieuw.",
+    "bron": "Bron: {{partner}} – {{naam}}"
   }
 }

@@ -17,5 +17,15 @@
     "familie": "Family",
     "vroedvrouw": "Midwife",
     "beheer": "Admin"
+  },
+  "vraag": {
+    "intro": "Ask a question about food, alcohol, coffee, drinking, sport, sleep or travel. Every answer comes from a checked source.",
+    "geenMedischAdvies": "I do not give medical advice. In an emergency: call 112.",
+    "label": "Your question",
+    "placeholder": "E.g. Can I drink coffee?",
+    "verstuur": "Send",
+    "bezig": "Searching…",
+    "fout": "The chatbot cannot be reached right now. Please try again later.",
+    "bron": "Source: {{partner}} – {{naam}}"
   }
 }
