@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.routers import buddies, calendar, chat, planning, pregnancies, tasks
+from app.routers import buddies, calendar, chat, devices, follow_links, help_requests, planning, pregnancies, tasks
 
 app = FastAPI(title="PregnancyBuddy API")
 
@@ -30,6 +30,9 @@ app.include_router(tasks.router)
 app.include_router(pregnancies.router)
 app.include_router(calendar.router)
 app.include_router(buddies.router)
+app.include_router(follow_links.router)
+app.include_router(devices.router)
+app.include_router(help_requests.router)
 app.include_router(chat.router)
 
 

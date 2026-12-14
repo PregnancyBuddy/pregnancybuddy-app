@@ -71,8 +71,9 @@ Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-
   (always `name==x.y.z`; tell the team when you add a package; rebuild with `--build`).
 - **Tests**: every new function or endpoint gets a test; API tests create and delete their own data.
 - **Never commit `.env`** or any secret. Settings come from environment variables.
-- **Privacy**: health dates (`due_date`, `last_period_date`) will be encrypted; push notifications use generic text only;
-  data is deleted 12 months after the due date (`delete_after`).
+- **Privacy**: health dates (`due_date`, `last_period_date`, `birth_date`) are encrypted (`EncryptedDate`, needs
+  `ENCRYPTION_KEY` in `.env`); push notifications use generic text only; data is deleted about 12 months after the
+  due date (`delete_after`, rounded up to the first day of the next month).
 
 ## Planning engine (app/planning.py)
 
@@ -85,12 +86,12 @@ Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-
 
 ## Current state
 
-- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`, `important`), `user_tasks` (+ `pregnancy_id`, ON DELETE CASCADE), `sources`, `week_info`, `calendar_feeds` (secret token per user, `revoked_at`), `organisations`, `buddy_profiles` (one per user, `recognized`, `postal_code`, `help_types`), `help_requests` (`type`, `postal_code`, `status`, `buddy_id` empty until accepted)
-- Planned tables: `follow_links`, `health_settings`,
-  `devices`, `notifications`, `consents`; full schema in the team doc "Databankschema" (version 3)
-- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week), `GET /pregnancies/{id}/tasks` (sorted by deadline, with `overdue`), `PATCH /tasks/{id}` (`{"done": true|false}`), `POST|DELETE /users/{id}/calendar-feed` (get or revoke the secret link), `GET /calendar/{token}.ics` (open tasks as all-day events on the deadline, no login: the token is the key)
+- Tables: `users` (roles: pregnant, buddy, midwife, admin), `pregnancies`, `task_rules` (+ `source_id`, `important`), `user_tasks` (+ `pregnancy_id`, ON DELETE CASCADE), `sources`, `week_info`, `calendar_feeds` (secret token per user, `revoked_at`), `organisations`, `buddy_profiles` (one per user, `helper_type` buddy|midwife, `organisation_id` empty only for an independent midwife, `recognized`, `postal_code`, `help_types`), `availability_slots` (free time slots of a helper: `helper_id` -> buddy_profiles ON DELETE CASCADE, `starts_at`, `ends_at`; check ends_at > starts_at; unique (helper_id, starts_at)), `help_requests` (= a booking of one slot: `pregnant_user_id`, `buddy_id` = the chosen helper, `slot_id`, `type`, `description`, `postal_code`, `status`, `accepted_at`; composite FK (slot_id, buddy_id) -> availability_slots (id, helper_id) ON DELETE RESTRICT, so the slot belongs to that helper and a booked slot cannot be deleted; partial unique index: one slot has at most one 'requested' or 'accepted' booking), `devices` (Expo push token per phone, ON DELETE CASCADE), `notifications` (`kind` task_reminder = one reminder per task per day, or booking_request = a helper got a new booking; `send_on`, `sent_at`; never stores text), `follow_links` (secret token per pregnancy, `name`, `show_timeline`, `show_planning`, `revoked_at`, ON DELETE CASCADE)
+- Encryption (`app/encryption.py`): `pregnancies.due_date`, `last_period_date` and `birth_date` use the column type `EncryptedDate` (Fernet, stored as text, a normal `date` in Python). Needs `ENCRYPTION_KEY` in `backend/.env` (make one with `Fernet.generate_key()`; never commit or share it in a chat; Azure gets its own key). The database cannot compare or sort these columns. `delete_after` stays a plain date, rounded up to the first day of the next month (`delete_after_date()` in `routers/pregnancies.py`).
+- Planned tables: `health_settings`, `consents`; full schema in the team doc "Databankschema" (version 3)
+- Endpoints: `GET /health`, `GET /health/db`, `GET /pregnancies/{id}/week` (response schema `PregnancyWeek`), `GET /pregnancies/{id}/week-info` (`PregnancyWeekInfo`: user's language, falls back to nl; 404 if no info for that week), `GET /pregnancies/{id}/tasks` (sorted by deadline, with `overdue`), `PATCH /tasks/{id}` (`{"done": true|false}`), `POST|DELETE /users/{id}/calendar-feed` (get or revoke the secret link), `GET /calendar/{token}.ics` (open tasks as all-day events on the deadline, no login: the token is the key), `POST|GET /organisations`, `POST /buddies`, `PATCH /buddies/{id}/recognize`, `GET /buddies` (Hassan), `POST|GET /pregnancies/{id}/follow-links`, `DELETE /follow-links/{id}` (revoke), `GET /follow/{token}` (public, only what the woman allowed: week/trimester/progress and/or open tasks; never health dates), `POST /devices` (save or refresh the Expo push token of a phone)
 - Tasks: `generate_user_tasks()` skips after-birth rules, existing tasks, and passed rules unless `important`. It only flushes: the caller commits. Hassan calls it in `POST /pregnancies`.
-- Fixed lists in `app/models.py` (also checked by the database): `HELP_TYPES` = groceries, accompaniment, household; `HELP_REQUEST_STATUSES` = open, accepted, done, cancelled. Region = Belgian postal code (4 characters). Example buddy in the seed: user 33333333-..., profile 44444444-..., recognised.
+- Fixed lists in `app/models.py` (also checked by the database): `HELPER_TYPES` = buddy, midwife; `HELP_TYPES` = groceries, accompaniment, household (`PRACTICAL_HELP_TYPES`, buddies only) + medical_visit (`MEDICAL_HELP_TYPES`, midwives only); a buddy always belongs to a vzw; `HELP_REQUEST_STATUSES` = requested, accepted, declined, done, cancelled (after declined/cancelled the slot is free again). Region = Belgian postal code (4 characters). Example buddy in the seed: user 33333333-..., profile 44444444-..., recognised.
 - No login yet: `user_id` is sent in the request for now; later it comes from the JWT token (`/me/...` endpoints).
 
 ## Build order (who)
@@ -98,8 +99,8 @@ Seed ids: user `11111111-1111-1111-1111-111111111111`, pregnancy `22222222-2222-
 1. Frontend-ready: CORS, schemas, seed, healthcheck, pinned versions, API tests, `sources` + `week_info` (Ismael, done)
 2. Create/get pregnancy: `POST /pregnancies`, `GET /pregnancies/{id}` + example data `app/seed_data.py` (Hassan)
 3. `week_info` endpoint, tasks and iCal feed (Ismael, done)
-4. Buddies, the main goal: organisations, buddy profiles, help requests (create, list, accept, status) (Hassan)
-5. When the frontend is ready: login (JWT + Argon2), consents (Hassan); reminders with Expo Push (Ismael)
-6. Privacy: encrypt dates, basic settings, delete after 12 months (Hassan); follow link (Ismael); chatbot tables (Ismael + Marwan)
+4. Buddies, the main goal: organisations, buddy profiles (done, incl. midwives); appointments = time slots + bookings: tables (Ismael, done), endpoints (Hassan): slots (create, list, delete), book, accept/decline, done/cancel; helper types in the database (Ismael, done)
+5. When the frontend is ready: login (JWT + Argon2), consents (Hassan); reminders: `devices`, `POST /devices`, daily task reminders in `app/reminders.py` (7 days before the deadline, then every day until done; Ismael, done); sending with Expo Push (Ismael, later)
+6. Privacy: encrypt dates (Ismael, done), basic settings, delete after 12 months (Hassan); follow link (Ismael, done); chatbot tables (Ismael + Marwan)
 7. Deploy to Azure (together), before the evaluation on 13 January. Login and encryption must be done first.
 8. Later: teleconsultation (with Televitas), appointments

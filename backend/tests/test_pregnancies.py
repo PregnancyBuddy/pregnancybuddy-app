@@ -94,12 +94,13 @@ def test_create_with_last_period_calculates_due_date(user_id):
     assert response.json()["last_period_date"] == "2026-08-25"
 
 
-def test_create_sets_delete_after_twelve_months_later(user_id):
+def test_create_sets_delete_after_twelve_months_later_rounded_up(user_id):
     response = client.post("/pregnancies", json={"user_id": str(user_id), "due_date": "2027-06-01"})
 
     with SessionLocal() as db:
         pregnancy = db.get(Pregnancy, uuid.UUID(response.json()["id"]))
-        assert pregnancy.delete_after == date(2028, 6, 1)
+        # 01/06/2028 rounded up to the first day of the next month: hides the exact due date.
+        assert pregnancy.delete_after == date(2028, 7, 1)
 
 
 def test_create_without_date_gives_422(user_id):

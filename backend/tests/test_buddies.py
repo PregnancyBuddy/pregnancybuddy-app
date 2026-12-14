@@ -1,4 +1,4 @@
-"""API tests for the buddy endpoints (organisations and buddy profiles).
+"""API tests for the helper endpoints (organisations, buddies and midwives).
 
 These tests use the real database, so run them inside Docker:
     docker compose exec api pytest
@@ -69,12 +69,12 @@ def organisation_id(cleanup):
 
 @pytest.fixture
 def make_buddy(make_user, organisation_id):
-    """Create a buddy user + profile through the API and return the profile as JSON."""
+    """Create a helper user + profile through the API and return the profile as JSON."""
 
-    def _make(help_types=("groceries",), recognized=False):
+    def _make(help_types=("groceries",), recognized=False, role="buddy", with_organisation=True):
         body = {
-            "user_id": str(make_user("buddy")),
-            "organisation_id": str(organisation_id),
+            "user_id": str(make_user(role)),
+            "organisation_id": str(organisation_id) if with_organisation else None,
             "postal_code": TEST_POSTAL_CODE,
             "help_types": list(help_types),
         }
@@ -129,6 +129,8 @@ def test_create_buddy_gives_201_not_recognized(make_user, organisation_id):
     assert body["user_id"] == str(user_id)
     assert body["recognized"] is False
     assert body["recognized_at"] is None
+    assert body["helper_type"] == "buddy"
+    assert body["paid"] is False
     assert body["help_types"] == ["groceries", "household"]  # duplicate removed
 
 
@@ -180,6 +182,62 @@ def test_create_buddy_with_invalid_data_gives_422(make_user, organisation_id, po
     assert response.status_code == 422
 
 
+# --- Midwives ---------------------------------------------------------------------
+
+
+def test_create_independent_midwife_is_paid(make_buddy):
+    midwife = make_buddy(help_types=["medical_visit"], role="midwife", with_organisation=False)
+
+    assert midwife["helper_type"] == "midwife"
+    assert midwife["organisation_id"] is None
+    assert midwife["paid"] is True
+
+
+def test_create_midwife_with_organisation_is_free(make_buddy):
+    midwife = make_buddy(help_types=["medical_visit"], role="midwife")
+
+    assert midwife["organisation_id"] is not None
+    assert midwife["paid"] is False
+
+
+def test_buddy_without_organisation_gives_422(make_user):
+    response = client.post("/buddies", json={
+        "user_id": str(make_user("buddy")), "organisation_id": None,
+        "postal_code": "9400", "help_types": ["groceries"],
+    })
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("role, help_types", [
+    ("buddy", ["medical_visit"]),              # a buddy never gives medical help
+    ("midwife", ["groceries"]),                # a midwife only gives medical help
+    ("midwife", ["medical_visit", "household"]),
+])
+def test_help_type_that_does_not_fit_helper_gives_422(make_user, organisation_id, role, help_types):
+    response = client.post("/buddies", json={
+        "user_id": str(make_user(role)), "organisation_id": str(organisation_id),
+        "postal_code": "9400", "help_types": help_types,
+    })
+    assert response.status_code == 422
+
+
+# --- GET /buddies/{id} ------------------------------------------------------------
+
+
+def test_get_one_buddy(make_buddy):
+    buddy = make_buddy()
+
+    response = client.get(f"/buddies/{buddy['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == buddy
+
+
+def test_get_unknown_buddy_gives_404():
+    response = client.get(f"/buddies/{uuid.uuid4()}")
+    assert response.status_code == 404
+
+
 # --- PATCH /buddies/{id}/recognize ------------------------------------------------
 
 
@@ -227,6 +285,17 @@ def test_list_filters_on_help_type(make_buddy):
 
     assert household["id"] in ids
     assert groceries["id"] not in ids
+
+
+def test_list_filters_on_helper_type(make_buddy):
+    buddy = make_buddy(recognized=True)
+    midwife = make_buddy(help_types=["medical_visit"], role="midwife", recognized=True)
+
+    response = client.get("/buddies", params={"postal_code": TEST_POSTAL_CODE, "helper_type": "midwife"})
+    ids = [b["id"] for b in response.json()]
+
+    assert midwife["id"] in ids
+    assert buddy["id"] not in ids
 
 
 def test_list_with_unknown_help_type_gives_422():
