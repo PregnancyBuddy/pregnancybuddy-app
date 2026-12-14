@@ -1,6 +1,8 @@
 /** Tijdelijk scherm dat alleen een titel toont, tot het echte scherm gebouwd wordt. */
 import { StyleSheet, Text, View } from 'react-native';
 
+import { kleuren, lettertypen } from '@/constants/theme';
+
 type PlaceholderSchermProps = {
   titel: string;
 };
@@ -18,11 +20,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F7F5FB',
+    backgroundColor: kleuren.achtergrond,
   },
   titel: {
+    fontFamily: lettertypen.tekstVet,
     fontSize: 28,
-    fontWeight: '700',
-    color: '#241A47',
+    color: kleuren.aubergine,
   },
 });
