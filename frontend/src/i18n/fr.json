@@ -17,5 +17,15 @@
     "familie": "Famille",
     "vroedvrouw": "Sage-femme",
     "beheer": "Administration"
+  },
+  "vraag": {
+    "intro": "Pose une question sur l'alimentation, l'alcool, le café, l'hydratation, le sport, le sommeil ou les voyages. Chaque réponse vient d'une source vérifiée.",
+    "geenMedischAdvies": "Je ne donne pas d'avis médical. En cas d'urgence : appelle le 112.",
+    "label": "Ta question",
+    "placeholder": "Ex. Puis-je boire du café ?",
+    "verstuur": "Envoyer",
+    "bezig": "Je cherche…",
+    "fout": "Le chatbot n'est pas joignable pour le moment. Réessaie plus tard.",
+    "bron": "Source : {{partner}} – {{naam}}"
   }
 }
