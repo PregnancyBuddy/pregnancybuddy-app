@@ -8,6 +8,7 @@ POST  /organisations            -> add a vzw
 GET   /organisations            -> all vzw's, e.g. to choose one in the app
 POST  /buddies                  -> helper profile for a user with the role buddy or midwife
 PATCH /buddies/{id}/recognize   -> simulated recognition (admin)
+GET   /buddies/{id}             -> one helper, e.g. when the pregnant woman clicks on her
 GET   /buddies                  -> recognised helpers, optionally by postal code, kind of helper or help
 """
 import uuid
@@ -126,6 +127,15 @@ def recognize_buddy(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> Buddy
         profile.recognized_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(profile)
+    return profile
+
+
+@router.get("/buddies/{buddy_id}", response_model=BuddyRead)
+def get_buddy(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> BuddyProfile:
+    """Return one helper profile. 404 if the id does not exist."""
+    profile = db.get(BuddyProfile, buddy_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Buddy not found")
     return profile
 
 

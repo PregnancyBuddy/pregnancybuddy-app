@@ -221,6 +221,23 @@ def test_help_type_that_does_not_fit_helper_gives_422(make_user, organisation_id
     assert response.status_code == 422
 
 
+# --- GET /buddies/{id} ------------------------------------------------------------
+
+
+def test_get_one_buddy(make_buddy):
+    buddy = make_buddy()
+
+    response = client.get(f"/buddies/{buddy['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == buddy
+
+
+def test_get_unknown_buddy_gives_404():
+    response = client.get(f"/buddies/{uuid.uuid4()}")
+    assert response.status_code == 404
+
+
 # --- PATCH /buddies/{id}/recognize ------------------------------------------------
 
 
