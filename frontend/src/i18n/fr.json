@@ -34,7 +34,9 @@
     "voornaamVerplicht": "Indique ton prénom.",
     "emailOngeldig": "Indique une adresse e-mail valide.",
     "wachtwoordKort": "Ton mot de passe doit contenir au moins 12 caractères.",
-    "wachtwoordVerplicht": "Indique ton mot de passe."
+    "wachtwoordVerplicht": "Indique ton mot de passe.",
+    "controleerVelden": "Vérifie les champs ci-dessus.",
+    "onbekend": "Un problème est survenu. Réessaie."
   },
   "aanmelden": {
     "titel": "Bon retour",

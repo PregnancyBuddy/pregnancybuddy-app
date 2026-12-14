@@ -34,7 +34,9 @@
     "voornaamVerplicht": "Enter your first name.",
     "emailOngeldig": "Enter a valid email address.",
     "wachtwoordKort": "Your password must be at least 12 characters.",
-    "wachtwoordVerplicht": "Enter your password."
+    "wachtwoordVerplicht": "Enter your password.",
+    "controleerVelden": "Check the fields above.",
+    "onbekend": "Something went wrong. Please try again."
   },
   "aanmelden": {
     "titel": "Welcome back",

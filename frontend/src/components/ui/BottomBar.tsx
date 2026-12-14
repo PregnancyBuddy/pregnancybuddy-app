@@ -10,15 +10,22 @@ type BottomBarProps = {
   knopTitel: string;
   onKnop: () => void;
   knopUit?: boolean;
+  /** Korte foutzin boven de knop, bv. "Controleer de velden hierboven." */
+  fout?: string;
   /** Link onder de knop: gewone tekst + vet stuk, bv. "Nog geen account?" + "Account maken". */
   link?: { tekst: string; vet: string; onPress: () => void };
 };
 
-export function BottomBar({ knopTitel, onKnop, knopUit = false, link }: BottomBarProps) {
+export function BottomBar({ knopTitel, onKnop, knopUit = false, fout, link }: BottomBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.paneel, { paddingBottom: Math.max(24, insets.bottom + 8) }]}>
+      {fout ? (
+        <Text style={styles.fout} accessibilityLiveRegion="polite" accessibilityRole="alert">
+          {fout}
+        </Text>
+      ) : null}
       <Button title={knopTitel} onPress={onKnop} variant="dark" size="large" disabled={knopUit} />
       {link ? (
         <Pressable
@@ -49,6 +56,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 16,
     elevation: 12,
+  },
+  fout: {
+    fontFamily: lettertypen.tekstHalfvet,
+    fontSize: 13,
+    color: kleuren.rozeAccent,
+    textAlign: 'center',
+    marginBottom: 4,
   },
   link: {
     minHeight: 44,
