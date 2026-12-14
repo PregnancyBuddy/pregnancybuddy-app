@@ -1,0 +1,21 @@
+{
+  "algemeen": {
+    "terug": "Retour",
+    "binnenkort": "Cet écran sera bientôt disponible."
+  },
+  "schermen": {
+    "welkom": "Bienvenue",
+    "registreren": "S'inscrire",
+    "aanmelden": "Se connecter",
+    "toestemming": "Consentement",
+    "home": "Accueil",
+    "tijdlijn": "Chronologie",
+    "hulp": "Aide",
+    "vraag": "Question",
+    "meer": "Plus",
+    "buddy": "Buddy",
+    "familie": "Famille",
+    "vroedvrouw": "Sage-femme",
+    "beheer": "Administration"
+  }
+}

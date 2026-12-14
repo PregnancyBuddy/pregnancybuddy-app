@@ -1,4 +1,7 @@
-/** Hoofdlayout: laadt de lettertypes en start daarna op het welkomscherm. */
+/** Hoofdlayout: laadt de lettertypes en i18n, en start daarna op het welkomscherm. */
+// i18n eerst importeren: zo is de vertaling klaar vóór het eerste scherm.
+import '@/i18n';
+
 import { Caveat_400Regular } from '@expo-google-fonts/caveat/400Regular';
 import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
 import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';

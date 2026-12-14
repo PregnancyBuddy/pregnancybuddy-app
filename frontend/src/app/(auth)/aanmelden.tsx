@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function AanmeldenScherm() {
-  return <PlaceholderScherm titel="Aanmelden" />;
+  return <PlaceholderScherm scherm="aanmelden" />;
 }
