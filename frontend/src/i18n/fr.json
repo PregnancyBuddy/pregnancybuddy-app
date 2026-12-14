@@ -48,6 +48,25 @@
     "geenAccount": "Pas encore de compte ?",
     "accountMaken": "Créer un compte"
   },
+  "toestemming": {
+    "titel": "Ta vie privée",
+    "ondertitel": "Ta grossesse est une information sensible. C'est pourquoi nous te demandons d'abord ton accord.",
+    "bewarenTitel": "Ce que nous gardons",
+    "bewarenTekst": "Date prévue d'accouchement, commune, tâches et rendez-vous",
+    "nooitTitel": "Ce que nous ne gardons jamais",
+    "nooitTekst": "Les résultats médicaux. Seul le buddy qui accepte ta demande d'aide voit ton adresse.",
+    "waarTitel": "Où et combien de temps",
+    "waarTekst": "Sur des serveurs dans l'UE, jusqu'à 12 mois après ta date prévue d'accouchement",
+    "voorwaardenVoor": "J'accepte les",
+    "voorwaardenLink": "conditions et la déclaration de confidentialité",
+    "voorwaardenNa": ".",
+    "gegevens": "J'accepte que mes données de grossesse soient utilisées pour ma chronologie. Révocable à tout moment.",
+    "herinneringen": "Envoie-moi des rappels par e-mail.",
+    "verplicht": "Obligatoire",
+    "optioneel": "Facultatif · modifiable plus tard",
+    "knopUit": "Coche les cases obligatoires",
+    "knop": "D'accord, continuer"
+  },
   "schermen": {
     "welkom": "Bienvenue",
     "registreren": "S'inscrire",
@@ -61,6 +80,7 @@
     "buddy": "Buddy",
     "familie": "Famille",
     "vroedvrouw": "Sage-femme",
-    "beheer": "Administration"
+    "beheer": "Administration",
+    "privacy": "Confidentialité"
   }
 }

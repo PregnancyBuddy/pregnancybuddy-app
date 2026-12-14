@@ -11,6 +11,7 @@ const links: { scherm: keyof typeof nl.schermen; href: Href }[] = [
   { scherm: 'registreren', href: '/registreren' },
   { scherm: 'aanmelden', href: '/aanmelden' },
   { scherm: 'toestemming', href: '/toestemming' },
+  { scherm: 'privacy', href: '/privacy' },
   { scherm: 'home', href: '/home' },
   { scherm: 'buddy', href: '/buddy' },
   { scherm: 'familie', href: '/familie' },
