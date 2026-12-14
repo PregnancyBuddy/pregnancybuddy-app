@@ -19,13 +19,19 @@
     "beheer": "Admin"
   },
   "vraag": {
-    "intro": "Ask a question about food, alcohol, coffee, drinking, sport, sleep or travel. Every answer comes from a checked source.",
+    "ondertitel": "Everyday questions, checked answers",
+    "groet": "What would you like to know?",
+    "intro": "Pick a topic or type your question. Every answer comes from a checked source.",
     "geenMedischAdvies": "I do not give medical advice. In an emergency: call 112.",
     "label": "Your question",
-    "placeholder": "E.g. Can I drink coffee?",
-    "verstuur": "Send",
+    "placeholder": "Type your question…",
+    "verstuur": "Send your question",
     "bezig": "Searching…",
-    "fout": "The chatbot cannot be reached right now. Please try again later.",
-    "bron": "Source: {{partner}} – {{naam}}"
+    "fout": "The chatbot cannot be reached. Check your internet and try again.",
+    "bron": "Source: {{partner}}",
+    "anderOnderwerp": "Other topic",
+    "alarm": "Possible alarm sign",
+    "medisch": "Medical question",
+    "bel112": "Call 112"
   }
 }
