@@ -2,7 +2,8 @@
   "algemeen": {
     "terug": "Back",
     "binnenkort": "This screen is coming soon.",
-    "stap": "Step {{stap}} of {{totaal}}"
+    "stap": "Step {{stap}} of {{totaal}}",
+    "afmelden": "Log out"
   },
   "welkom": {
     "titel": "Welcome to",
@@ -142,5 +143,9 @@
       "kiesAntwoord": "Choose an answer.",
       "gemeenteVerplicht": "Enter your municipality."
     }
+  },
+  "tijdelijk": {
+    "home": "Home (coming in feature 2)",
+    "hallo": "Hi {{voornaam}}"
   }
 }
