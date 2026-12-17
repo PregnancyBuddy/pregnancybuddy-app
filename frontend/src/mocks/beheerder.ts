@@ -67,7 +67,7 @@ export const mockBeheerData: BeheerData = {
   ],
   hulpaanvragen: [
     { id: 'h1', datum: '2026-12-21', soortHulp: 'Boodschappen', gemeente: 'Anderlecht', buddy: null, status: 'open' },
-    { id: 'h2', datum: '2026-12-20', soortHulp: 'Begeleiding', gemeente: 'Elsene', buddy: null, status: 'open' },
+    { id: 'h2', datum: '2026-12-20', soortHulp: 'Begeleiding', gemeente: 'Elsene', buddy: 'Nora Haddad', status: 'open' },
     { id: 'h3', datum: '2026-12-19', soortHulp: 'Poetsen', gemeente: 'Schaarbeek', buddy: null, status: 'open' },
     { id: 'h4', datum: '2026-12-19', soortHulp: 'Boodschappen', gemeente: 'Molenbeek', buddy: 'Emma Claes', status: 'aanvaard' },
     { id: 'h5', datum: '2026-12-18', soortHulp: 'Begeleiding', gemeente: 'Vorst', buddy: 'Nora Haddad', status: 'aanvaard' },
