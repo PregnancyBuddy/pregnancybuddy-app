@@ -14,9 +14,10 @@ import {
   TextField,
 } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
 import type { Taal } from '@/i18n';
-import { registreer, type Rol } from '@/services/auth';
+import type { AuthFout, Rol } from '@/services/auth';
 import {
   eersteFout,
   normaliseerEmail,
@@ -27,13 +28,17 @@ import {
 
 const VELDEN: RegistratieVeld[] = ['voornaam', 'email', 'wachtwoord'];
 
+/** Sleutel van de foutzin boven de knop. */
+type AlgemeneFout = 'validatie.controleerVelden' | `authFout.${AuthFout}`;
+
 export default function RegistrerenScherm() {
   const { t, i18n } = useTranslation();
+  const { registreer } = useAuth();
   const [rol, setRol] = useState<Rol>('zwanger');
   const [waarden, setWaarden] = useState<Record<RegistratieVeld, string>>({ voornaam: '', email: '', wachtwoord: '' });
   // We bewaren sleutels, geen zinnen: zo veranderen de foutmeldingen mee als je van taal wisselt.
   const [fouten, setFouten] = useState<Fouten<RegistratieVeld>>({});
-  const [algemeneFout, setAlgemeneFout] = useState<'controleerVelden' | 'onbekend'>();
+  const [algemeneFout, setAlgemeneFout] = useState<AlgemeneFout>();
   const [bezig, setBezig] = useState(false);
   const emailRef = useRef<TextInputInstance>(null);
   const wachtwoordRef = useRef<TextInputInstance>(null);
@@ -54,7 +59,7 @@ export default function RegistrerenScherm() {
     setFouten(nieuweFouten);
     const eerste = eersteFout(VELDEN, nieuweFouten);
     if (eerste) {
-      setAlgemeneFout('controleerVelden');
+      setAlgemeneFout('validatie.controleerVelden');
       scrollNaar(eerste);
       return;
     }
@@ -70,13 +75,22 @@ export default function RegistrerenScherm() {
         taal: i18n.language as Taal,
       });
       if (!resultaat.ok) {
-        setAlgemeneFout('onbekend');
+        // 409: fout bij het e-mailveld. 422: de backend zegt welke velden fout zijn.
+        const veldFouten = resultaat.fout === 'emailBestaat' ? { email: 'emailBestaat' as const } : resultaat.velden;
+        if (veldFouten) {
+          setFouten(veldFouten);
+          const eersteVeld = eersteFout(VELDEN, veldFouten);
+          if (eersteVeld) scrollNaar(eersteVeld);
+        }
+        setAlgemeneFout(`authFout.${resultaat.fout}`);
         return;
       }
-      router.push(rol === 'zwanger' ? '/toestemming' : '/buddy');
+      // Zwanger: eerst toestemming (A04). Buddy: naar de buddy-schermen, zonder terug naar dit formulier.
+      if (rol === 'zwanger') router.push('/toestemming');
+      else router.replace('/buddy');
     } catch {
       // GDPR: de fout niet loggen, er kunnen persoonsgegevens in zitten.
-      setAlgemeneFout('onbekend');
+      setAlgemeneFout('authFout.onbekend');
     } finally {
       setBezig(false);
     }
@@ -100,8 +114,8 @@ export default function RegistrerenScherm() {
         <BottomBar
           knopTitel={rol === 'zwanger' ? t('registreren.verder') : t('registreren.verderBuddy')}
           onKnop={verder}
-          knopUit={bezig}
-          fout={algemeneFout ? t(`validatie.${algemeneFout}`) : undefined}
+          bezig={bezig}
+          fout={algemeneFout ? t(algemeneFout) : undefined}
           link={{
             tekst: t('registreren.alAccount'),
             vet: t('registreren.aanmelden'),

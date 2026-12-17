@@ -10,13 +10,15 @@ type BottomBarProps = {
   knopTitel: string;
   onKnop: () => void;
   knopUit?: boolean;
+  /** Aan het laden: knop uit met een draaiend wieltje. */
+  bezig?: boolean;
   /** Korte foutzin boven de knop, bv. "Controleer de velden hierboven." */
   fout?: string;
   /** Link onder de knop: gewone tekst + vet stuk, bv. "Nog geen account?" + "Account maken". */
   link?: { tekst: string; vet: string; onPress: () => void };
 };
 
-export function BottomBar({ knopTitel, onKnop, knopUit = false, fout, link }: BottomBarProps) {
+export function BottomBar({ knopTitel, onKnop, knopUit = false, bezig = false, fout, link }: BottomBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -26,7 +28,7 @@ export function BottomBar({ knopTitel, onKnop, knopUit = false, fout, link }: Bo
           {fout}
         </Text>
       ) : null}
-      <Button title={knopTitel} onPress={onKnop} variant="dark" size="large" disabled={knopUit} />
+      <Button title={knopTitel} onPress={onKnop} variant="dark" size="large" disabled={knopUit} bezig={bezig} />
       {link ? (
         <Pressable
           onPress={link.onPress}

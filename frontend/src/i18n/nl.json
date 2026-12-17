@@ -36,7 +36,8 @@
     "wachtwoordKort": "Je wachtwoord moet minstens 12 tekens hebben.",
     "wachtwoordVerplicht": "Vul je wachtwoord in.",
     "controleerVelden": "Controleer de velden hierboven.",
-    "onbekend": "Er ging iets mis. Probeer het opnieuw."
+    "onbekend": "Er ging iets mis. Probeer het opnieuw.",
+    "emailBestaat": "Dit e-mailadres heeft al een account."
   },
   "aanmelden": {
     "titel": "Welkom terug",
@@ -85,5 +86,14 @@
     "beheer": "Beheer",
     "privacy": "Privacy",
     "onboarding": "Onboarding"
+  },
+  "authFout": {
+    "emailBestaat": "Er bestaat al een account met dit e-mailadres. Meld je aan.",
+    "verkeerdeLogin": "E-mailadres of wachtwoord klopt niet.",
+    "nietAangemeld": "Je sessie is verlopen. Meld je opnieuw aan.",
+    "nietActief": "Dit account is niet actief. Neem contact met ons op.",
+    "ongeldig": "Controleer de velden hierboven.",
+    "geenVerbinding": "Geen verbinding met de server. Controleer je internet en probeer opnieuw.",
+    "onbekend": "Er ging iets mis. Probeer het opnieuw."
   }
 }
