@@ -167,8 +167,78 @@
       "gemeenteVerplicht": "Enter your municipality."
     }
   },
-  "tijdelijk": {
-    "home": "Home (coming in feature 2)",
-    "hallo": "Hi {{voornaam}}"
+  "home": {
+    "groet": {
+      "ochtend": "Good morning",
+      "middag": "Good afternoon",
+      "avond": "Good evening"
+    },
+    "taalKnop": "Change language, now {{taal}}",
+    "meldingen": "Notifications",
+    "meldingenNieuw": "Notifications, you have new notifications",
+    "instellingen": "Settings",
+    "week": "Week",
+    "van40": "of 40",
+    "grootte": "Your baby is now about the size of {{fruit}}",
+    "ringLabel": "Week {{week}} of 40, {{trimester}}",
+    "trimesterNaam": {
+      "t1": "1st trimester",
+      "t2": "2nd trimester",
+      "t3": "3rd trimester"
+    },
+    "trimester": "Trimester",
+    "nogWeken": "Weeks left",
+    "uitgerekend": "Due",
+    "mijlpaalTitel": "Next milestone",
+    "mijlpaalWanneer_one": "Week {{week}} · in {{count}} week",
+    "mijlpaalWanneer_other": "Week {{week}} · in {{count}} weeks",
+    "mijlpaalDezeWeek": "Week {{week}} · this week",
+    "mijlpaal": {
+      "eersteEcho": "First ultrasound",
+      "tweedeEcho": "Second ultrasound",
+      "suikertest": "Glucose test",
+      "kinkhoestvaccin": "Whooping cough vaccine",
+      "derdeEcho": "Third ultrasound",
+      "ziekenhuistas": "Hospital bag ready",
+      "uitgerekend": "Due date"
+    },
+    "fruit": {
+      "maanzaad": "a poppy seed",
+      "framboos": "a raspberry",
+      "kers": "a cherry",
+      "limoen": "a lime",
+      "appel": "an apple",
+      "granaatappel": "a pomegranate",
+      "grapefruit": "a grapefruit",
+      "bloemkool": "a cauliflower",
+      "kool": "a cabbage",
+      "meloen": "a honeydew melon",
+      "watermeloen": "a small watermelon"
+    },
+    "dezeWeek": "This week",
+    "alles": "All",
+    "volgendeAfspraak": "Next appointment",
+    "toevoegen": "+ Add",
+    "vragenKlaar_one": "{{count}} question ready to bring",
+    "vragenKlaar_other": "{{count}} questions ready to bring",
+    "alarm": "Symptoms? Warning signs",
+    "alarmUitleg": "When to call right away",
+    "chatbot": "Chatbot: ask PregnancyBuddy",
+    "tabs": {
+      "buddy": "Buddy",
+      "home": "Home",
+      "tijdlijn": "Timeline"
+    },
+    "komtIn": "This screen is coming in feature {{functie}}.",
+    "pagina": {
+      "buddy": "My requests",
+      "tijdlijn": "Timeline",
+      "instellingen": "Settings",
+      "meldingen": "Notifications",
+      "afspraken": "My appointments",
+      "alarm": "Warning signs"
+    },
+    "geenDatum": "Enter your due date to see your week here.",
+    "datumKnop": "Enter date"
   }
 }
