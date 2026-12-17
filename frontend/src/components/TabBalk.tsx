@@ -22,11 +22,11 @@ export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
   return (
     // De balk staat onder het scherm (niet erover), zodat hij niets bedekt, ook niet het invoerveld van de chatbot.
-    // De kleur rond de balk is die van het scherm erboven: wit onder Home, anders de lichte achtergrond.
+    // De kleur rond de balk is die van het scherm erboven: wit onder Home en Tijdlijn, de lichte achtergrond onder Buddy.
     <View
       style={[
         styles.wrapper,
-        { paddingBottom: Math.max(14, insets.bottom), backgroundColor: actief === 'home' ? kleuren.kaart : kleuren.achtergrond },
+        { paddingBottom: Math.max(14, insets.bottom), backgroundColor: actief === 'hulp' ? kleuren.achtergrond : kleuren.kaart },
       ]}>
       <View style={styles.balk} accessibilityRole="tablist">
         {TABS.map((tab) => {
@@ -52,14 +52,15 @@ export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 accessibilityState={{ selected: gekozen }}
                 accessibilityLabel={label}
                 style={styles.homeTab}>
-                <View style={styles.homeRing}>
+                {/* De lila ring rond de knop staat er enkel als Home gekozen is (V02); anders is hij doorzichtig (V03). */}
+                <View style={[styles.homeRing, !gekozen && styles.homeRingUit]}>
                   <View style={styles.homeRand}>
                     <LinearGradient colors={knopVerloop.kleuren} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeKnop}>
                       <Icoon color={kleuren.kaart} size={28} strokeWidth={2.2} />
                     </LinearGradient>
                   </View>
                 </View>
-                <Text style={styles.homeLabel}>{label}</Text>
+                <Text style={[styles.label, gekozen && styles.labelGekozen]}>{label}</Text>
               </Pressable>
             );
           }
@@ -150,16 +151,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: kleuren.kaart,
   },
+  homeRingUit: {
+    backgroundColor: 'transparent',
+  },
   homeKnop: {
     width: 58,
     height: 58,
     borderRadius: 29,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  homeLabel: {
-    fontFamily: lettertypen.tekstExtraVet,
-    fontSize: 11,
-    color: kleuren.paarsAccent,
   },
 });
