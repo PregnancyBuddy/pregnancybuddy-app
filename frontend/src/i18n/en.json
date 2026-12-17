@@ -226,11 +226,8 @@
     "komtIn": "This screen is coming in feature {{functie}}.",
     "pagina": {
       "buddy": "My requests",
-      "tijdlijn": "Timeline",
       "instellingen": "Settings",
-      "meldingen": "Notifications",
-      "afspraken": "My appointments",
-      "alarm": "Warning signs"
+      "meldingen": "Notifications"
     },
     "geenDatum": "Enter your due date to see your week here.",
     "datumKnop": "Enter date"

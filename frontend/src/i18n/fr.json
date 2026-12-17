@@ -226,11 +226,8 @@
     "komtIn": "Cet écran arrive dans la fonction {{functie}}.",
     "pagina": {
       "buddy": "Mes demandes",
-      "tijdlijn": "Chronologie",
       "instellingen": "Paramètres",
-      "meldingen": "Notifications",
-      "afspraken": "Mes rendez-vous",
-      "alarm": "Signaux d’alerte"
+      "meldingen": "Notifications"
     },
     "geenDatum": "Indique ta date prévue d'accouchement pour voir ta semaine ici.",
     "datumKnop": "Indiquer la date"
