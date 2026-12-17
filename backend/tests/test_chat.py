@@ -1,23 +1,47 @@
-"""Tests for the chatbot: the pure logic (app/chat.py) and POST /api/v1/chat.
+"""Tests for the chatbot: the pure logic (app/chat.py) and the endpoints under /api/v1/chat.
 
-No database is needed: the chatbot does not store anything.
+The endpoint tests use the real database, because the sources live in the `sources` table.
 """
 import pytest
 from fastapi.testclient import TestClient
 
-from app.chat import CATEGORIES, KNOWLEDGE, answer_question
+from app.chat import answer_question, list_topics
+from app.chat_content import CATEGORIES, KNOWLEDGE, SAFETY_ANSWERS, SOURCES
+from app.database import SessionLocal
 from app.main import app
+from app.models import Source
+from app.seed import load_chat_sources
 
 client = TestClient(app)
+LANGUAGES = ("nl", "fr", "en")
 
 
+@pytest.fixture
+def chat_sources():
+    """Load the chatbot sources; sources that did not exist before are deleted after the test."""
+    with SessionLocal() as db:
+        before = {source_id for (source_id,) in db.query(Source.id)}
+        load_chat_sources(db)
+        db.commit()
+    yield
+    with SessionLocal() as db:
+        db.query(Source).filter(Source.id.not_in(before)).delete()
+        db.commit()
+
+
+def _topic(question: str, language: str = "nl") -> str:
+    """Return the topic that answers the question, or the kind if there is no info answer."""
+    result = answer_question(question, language)
+    if result["kind"] != "info":
+        return result["kind"]
+    return next(i["topic"] for i in KNOWLEDGE if i["answer"][language] == result["answer"])
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("item", KNOWLEDGE, ids=[item["topic"] for item in KNOWLEDGE])
-def test_every_button_question_gets_its_own_answer(item):
+def test_every_button_question_gets_its_own_answer(item, language):
     # The app sends the text of a question button, so it must find its own answer.
-    result = answer_question(item["question"])
-    assert result["kind"] == "info"
-    assert result["answer"] == item["answer"]
-    assert result["source"] == item["source"]
+    assert _topic(item["question"][language], language) == item["topic"]
 
 
 @pytest.mark.parametrize(
@@ -27,68 +51,125 @@ def test_every_button_question_gets_its_own_answer(item):
         ("Mag ik gerookte zalm eten?", "fish"),
         ("Is kaas van rauwe melk ok?", "dairy"),
         ("Mag ik op mijn buik slapen?", "sleep_position"),
+        ("Ik ben zwanger, mag ik op mijn buik slapen?", "sleep_position"),
         ("Ik ben zo moe", "tiredness"),
         ("Mag ik nog zwemmen en fietsen?", "exercise"),
         ("Mag ik met het vliegtuig op vakantie?", "travel"),
+        ("Cafeïne", "caffeine"),
+        ("can i drink wine", "alcohol"),
+        ("puis-je manger du fromage", "dairy"),
+        # A warning wins over a general topic, even with fewer keywords
+        ("Mag ik elke dag een liter bier drinken?", "alcohol"),
+        ("Mag ik een contactsport doen?", "sports_to_avoid"),
+        ("Mag ik sporten en duiken?", "sports_to_avoid"),
+        # Keywords hidden inside other words do not match
+        ("Moeten we eigenlijk chocolade kopen?", "unknown"),
+        ("Mag ik muziek luisteren?", "unknown"),
+        ("Mag ik televisie kijken?", "unknown"),
+        ("Quel pain puis-je manger ?", "unknown"),
+        ("Wat is de hoofdstad van Frankrijk?", "unknown"),
     ],
 )
-def test_typed_questions_get_a_sourced_answer(question, topic):
-    expected = next(item for item in KNOWLEDGE if item["topic"] == topic)
-    assert answer_question(question)["answer"] == expected["answer"]
+def test_typed_questions(question, topic):
+    assert _topic(question) == topic
 
 
 @pytest.mark.parametrize(
     "question",
-    ["Ik heb bloedverlies", "Mijn baby beweegt minder dan gisteren", "Ik verlies vruchtwater"],
+    [
+        "Ik heb bloedverlies",
+        "ik bloed",
+        "Ik heb bloed in mijn urine",
+        "Ik verlies vruchtwater",
+        "Mijn baby beweegt minder dan gisteren",
+        "Mijn baby beweegt vandaag bijna niet meer",
+        "Ik voel mijn baby niet",
+        "Mijn kindje voel ik al een dag niet",
+        "Ik voel minder beweging",
+        "Ik ben op mijn buik gevallen",
+        "Je saigne",
+        "J'ai perdu les eaux",
+        "Mon bébé bouge moins",
+        "Je ne sens plus mon bébé",
+        "I am bleeding",
+        "My waters broke",
+        "My baby is moving less",
+        "I can’t feel my baby",
+    ],
 )
-def test_alarm_signs_go_to_112(question):
-    result = answer_question(question)
-    assert result["kind"] == "alarm"
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_alarm_signs_go_to_112_in_every_language(question, language):
+    # Someone can type in another language than the language of the app.
+    result = answer_question(question, language)
+    assert result == {"kind": "alarm", "answer": SAFETY_ANSWERS["alarm"][language], "source": None}
     assert "112" in result["answer"]
-    assert result["source"] is None
 
 
 @pytest.mark.parametrize(
-    "question", ["Mag ik paracetamol nemen?", "Ik heb buikpijn na het sporten", "Ik heb koorts"]
+    "question",
+    [
+        "Mag ik paracetamol nemen?",
+        "Ik heb buikpijn na het sporten",
+        "Ik heb koorts",
+        "Ik ben duizelig",
+        "Wat is mijn bloedgroep?",
+        "Moet ik een bloedonderzoek doen?",
+        "J'ai mal au ventre",
+        "Dois-je faire une prise de sang ?",
+        "I have a headache",
+        "When is my blood test?",
+    ],
 )
 def test_medical_questions_are_refused(question):
-    result = answer_question(question)
-    assert result["kind"] == "medical"
-    assert "vroedvrouw" in result["answer"]
+    assert answer_question(question)["kind"] == "medical"
 
 
-def test_unknown_question():
-    assert answer_question("Wat is de hoofdstad van Frankrijk?")["kind"] == "unknown"
-
-
-def test_short_keywords_do_not_match_inside_other_words():
-    # "ei" (eigenlijk), "moe" (moeten), "pil" (pilates), "cola" (chocolade) must not match.
-    assert answer_question("Moeten we eigenlijk chocolade kopen?")["kind"] == "unknown"
-    assert answer_question("Mag ik pilates doen?")["kind"] == "unknown"
-
-
-def test_every_answer_has_a_source_and_a_known_category():
+def test_content_is_complete():
     category_ids = {category["id"] for category in CATEGORIES}
     for item in KNOWLEDGE:
-        assert item["source"]["partner"] and item["source"]["guideline_name"]
+        assert item["source"] in SOURCES
         assert item["category"] in category_ids
+    for texts in [i["question"] for i in KNOWLEDGE] + [i["answer"] for i in KNOWLEDGE] + [
+        c["label"] for c in CATEGORIES
+    ] + list(SAFETY_ANSWERS.values()):
+        assert set(texts) == set(LANGUAGES) and all(texts.values())
 
 
-def test_topics_endpoint():
-    response = client.get("/api/v1/chat/topics")
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_topics_endpoint(language):
+    response = client.get("/api/v1/chat/topics", params={"language": language})
     assert response.status_code == 200
-    body = response.json()
-    assert [category["id"] for category in body] == [category["id"] for category in CATEGORIES]
-    assert all(category["questions"] for category in body)
+    assert response.json() == list_topics(language)
+    assert all(category["questions"] for category in response.json())
 
 
-def test_chat_endpoint():
-    response = client.post("/api/v1/chat", json={"question": "Mag ik alcohol drinken?"})
+def test_chat_endpoint_reads_the_source_from_the_database(chat_sources):
+    response = client.post("/api/v1/chat", json={"question": "Can I drink wine?", "language": "en"})
     assert response.status_code == 200
     body = response.json()
     assert body["kind"] == "info"
-    assert body["source"]["url"].startswith("https://www.druglijn.be")
+    assert body["answer"].startswith("Do not drink alcohol")
+    assert body["source"] == SOURCES["druglijn"]
 
 
-def test_chat_endpoint_rejects_empty_question():
-    assert client.post("/api/v1/chat", json={"question": ""}).status_code == 422
+def test_language_is_dutch_by_default(chat_sources):
+    body = client.post("/api/v1/chat", json={"question": "Mag ik wijn drinken?"}).json()
+    assert body["answer"].startswith("Drink geen alcohol")
+
+
+def test_loading_the_sources_twice_adds_nothing(chat_sources):
+    with SessionLocal() as db:
+        count = db.query(Source).count()
+        load_chat_sources(db)
+        assert db.query(Source).count() == count
+
+
+def test_no_answer_without_a_source(monkeypatch):
+    # A source that is not in the table: 503 instead of an answer without source.
+    monkeypatch.setitem(SOURCES, "druglijn", {"partner": "x", "guideline_name": "missing", "url": None})
+    assert client.post("/api/v1/chat", json={"question": "Mag ik wijn?"}).status_code == 503
+
+
+@pytest.mark.parametrize("body", [{"question": ""}, {"question": "x" * 501}, {"question": "Hallo", "language": "de"}])
+def test_chat_endpoint_rejects_bad_input(body):
+    assert client.post("/api/v1/chat", json=body).status_code == 422

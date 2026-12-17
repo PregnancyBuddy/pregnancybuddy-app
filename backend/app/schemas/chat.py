@@ -6,10 +6,15 @@ from pydantic import BaseModel, Field
 from app.schemas.planning import SourceRead
 
 
+# Languages of the app; also checked by the endpoints
+Language = Literal["nl", "fr", "en"]
+
+
 class ChatRequest(BaseModel):
     """A question of the pregnant woman. Not stored (privacy)."""
 
     question: str = Field(min_length=1, max_length=500, examples=["Mag ik koffie drinken?"])
+    language: Language = Field(default="nl", description="Language of the answer")
 
 
 class ChatAnswer(BaseModel):
