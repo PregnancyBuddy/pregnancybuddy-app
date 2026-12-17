@@ -91,6 +91,8 @@ export default function VraagScherm() {
     try {
       const antwoord = await stelVraag(schoon, taal);
       setBerichten((oud) => [...oud, { id: Date.now() + 1, antwoord }]);
+      // Typte ze een onderwerp ("Werk en administratie")? Toon dan meteen die vragen.
+      if (antwoord.category) setGekozenId(antwoord.category);
       // Lees het antwoord voor in een schermlezer; op het web doet accessibilityLiveRegion dat.
       if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(antwoord.answer);
     } catch {
