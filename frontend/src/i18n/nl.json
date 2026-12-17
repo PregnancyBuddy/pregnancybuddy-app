@@ -161,8 +161,78 @@
       "gemeenteVerplicht": "Vul je gemeente in."
     }
   },
-  "tijdelijk": {
-    "home": "Home (komt in functie 2)",
-    "hallo": "Hallo {{voornaam}}"
+  "home": {
+    "groet": {
+      "ochtend": "Goedemorgen",
+      "middag": "Goedemiddag",
+      "avond": "Goedenavond"
+    },
+    "taalKnop": "Taal wijzigen, nu {{taal}}",
+    "meldingen": "Meldingen",
+    "meldingenNieuw": "Meldingen, je hebt nieuwe meldingen",
+    "instellingen": "Instellingen",
+    "week": "Week",
+    "van40": "van 40",
+    "grootte": "Jouw kindje is nu ongeveer zo groot als {{fruit}}",
+    "ringLabel": "Week {{week}} van 40, {{trimester}}",
+    "trimesterNaam": {
+      "t1": "1ste trimester",
+      "t2": "2de trimester",
+      "t3": "3de trimester"
+    },
+    "trimester": "Trimester",
+    "nogWeken": "Nog weken",
+    "uitgerekend": "Uitgerekend",
+    "mijlpaalTitel": "Volgende mijlpaal",
+    "mijlpaalWanneer_one": "Week {{week}} · over {{count}} week",
+    "mijlpaalWanneer_other": "Week {{week}} · over {{count}} weken",
+    "mijlpaalDezeWeek": "Week {{week}} · deze week",
+    "mijlpaal": {
+      "eersteEcho": "Eerste echo",
+      "tweedeEcho": "Tweede echo",
+      "suikertest": "Suikertest",
+      "kinkhoestvaccin": "Kinkhoestvaccin",
+      "derdeEcho": "Derde echo",
+      "ziekenhuistas": "Ziekenhuistas klaar",
+      "uitgerekend": "Uitgerekende datum"
+    },
+    "fruit": {
+      "maanzaad": "een maanzaadje",
+      "framboos": "een framboos",
+      "kers": "een kers",
+      "limoen": "een limoen",
+      "appel": "een appel",
+      "granaatappel": "een granaatappel",
+      "grapefruit": "een grapefruit",
+      "bloemkool": "een bloemkool",
+      "kool": "een kool",
+      "meloen": "een honingmeloen",
+      "watermeloen": "een kleine watermeloen"
+    },
+    "dezeWeek": "Deze week",
+    "alles": "Alles",
+    "volgendeAfspraak": "Volgende afspraak",
+    "toevoegen": "+ Toevoegen",
+    "vragenKlaar_one": "{{count}} vraag klaar om mee te nemen",
+    "vragenKlaar_other": "{{count}} vragen klaar om mee te nemen",
+    "alarm": "Klachten? Alarmsignalen",
+    "alarmUitleg": "Wanneer moet je meteen bellen",
+    "chatbot": "Chatbot: vraag het aan PregnancyBuddy",
+    "tabs": {
+      "buddy": "Buddy",
+      "home": "Home",
+      "tijdlijn": "Tijdlijn"
+    },
+    "komtIn": "Dit scherm komt in functie {{functie}}.",
+    "pagina": {
+      "buddy": "Mijn aanvragen",
+      "tijdlijn": "Tijdlijn",
+      "instellingen": "Instellingen",
+      "meldingen": "Meldingen",
+      "afspraken": "Mijn afspraken",
+      "alarm": "Alarmsignalen"
+    },
+    "geenDatum": "Vul je uitgerekende datum in, dan zie je hier je week.",
+    "datumKnop": "Datum invullen"
   }
 }

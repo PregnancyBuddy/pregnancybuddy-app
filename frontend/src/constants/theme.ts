@@ -72,3 +72,33 @@ const schaduwWeb: ViewStyle = {
 export const schaduwen = {
   kaart: Platform.OS === 'web' ? schaduwWeb : schaduwNative,
 };
+
+// --- Home en navigatie van de zwangere vrouw (V02) ---
+
+/** Extra kleuren uit V02: groenblauw, de oranje alarmkaart en zachte lila tinten. */
+export const zwangerKleuren = {
+  groenblauw: '#2A9D9A',
+  lilaZacht: '#F3EDFB',
+  randLicht: '#E6DDF3',
+  alarmAchtergrond: '#FFF1EA',
+  alarmRand: '#F6CDB5',
+  alarmTekst: '#B4410C',
+  alarmUitleg: '#8A3208',
+} as const;
+
+/** Achtergrond van Home: lichtroze bovenaan naar wit onderaan. */
+export const homeVerloop = {
+  kleuren: ['#F9DCE8', '#FCEEF4', '#FEF8FA', '#FFFFFF'],
+  posities: [0, 0.28, 0.6, 1],
+} as const;
+
+/** Paarse kaart met de fruit-ring: diagonaal van donkerpaars naar roze. */
+export const ringKaartVerloop = {
+  kleuren: [kleuren.paarsDonker, kleuren.paarsAccent, kleuren.rozeAccent],
+  posities: [0, 0.48, 1],
+} as const;
+
+/** Ronde knoppen (Home in de tabbalk, chatbot): roze naar paars. */
+export const knopVerloop = {
+  kleuren: [kleuren.rozeAccent, '#7254C8'],
+} as const;
