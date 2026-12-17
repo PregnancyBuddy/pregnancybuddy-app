@@ -2,8 +2,9 @@
 import { Redirect, router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Card, GradientHeader, Screen } from '@/components/ui';
+import { AppText, Button, Card, GradientHeader, Screen } from '@/components/ui';
 import { afstanden } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
 import { useTerug } from '@/hooks/useTerug';
 import type nl from '@/i18n/nl.json';
 
@@ -12,6 +13,7 @@ const links: { scherm: keyof typeof nl.schermen; href: Href }[] = [
   { scherm: 'registreren', href: '/registreren' },
   { scherm: 'aanmelden', href: '/aanmelden' },
   { scherm: 'toestemming', href: '/toestemming' },
+  { scherm: 'onboarding', href: '/onboarding' },
   { scherm: 'privacy', href: '/privacy' },
   { scherm: 'home', href: '/home' },
   { scherm: 'buddy', href: '/buddy' },
@@ -24,6 +26,7 @@ export default function DevScherm() {
   const { t } = useTranslation();
   // Geen vorig scherm (bv. na herladen)? Dan terug naar welkom.
   const onBack = useTerug('/welkom');
+  const { status, rol, voornaam, meldAf } = useAuth();
 
   // In de echte app (productie) bestaat dit scherm niet.
   if (!__DEV__) {
@@ -41,6 +44,11 @@ export default function DevScherm() {
             onPress={() => router.push(link.href)}
           />
         ))}
+      </Card>
+      {/* Enkel om te testen: wie is aangemeld? (geen e-mail of token tonen) */}
+      <Card style={{ gap: afstanden.sm }}>
+        <AppText variant="caption">{status === 'aangemeld' ? `Aangemeld: ${voornaam} (${rol})` : 'Niet aangemeld'}</AppText>
+        {status === 'aangemeld' ? <Button variant="ghost" title="Afmelden" onPress={meldAf} /> : null}
       </Card>
     </Screen>
   );

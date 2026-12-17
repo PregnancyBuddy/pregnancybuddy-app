@@ -1,5 +1,5 @@
 /** Pilvormige knop in vijf varianten en twee groottes, minstens 44 px hoog. */
-import { Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { afronding, afstanden, kleuren, knopHoogte, lettertypen, schaduwen } from '@/constants/theme';
 
@@ -14,6 +14,8 @@ type ButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
+  /** Aan het laden: knop uit en een draaiend wieltje in plaats van de tekst (geen dubbele verzending). */
+  bezig?: boolean;
   /** Voorleestekst als die anders moet zijn dan de titel. */
   accessibilityLabel?: string;
 };
@@ -24,15 +26,17 @@ export function Button({
   variant = 'primary',
   size = 'normal',
   disabled = false,
+  bezig = false,
   accessibilityLabel,
 }: ButtonProps) {
+  const uit = disabled || bezig;
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
+      disabled={uit}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled: uit, busy: bezig }}
       style={({ pressed }) => [
         styles.knop,
         size === 'large' && styles.groot,
@@ -41,9 +45,13 @@ export function Button({
         // Een uitgeschakelde donkere knop krijgt eigen zachte kleuren; de andere worden doorzichtiger.
         disabled && (variant === 'dark' ? styles.darkUit : styles.uitgeschakeld),
       ]}>
-      <AppText style={[styles.tekst, { color: disabled && variant === 'dark' ? '#6B6290' : tekstKleur[variant] }]}>
-        {title}
-      </AppText>
+      {bezig ? (
+        <ActivityIndicator color={tekstKleur[variant]} />
+      ) : (
+        <AppText style={[styles.tekst, { color: disabled && variant === 'dark' ? '#6B6290' : tekstKleur[variant] }]}>
+          {title}
+        </AppText>
+      )}
     </Pressable>
   );
 }

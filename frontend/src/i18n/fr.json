@@ -36,7 +36,8 @@
     "wachtwoordKort": "Ton mot de passe doit contenir au moins 12 caractères.",
     "wachtwoordVerplicht": "Indique ton mot de passe.",
     "controleerVelden": "Vérifie les champs ci-dessus.",
-    "onbekend": "Un problème est survenu. Réessaie."
+    "onbekend": "Un problème est survenu. Réessaie.",
+    "emailBestaat": "Cette adresse e-mail a déjà un compte."
   },
   "aanmelden": {
     "titel": "Bon retour",
@@ -85,5 +86,14 @@
     "beheer": "Administration",
     "privacy": "Confidentialité",
     "onboarding": "Premiers pas"
+  },
+  "authFout": {
+    "emailBestaat": "Un compte existe déjà avec cette adresse e-mail. Connecte-toi.",
+    "verkeerdeLogin": "L'adresse e-mail ou le mot de passe est incorrect.",
+    "nietAangemeld": "Ta session a expiré. Reconnecte-toi.",
+    "nietActief": "Ce compte n'est pas actif. Contacte-nous.",
+    "ongeldig": "Vérifie les champs ci-dessus.",
+    "geenVerbinding": "Pas de connexion avec le serveur. Vérifie ton internet et réessaie.",
+    "onbekend": "Un problème est survenu. Réessaie."
   }
 }

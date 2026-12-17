@@ -7,8 +7,9 @@ import { Keyboard, Pressable, StyleSheet, Text, View, type TextInputInstance } f
 
 import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, TextField } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
-import { aanmelden, wachtwoordVergeten } from '@/services/auth';
+import { wachtwoordVergeten, type AuthFout } from '@/services/auth';
 import {
   eersteFout,
   isGeldigEmail,
@@ -20,12 +21,16 @@ import {
 
 const VELDEN: AanmeldVeld[] = ['email', 'wachtwoord'];
 
+/** Sleutel van de foutzin boven de knop. */
+type AlgemeneFout = 'validatie.controleerVelden' | `authFout.${AuthFout}`;
+
 export default function AanmeldenScherm() {
   const { t } = useTranslation();
+  const { meldAan: meldAanBijServer } = useAuth();
   const [waarden, setWaarden] = useState<Record<AanmeldVeld, string>>({ email: '', wachtwoord: '' });
   // We bewaren sleutels, geen zinnen: zo veranderen de foutmeldingen mee als je van taal wisselt.
   const [fouten, setFouten] = useState<Fouten<AanmeldVeld>>({});
-  const [algemeneFout, setAlgemeneFout] = useState<'controleerVelden' | 'onbekend'>();
+  const [algemeneFout, setAlgemeneFout] = useState<AlgemeneFout>();
   const [bezig, setBezig] = useState(false);
   const [resetVerstuurd, setResetVerstuurd] = useState(false);
   const wachtwoordRef = useRef<TextInputInstance>(null);
@@ -46,7 +51,7 @@ export default function AanmeldenScherm() {
     setFouten(nieuweFouten);
     const eerste = eersteFout(VELDEN, nieuweFouten);
     if (eerste) {
-      setAlgemeneFout('controleerVelden');
+      setAlgemeneFout('validatie.controleerVelden');
       scrollNaar(eerste);
       return;
     }
@@ -54,16 +59,17 @@ export default function AanmeldenScherm() {
     setAlgemeneFout(undefined);
     setBezig(true);
     try {
-      const resultaat = await aanmelden(normaliseerEmail(waarden.email), waarden.wachtwoord);
+      const resultaat = await meldAanBijServer(normaliseerEmail(waarden.email), waarden.wachtwoord);
       if (!resultaat.ok) {
-        setAlgemeneFout('onbekend');
+        // 401: één zin voor beide velden, we zeggen niet wat er fout is (security).
+        setAlgemeneFout(`authFout.${resultaat.fout}`);
         return;
       }
-      // replace: na het aanmelden kan je niet terug naar dit scherm.
-      router.replace('/home');
+      // replace naar het startpunt: dat kiest toestemming, onboarding, home of buddy (startScherm in useAuth).
+      router.replace('/');
     } catch {
       // GDPR: de fout niet loggen, er kunnen persoonsgegevens in zitten.
-      setAlgemeneFout('onbekend');
+      setAlgemeneFout('authFout.onbekend');
     } finally {
       setBezig(false);
     }
@@ -79,9 +85,9 @@ export default function AanmeldenScherm() {
     try {
       const resultaat = await wachtwoordVergeten(normaliseerEmail(waarden.email));
       if (resultaat.ok) setResetVerstuurd(true);
-      else setAlgemeneFout('onbekend');
+      else setAlgemeneFout(`authFout.${resultaat.fout}`);
     } catch {
-      setAlgemeneFout('onbekend');
+      setAlgemeneFout('authFout.onbekend');
     }
   }
 
@@ -101,8 +107,8 @@ export default function AanmeldenScherm() {
         <BottomBar
           knopTitel={t('aanmelden.knop')}
           onKnop={meldAan}
-          knopUit={bezig}
-          fout={algemeneFout ? t(`validatie.${algemeneFout}`) : undefined}
+          bezig={bezig}
+          fout={algemeneFout ? t(algemeneFout) : undefined}
           link={{
             tekst: t('aanmelden.geenAccount'),
             vet: t('aanmelden.accountMaken'),

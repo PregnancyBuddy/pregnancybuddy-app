@@ -7,6 +7,8 @@ import { Keyboard, StyleSheet, Text, View } from 'react-native';
 
 import { BottomBar, FormulierScherm, GradientHeader, Vinkvak } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
+import type { AuthFout } from '@/services/auth';
 
 /** Eén rij in de uitlegkaart: icoontegel, vette titel en grijze tekst. */
 function UitlegRij({ icon: Icoon, titel, tekst }: { icon: LucideIcon; titel: string; tekst: string }) {
@@ -25,17 +27,35 @@ function UitlegRij({ icon: Icoon, titel, tekst }: { icon: LucideIcon; titel: str
 
 export default function ToestemmingScherm() {
   const { t } = useTranslation();
+  const { geefToestemming } = useAuth();
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<AuthFout>();
   // GDPR: geen voorafgevinkte toestemming, dus alles start op false.
   const [voorwaarden, setVoorwaarden] = useState(false);
   const [gegevens, setGegevens] = useState(false);
   const [herinneringen, setHerinneringen] = useState(false);
   const verplichtOk = voorwaarden && gegevens;
 
-  function akkoord() {
+  async function akkoord() {
     Keyboard.dismiss();
-    // TODO: toestemmingen naar de backend sturen (tabel consents) zodra die er is.
-    // TODO: hierna komt stap 3, de onboarding; tot dan gaan we naar home.
-    router.replace('/home');
+    if (bezig || !verplichtOk) return;
+    setBezig(true);
+    setFout(undefined);
+    try {
+      // POST /auth/consent bewaart de datum van je toestemming.
+      // TODO backend: de keuze "herinneringen per e-mail" heeft nog geen veld; nu enkel lokaal.
+      const resultaat = await geefToestemming();
+      if (!resultaat.ok) {
+        setFout(resultaat.fout);
+        return;
+      }
+      // push: met terug kom je van vraag 1 van de onboarding weer hier.
+      router.push('/onboarding');
+    } catch {
+      setFout('onbekend');
+    } finally {
+      setBezig(false);
+    }
   }
 
   return (
@@ -54,6 +74,8 @@ export default function ToestemmingScherm() {
           knopTitel={verplichtOk ? t('toestemming.knop') : t('toestemming.knopUit')}
           onKnop={akkoord}
           knopUit={!verplichtOk}
+          bezig={bezig}
+          fout={fout ? t(`authFout.${fout}`) : undefined}
         />
       }>
       <View style={styles.kaart}>
