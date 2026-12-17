@@ -232,13 +232,178 @@
     "komtIn": "Dit scherm komt in functie {{functie}}.",
     "pagina": {
       "buddy": "Mijn aanvragen",
-      "tijdlijn": "Tijdlijn",
       "instellingen": "Instellingen",
-      "meldingen": "Meldingen",
-      "afspraken": "Mijn afspraken",
-      "alarm": "Alarmsignalen"
+      "meldingen": "Meldingen"
     },
     "geenDatum": "Vul je uitgerekende datum in, dan zie je hier je week.",
     "datumKnop": "Datum invullen"
+  },
+  "tijdlijn": {
+    "titel": "Tijdlijn",
+    "ondertitel": "Alles wat je moet regelen, week per week",
+    "ondertitelChecklist": "Alles in één lijst, af te drukken als PDF",
+    "weergave": "Weergave",
+    "perWeek": "Per week",
+    "alsChecklist": "Als checklist",
+    "week": "Week {{week}}",
+    "weekVanTot": "Week {{van}}–{{tot}}",
+    "nu": "nu",
+    "wekenTeGaan_one": "{{count}} week te gaan",
+    "wekenTeGaan_other": "{{count}} weken te gaan",
+    "weekLabel": "Week {{week}} van 40, {{trimester}}",
+    "trimKort": {
+      "t1": "1ste trim.",
+      "t2": "2de trim.",
+      "t3": "3de trim."
+    },
+    "trimester": {
+      "t1": "1ste trimester",
+      "t2": "2de trimester",
+      "t3": "3de trimester"
+    },
+    "geenTaken": "Geen taken deze week.",
+    "laden": "Je taken worden geladen…",
+    "categorie": {
+      "medisch": "Medisch",
+      "administratie": "Administratie",
+      "werk": "Werk en verlof",
+      "ziekenhuistas": "Ziekenhuistas",
+      "eigen": "Eigen taak"
+    },
+    "alles": "Alles",
+    "filter": "Filter op soort",
+    "klaarTeller": "{{klaar}} van {{totaal}} klaar",
+    "pdf": "PDF",
+    "pdfLabel": "Print als PDF",
+    "pdfKlaar": "Je PDF is klaar om te printen.",
+    "afvinken": "Afvinken",
+    "verborgen": "Verborgen",
+    "terugzetten": "Terugzetten",
+    "eigenToevoegen": "Eigen taak toevoegen",
+    "eigenTaak": "Eigen taak",
+    "eigenVoorbeeld": "Babykamer klaarzetten",
+    "eigenHulp": "Verschijnt ook in je agenda",
+    "eigenKnop": "Toevoegen",
+    "eigenToegevoegd": "Taak toegevoegd aan je checklist."
+  },
+  "taak": {
+    "watDoen": "Wat moet je doen?",
+    "waarom": "Waarom?",
+    "vragen": "Vragen om mee te nemen",
+    "vragenToevoegen": "Toevoegen aan mijn vragenlijst",
+    "vragenToegevoegd": "Toegevoegd aan de vragen voor je volgende afspraak.",
+    "minuten": "± {{aantal}} min",
+    "minutenLabel": "Duurt ongeveer {{aantal}} minuten",
+    "tussenWeken": "tussen week {{van}} en {{tot}}",
+    "inWeek": "in week {{week}}",
+    "herinnering": "Herinnering op {{datum}}. Staat ook in je agenda.",
+    "gevalideerd": "Gevalideerde info",
+    "bron": "Bron:",
+    "nagekeken": "nagekeken door een vroedvrouw",
+    "melden": "Klopt deze info niet? Meld het",
+    "watKlopt": "Wat klopt er niet?",
+    "reden": {
+      "week": "De week klopt niet",
+      "uitleg": "De uitleg klopt niet",
+      "bron": "De bron werkt niet"
+    },
+    "versturen": "Versturen naar beheerder",
+    "bedankt": "Bedankt! Een beheerder en een vroedvrouw kijken het na.",
+    "afvinken": "Afvinken",
+    "afgevinkt": "Afgevinkt · ongedaan maken",
+    "andereDatum": "Andere datum",
+    "later": "Later",
+    "nietVoorMij": "Niet voor mij",
+    "nieuweDeadline": "Nieuwe deadline: {{datum}}. Je agenda past zich aan.",
+    "laterBevestiging": "We herinneren je over 3 dagen.",
+    "verborgenBevestiging": "Verborgen. Terugzetten kan via Checklist.",
+    "nietGevonden": "Deze taak bestaat niet (meer)."
+  },
+  "agenda": {
+    "titel": "Agenda koppelen",
+    "ondertitel": "Je taken komen vanzelf in de agenda op je gsm",
+    "snel": "1 tik · 10 seconden",
+    "welke": "Welke agenda gebruik je?",
+    "app": {
+      "apple": "Apple Agenda",
+      "google": "Google Agenda",
+      "outlook": "Outlook",
+      "samsung": "Samsung Agenda"
+    },
+    "toestel": {
+      "apple": "iPhone en iPad",
+      "google": "Android en Gmail",
+      "outlook": "Werk of Hotmail",
+      "samsung": "Samsung-gsm"
+    },
+    "uitleg": "De app opent vanzelf. Bevestig daar met",
+    "abonneer": "Abonneer",
+    "of": "of",
+    "toevoegen": "Toevoegen",
+    "gekoppeld": "Gekoppeld met {{app}}",
+    "gekoppeldUitleg": "Je taken staan nu in je agenda en blijven vanzelf up-to-date.",
+    "andere": "Andere agenda kiezen",
+    "privacy": "Geen medische details in je agenda.",
+    "stoppen": "Koppeling stopzetten",
+    "gestopt": "Gestopt. Je agenda krijgt geen taken meer.",
+    "fout": "De agenda-app ging niet open. Probeer een andere."
+  },
+  "afspraak": {
+    "titel": "Mijn afspraken",
+    "ondertitel": "Ze verschijnen ook in je agenda, met een herinnering",
+    "geen": "Nog geen afspraken.",
+    "nieuw": "Nieuwe afspraak",
+    "soort": "Soort afspraak",
+    "soorten": {
+      "vroedvrouw": "Vroedvrouw",
+      "gynaecoloog": "Gynaecoloog",
+      "echo": "Echo",
+      "bloedafname": "Bloedafname",
+      "andere": "Andere"
+    },
+    "standaardTitel": {
+      "vroedvrouw": "Consultatie vroedvrouw",
+      "gynaecoloog": "Consultatie gynaecoloog",
+      "echo": "Echo",
+      "bloedafname": "Bloedafname",
+      "andere": "Afspraak"
+    },
+    "datum": "Datum",
+    "uur": "Uur",
+    "uurVoorbeeld": "09:00",
+    "waar": "Waar? (optioneel)",
+    "waarVoorbeeld": "Ziekenhuis, verloskunde",
+    "vragenGaanMee": "Je vragen gaan vanzelf mee.",
+    "opslaan": "Afspraak opslaan",
+    "opgeslagen": "Afspraak opgeslagen en toegevoegd aan je agenda.",
+    "fout": {
+      "datum": "Vul een geldige datum in.",
+      "verleden": "Deze datum is al voorbij.",
+      "uur": "Vul een uur in zoals 09:00."
+    }
+  },
+  "alarm": {
+    "sluiten": "Sluiten",
+    "titel": "Bel meteen bij deze klachten",
+    "signalen": {
+      "bloed": "Bloedverlies",
+      "buikpijn": "Hevige buikpijn of een harde buik die niet ontspant",
+      "leven": "Minder of geen leven voelen",
+      "vruchtwater": "Vruchtwater verliezen",
+      "weeen": "Regelmatige harde buiken of weeën vóór 37 weken",
+      "hoofdpijn": "Hevige hoofdpijn, wazig zien of sterretjes",
+      "koorts": "Koorts boven 38 °C"
+    },
+    "twijfel": "Twijfel je? Bel je vroedvrouw, huisarts of gynaecoloog.",
+    "bel112": "Bel 112 of ga naar de spoed",
+    "contact": {
+      "vroedvrouw": "Vroedvrouw",
+      "huisarts": "Huisarts",
+      "gynaecoloog": "Gynaecoloog"
+    },
+    "belLabel": "Bel je {{wie}}",
+    "contacten": "Mijn contacten aanpassen",
+    "contactenTitel": "Mijn contacten",
+    "belFout": "Bellen lukt niet op dit toestel. Bel zelf {{nummer}}."
   }
 }

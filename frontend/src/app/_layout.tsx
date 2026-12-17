@@ -1,4 +1,4 @@
-/** Hoofdlayout: laadt de lettertypes en i18n, en geeft alle schermen de auth-context (useAuth). */
+/** Hoofdlayout: laadt de lettertypes en i18n, en geeft alle schermen de auth-context (useAuth) en de tijdlijn (useTijdlijn). */
 // i18n eerst importeren: zo is de vertaling klaar vóór het eerste scherm.
 import '@/i18n';
 
@@ -15,6 +15,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { AuthProvider } from '@/hooks/useAuth';
+import { TijdlijnProvider } from '@/hooks/useTijdlijn';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,7 +42,10 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      {/* Taken en afspraken staan hier, zodat Home, de tijdlijn en V04 dezelfde lijst delen. */}
+      <TijdlijnProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </TijdlijnProvider>
     </AuthProvider>
   );
 }

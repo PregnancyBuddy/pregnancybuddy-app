@@ -1,6 +1,7 @@
-/** Header met verticaal verloop, optionele terugknop, voortgang (stap x van y), label, titel en ondertitel. */
+/** Header met verticaal verloop, optionele terugknop en knoppen rechts, voortgang (stap x van y), label, titel en ondertitel. */
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft, Clock } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,11 +23,26 @@ type GradientHeaderProps = {
   stapTekst?: string;
   /** Klein label boven de titel met een klokje, bv. "4 korte vragen · ± 1 minuut". */
   label?: string;
+  /** Knoppen rechtsboven, bv. instellingen (V03). */
+  rechts?: ReactNode;
+  /** Kleinere header voor de schermen van de zwangere vrouw (titel 28, minder ruimte onderaan). */
+  compact?: boolean;
 };
 
 const lichtLila = '#D9CFF0';
 
-export function GradientHeader({ title, subtitle, onBack, backLabel, stap, totaal, stapTekst, label }: GradientHeaderProps) {
+export function GradientHeader({
+  title,
+  subtitle,
+  onBack,
+  backLabel,
+  stap,
+  totaal,
+  stapTekst,
+  label,
+  rechts,
+  compact = false,
+}: GradientHeaderProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const toonVoortgang = stap !== undefined && totaal !== undefined;
@@ -35,20 +51,26 @@ export function GradientHeader({ title, subtitle, onBack, backLabel, stap, totaa
     <LinearGradient
       colors={headerVerloop.kleuren}
       locations={headerVerloop.posities}
-      style={[styles.header, { paddingTop: insets.top + 18 }]}>
+      style={[styles.header, compact && styles.headerCompact, { paddingTop: insets.top + 18 }]}>
       {/* Doodles onderaan, achter de tekst. */}
       <View style={styles.doodles} pointerEvents="none">
         <WelkomDoodles opacity={0.16} />
       </View>
 
-      {onBack ? (
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={backLabel ?? t('algemeen.terug')}
-          style={styles.terug}>
-          <ChevronLeft color={kleuren.kaart} size={24} />
-        </Pressable>
+      {onBack || rechts ? (
+        <View style={styles.bovenRij}>
+          {onBack ? (
+            <Pressable
+              onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel={backLabel ?? t('algemeen.terug')}
+              style={styles.terug}>
+              <ChevronLeft color={kleuren.kaart} size={24} />
+            </Pressable>
+          ) : null}
+          <View style={styles.vuller} />
+          {rechts}
+        </View>
       ) : null}
 
       {toonVoortgang ? (
@@ -72,10 +94,10 @@ export function GradientHeader({ title, subtitle, onBack, backLabel, stap, totaa
         </View>
       ) : null}
 
-      <Text style={styles.titel} accessibilityRole="header">
+      <Text style={[styles.titel, compact && styles.titelCompact]} accessibilityRole="header">
         {title}
       </Text>
-      {subtitle ? <Text style={styles.ondertitel}>{subtitle}</Text> : null}
+      {subtitle ? <Text style={[styles.ondertitel, compact && styles.ondertitelCompact]}>{subtitle}</Text> : null}
     </LinearGradient>
   );
 }
@@ -86,6 +108,20 @@ const styles = StyleSheet.create({
     paddingBottom: 52,
     gap: 12,
     overflow: 'hidden',
+  },
+  headerCompact: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+    gap: 8,
+  },
+  bovenRij: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: knopHoogte,
+  },
+  vuller: {
+    flex: 1,
   },
   doodles: {
     position: 'absolute',
@@ -145,6 +181,14 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 36,
     color: kleuren.kaart,
+  },
+  titelCompact: {
+    fontSize: 28,
+    lineHeight: 32,
+  },
+  ondertitelCompact: {
+    fontSize: 14,
+    lineHeight: 20,
   },
   ondertitel: {
     fontFamily: lettertypen.tekst,

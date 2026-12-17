@@ -232,13 +232,178 @@
     "komtIn": "Cet écran arrive dans la fonction {{functie}}.",
     "pagina": {
       "buddy": "Mes demandes",
-      "tijdlijn": "Chronologie",
       "instellingen": "Paramètres",
-      "meldingen": "Notifications",
-      "afspraken": "Mes rendez-vous",
-      "alarm": "Signaux d’alerte"
+      "meldingen": "Notifications"
     },
     "geenDatum": "Indique ta date prévue d'accouchement pour voir ta semaine ici.",
     "datumKnop": "Indiquer la date"
+  },
+  "tijdlijn": {
+    "titel": "Calendrier",
+    "ondertitel": "Tout ce que tu dois organiser, semaine par semaine",
+    "ondertitelChecklist": "Tout dans une seule liste, à imprimer en PDF",
+    "weergave": "Affichage",
+    "perWeek": "Par semaine",
+    "alsChecklist": "En checklist",
+    "week": "Semaine {{week}}",
+    "weekVanTot": "Semaine {{van}}–{{tot}}",
+    "nu": "maintenant",
+    "wekenTeGaan_one": "Encore {{count}} semaine",
+    "wekenTeGaan_other": "Encore {{count}} semaines",
+    "weekLabel": "Semaine {{week}} sur 40, {{trimester}}",
+    "trimKort": {
+      "t1": "1er trim.",
+      "t2": "2e trim.",
+      "t3": "3e trim."
+    },
+    "trimester": {
+      "t1": "1er trimestre",
+      "t2": "2e trimestre",
+      "t3": "3e trimestre"
+    },
+    "geenTaken": "Pas de tâches cette semaine.",
+    "laden": "Chargement de tes tâches…",
+    "categorie": {
+      "medisch": "Médical",
+      "administratie": "Administratif",
+      "werk": "Travail et congé",
+      "ziekenhuistas": "Valise de maternité",
+      "eigen": "Ma tâche"
+    },
+    "alles": "Tout",
+    "filter": "Filtrer par type",
+    "klaarTeller": "{{klaar}} sur {{totaal}} faites",
+    "pdf": "PDF",
+    "pdfLabel": "Imprimer en PDF",
+    "pdfKlaar": "Ton PDF est prêt à imprimer.",
+    "afvinken": "Cocher",
+    "verborgen": "Masquée",
+    "terugzetten": "Remettre",
+    "eigenToevoegen": "Ajouter ma propre tâche",
+    "eigenTaak": "Ma tâche",
+    "eigenVoorbeeld": "Préparer la chambre de bébé",
+    "eigenHulp": "Apparaît aussi dans ton agenda",
+    "eigenKnop": "Ajouter",
+    "eigenToegevoegd": "Tâche ajoutée à ta checklist."
+  },
+  "taak": {
+    "watDoen": "Que dois-tu faire ?",
+    "waarom": "Pourquoi ?",
+    "vragen": "Questions à emporter",
+    "vragenToevoegen": "Ajouter à ma liste de questions",
+    "vragenToegevoegd": "Ajoutées aux questions pour ton prochain rendez-vous.",
+    "minuten": "± {{aantal}} min",
+    "minutenLabel": "Prend environ {{aantal}} minutes",
+    "tussenWeken": "entre la semaine {{van}} et {{tot}}",
+    "inWeek": "à la semaine {{week}}",
+    "herinnering": "Rappel le {{datum}}. Aussi dans ton agenda.",
+    "gevalideerd": "Info validée",
+    "bron": "Source :",
+    "nagekeken": "vérifiée par une sage-femme",
+    "melden": "Cette info est incorrecte ? Signale-le",
+    "watKlopt": "Qu'est-ce qui ne va pas ?",
+    "reden": {
+      "week": "La semaine n'est pas correcte",
+      "uitleg": "L'explication n'est pas correcte",
+      "bron": "La source ne fonctionne pas"
+    },
+    "versturen": "Envoyer à l'administrateur",
+    "bedankt": "Merci ! Un administrateur et une sage-femme vont vérifier.",
+    "afvinken": "Cocher",
+    "afgevinkt": "Cochée · annuler",
+    "andereDatum": "Autre date",
+    "later": "Plus tard",
+    "nietVoorMij": "Pas pour moi",
+    "nieuweDeadline": "Nouvelle échéance : {{datum}}. Ton agenda s'adapte.",
+    "laterBevestiging": "On te le rappelle dans 3 jours.",
+    "verborgenBevestiging": "Masquée. Tu peux la remettre via la checklist.",
+    "nietGevonden": "Cette tâche n'existe pas (plus)."
+  },
+  "agenda": {
+    "titel": "Connecter ton agenda",
+    "ondertitel": "Tes tâches arrivent toutes seules dans l'agenda de ton téléphone",
+    "snel": "1 clic · 10 secondes",
+    "welke": "Quel agenda utilises-tu ?",
+    "app": {
+      "apple": "Calendrier Apple",
+      "google": "Google Agenda",
+      "outlook": "Outlook",
+      "samsung": "Calendrier Samsung"
+    },
+    "toestel": {
+      "apple": "iPhone et iPad",
+      "google": "Android et Gmail",
+      "outlook": "Travail ou Hotmail",
+      "samsung": "Téléphone Samsung"
+    },
+    "uitleg": "L’app s’ouvre toute seule. Confirme avec",
+    "abonneer": "S'abonner",
+    "of": "ou",
+    "toevoegen": "Ajouter",
+    "gekoppeld": "Connecté à {{app}}",
+    "gekoppeldUitleg": "Tes tâches sont dans ton agenda et restent à jour toutes seules.",
+    "andere": "Choisir un autre agenda",
+    "privacy": "Pas de détails médicaux dans ton agenda.",
+    "stoppen": "Arrêter la connexion",
+    "gestopt": "Arrêté. Ton agenda ne reçoit plus de tâches.",
+    "fout": "L'app agenda ne s'est pas ouverte. Essaie-en une autre."
+  },
+  "afspraak": {
+    "titel": "Mes rendez-vous",
+    "ondertitel": "Ils apparaissent aussi dans ton agenda, avec un rappel",
+    "geen": "Pas encore de rendez-vous.",
+    "nieuw": "Nouveau rendez-vous",
+    "soort": "Type de rendez-vous",
+    "soorten": {
+      "vroedvrouw": "Sage-femme",
+      "gynaecoloog": "Gynécologue",
+      "echo": "Échographie",
+      "bloedafname": "Prise de sang",
+      "andere": "Autre"
+    },
+    "standaardTitel": {
+      "vroedvrouw": "Consultation sage-femme",
+      "gynaecoloog": "Consultation gynécologue",
+      "echo": "Échographie",
+      "bloedafname": "Prise de sang",
+      "andere": "Rendez-vous"
+    },
+    "datum": "Date",
+    "uur": "Heure",
+    "uurVoorbeeld": "09:00",
+    "waar": "Où ? (facultatif)",
+    "waarVoorbeeld": "Hôpital, maternité",
+    "vragenGaanMee": "Tes questions suivent automatiquement.",
+    "opslaan": "Enregistrer le rendez-vous",
+    "opgeslagen": "Rendez-vous enregistré et ajouté à ton agenda.",
+    "fout": {
+      "datum": "Indique une date valide.",
+      "verleden": "Cette date est déjà passée.",
+      "uur": "Indique une heure comme 09:00."
+    }
+  },
+  "alarm": {
+    "sluiten": "Fermer",
+    "titel": "Appelle tout de suite en cas de ces symptômes",
+    "signalen": {
+      "bloed": "Perte de sang",
+      "buikpijn": "Forte douleur au ventre ou ventre dur qui ne se détend pas",
+      "leven": "Sentir moins ou plus du tout bouger le bébé",
+      "vruchtwater": "Perdre les eaux",
+      "weeen": "Ventre dur régulier ou contractions avant 37 semaines",
+      "hoofdpijn": "Fort mal de tête, vision floue ou étoiles",
+      "koorts": "Fièvre au-dessus de 38 °C"
+    },
+    "twijfel": "Un doute ? Appelle ta sage-femme, ton médecin ou ton gynécologue.",
+    "bel112": "Appelle le 112 ou va aux urgences",
+    "contact": {
+      "vroedvrouw": "Sage-femme",
+      "huisarts": "Médecin",
+      "gynaecoloog": "Gynécologue"
+    },
+    "belLabel": "Appeler : {{wie}}",
+    "contacten": "Modifier mes contacts",
+    "contactenTitel": "Mes contacts",
+    "belFout": "Impossible d'appeler depuis cet appareil. Appelle toi-même le {{nummer}}."
   }
 }
