@@ -1,27 +1,91 @@
-/** Tijdelijke Home van de zwangere vrouw (het echte V02 komt in functie 2), met een knop om af te melden. */
+/** Scherm V02 Home van de zwangere vrouw: groet, paarse kaart met de fruit-ring, volgende taak, afspraak en alarmsignalen. */
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppText, Button, GradientHeader, Screen } from '@/components/ui';
+import { ChatbotKnop } from '@/components/ChatbotKnop';
+import { HomeHeader } from '@/components/home/HomeHeader';
+import { AfspraakKaart, AlarmKaart, SectieKop, TaakKaart } from '@/components/home/HomeKaarten';
+import { RingKaart } from '@/components/home/RingKaart';
+import { AppText, Button, Card } from '@/components/ui';
+import { homeVerloop } from '@/constants/theme';
+import type { HomeData } from '@/data/home';
 import { useAuth } from '@/hooks/useAuth';
+import { haalHome } from '@/services/home';
 
 export default function HomeScherm() {
   const { t } = useTranslation();
-  const { voornaam, meldAf } = useAuth();
+  const { gebruiker, voornaam, uitgerekend } = useAuth();
+  const [data, setData] = useState<HomeData | null>(null);
 
-  /** Token wissen en naar welkom, zonder terug naar Home. */
-  async function afmelden() {
-    await meldAf();
-    router.replace('/welkom');
-  }
+  // Taak, afspraak en meldingen ophalen (nu nep, later de API).
+  useEffect(() => {
+    if (!gebruiker) return;
+    haalHome(gebruiker.id).then((r) => {
+      if (r.ok) setData(r.data);
+    });
+  }, [gebruiker]);
 
   return (
-    <Screen
-      header={
-        <GradientHeader title={t('tijdelijk.home')} subtitle={voornaam ? t('tijdelijk.hallo', { voornaam }) : undefined} />
-      }>
-      <AppText variant="caption">{t('algemeen.binnenkort')}</AppText>
-      <Button title={t('algemeen.afmelden')} variant="secondary" onPress={afmelden} />
-    </Screen>
+    <View style={styles.scherm}>
+      <LinearGradient colors={homeVerloop.kleuren} locations={homeVerloop.posities} style={StyleSheet.absoluteFill} />
+      <SafeAreaView style={styles.scherm} edges={['top', 'left', 'right']}>
+        <HomeHeader voornaam={voornaam} nieuweMeldingen={data?.nieuweMeldingen ?? false} />
+
+        <ScrollView contentContainerStyle={styles.inhoud}>
+          {/* TODO V22: banner "Je bent offline" (later met expo-network). */}
+
+          {uitgerekend ? (
+            <RingKaart uitgerekend={uitgerekend} />
+          ) : (
+            // Geen datum (bv. onboarding overgeslagen via het dev-scherm): eerst invullen.
+            <Card style={styles.geenDatum}>
+              <AppText>{t('home.geenDatum')}</AppText>
+              <Button title={t('home.datumKnop')} onPress={() => router.push('/onboarding')} />
+            </Card>
+          )}
+
+          {data?.volgendeTaak ? (
+            <>
+              <SectieKop titel={t('home.dezeWeek')} link={t('home.alles')} onLink={() => router.navigate('/tijdlijn')} />
+              <TaakKaart taak={data.volgendeTaak} />
+            </>
+          ) : null}
+
+          {data?.volgendeAfspraak ? (
+            <>
+              <SectieKop
+                titel={t('home.volgendeAfspraak')}
+                link={t('home.toevoegen')}
+                onLink={() => router.push('/afspraken')}
+              />
+              <AfspraakKaart afspraak={data.volgendeAfspraak} />
+            </>
+          ) : null}
+
+          <AlarmKaart />
+        </ScrollView>
+      </SafeAreaView>
+      <ChatbotKnop />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  scherm: {
+    flex: 1,
+  },
+  inhoud: {
+    paddingTop: 4,
+    paddingHorizontal: 20,
+    // Ruimte onderaan, zodat de chatbotknop de laatste kaart niet bedekt.
+    paddingBottom: 96,
+    gap: 14,
+  },
+  geenDatum: {
+    gap: 12,
+  },
+});

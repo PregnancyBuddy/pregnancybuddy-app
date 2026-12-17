@@ -161,10 +161,6 @@
       "gemeenteVerplicht": "Enter your municipality."
     }
   },
-  "tijdelijk": {
-    "home": "Home (coming in feature 2)",
-    "hallo": "Hi {{voornaam}}"
-  },
   "home": {
     "groet": {
       "ochtend": "Good morning",

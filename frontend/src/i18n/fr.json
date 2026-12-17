@@ -161,10 +161,6 @@
       "gemeenteVerplicht": "Indique ta commune."
     }
   },
-  "tijdelijk": {
-    "home": "Accueil (arrive dans la fonction 2)",
-    "hallo": "Bonjour {{voornaam}}"
-  },
   "home": {
     "groet": {
       "ochtend": "Bonjour",

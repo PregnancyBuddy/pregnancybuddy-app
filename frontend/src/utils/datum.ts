@@ -53,3 +53,20 @@ export function leesDatum(tekst: string): Date | null {
 export function uitgerekendVanMenstruatie(laatsteMenstruatie: Date): Date {
   return plusDagen(laatsteMenstruatie, ZWANGERSCHAP_DAGEN);
 }
+
+/** Taal van de app → taal voor datums: Belgisch Nederlands en Frans, Brits Engels (dag vóór maand). */
+const DATUM_TAAL: Record<string, string> = { nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' };
+
+/** "15 apr 2027" in de taal van de app. */
+export function korteDatum(iso: string, taal: string): string {
+  return vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** Maand in 3 hoofdletters, zoals op de afspraakkaart: "DEC". */
+export function korteMaand(iso: string, taal: string): string {
+  return vanIso(iso)
+    .toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { month: 'short' })
+    .replace('.', '')
+    .slice(0, 3)
+    .toUpperCase();
+}
