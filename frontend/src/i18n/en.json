@@ -107,7 +107,13 @@
     "alarm": "Possible alarm sign",
     "medisch": "Medical question",
     "bel112": "Call 112",
-    "buddy": "Ask a buddy for help"
+    "buddy": "Ask a buddy for help",
+    "nuttig": "Was this useful?",
+    "ja": "Yes",
+    "nee": "No",
+    "feedbackBedankt": "Thank you! This helps us improve the answers.",
+    "feedbackFout": "That did not work. Try again.",
+    "andereVraag": "Do you have another question?"
   },
   "authFout": {
     "emailBestaat": "An account with this email address already exists. Please log in.",
