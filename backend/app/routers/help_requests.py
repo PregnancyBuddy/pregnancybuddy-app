@@ -1,19 +1,20 @@
-"""Agenda and appointment endpoints.
+"""Agenda and appointment endpoints. All need the login token.
 
 A helper puts free periods in an agenda. A pregnant woman picks a helper nearby,
 chooses a free period and books it. The helper accepts or declines.
 
 Agenda (availability slots):
-POST   /buddies/{id}/slots          -> helper adds a free period
+POST   /me/slots                    -> the logged-in helper adds a free period
+GET    /me/slots                    -> her own coming periods (free or booked)
 GET    /buddies/{id}/slots          -> free periods of a helper (in the future, not booked)
-DELETE /slots/{id}                  -> helper removes a free period that is not booked
+DELETE /slots/{id}                  -> the helper removes one of her free periods
 
 Appointments (help requests):
-POST   /help-requests               -> pregnant woman books a slot     -> requested
-GET    /help-requests               -> list, for the woman or for the helper
-POST   /help-requests/{id}/accept   -> helper confirms                 -> accepted
-POST   /help-requests/{id}/decline  -> helper declines (slot is free)  -> declined
-PATCH  /help-requests/{id}          -> done or cancelled
+POST   /help-requests               -> the logged-in pregnant woman books a slot  -> requested
+GET    /me/help-requests            -> her appointments (woman) or the requests to her (helper)
+POST   /help-requests/{id}/accept   -> the chosen helper confirms                 -> accepted
+POST   /help-requests/{id}/decline  -> the chosen helper declines (slot is free)  -> declined
+PATCH  /help-requests/{id}          -> done or cancelled (the woman or the chosen helper)
 
   requested -> accepted -> done
       |            |
@@ -22,7 +23,6 @@ PATCH  /help-requests/{id}          -> done or cancelled
 """
 import uuid
 from datetime import date, datetime, timezone
-
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -42,15 +42,16 @@ from app.models import (
 )
 from app.routers.buddies import ALLOWED_HELP_TYPES
 from app.schemas.help_requests import (
-    HelperAction,
     HelpRequestCreate,
     HelpRequestRead,
     HelpRequestUpdate,
     SlotCreate,
     SlotRead,
 )
+from app.security import get_current_user, require_role
 
 router = APIRouter(tags=["appointments"])
+
 
 # --- Helpers ----------------------------------------------------------------------
 
@@ -66,12 +67,17 @@ def _slot_is_booked(db: Session, slot_id: uuid.UUID) -> bool:
     return db.query(exists().where(HelpRequest.slot_id == slot_id, active)).scalar()
 
 
-def _get_helper(db: Session, buddy_id: uuid.UUID) -> BuddyProfile:
-    """Load the helper profile or answer 404."""
-    helper = db.get(BuddyProfile, buddy_id)
-    if helper is None:
-        raise HTTPException(status_code=404, detail="Buddy not found")
-    return helper
+def _my_profile(db: Session, user: User) -> BuddyProfile | None:
+    """The helper profile of the logged-in user, or None."""
+    return db.query(BuddyProfile).filter_by(user_id=user.id).first()
+
+
+def _require_my_profile(db: Session, user: User) -> BuddyProfile:
+    """The helper profile of the logged-in user; 403 if she is not a helper with a profile."""
+    profile = _my_profile(db, user)
+    if profile is None:
+        raise HTTPException(status_code=403, detail="Only a helper with a profile can do this")
+    return profile
 
 
 def _get_request(db: Session, request_id: uuid.UUID) -> HelpRequest:
@@ -82,9 +88,10 @@ def _get_request(db: Session, request_id: uuid.UUID) -> HelpRequest:
     return request
 
 
-def _answer_as_helper(request: HelpRequest, action: HelperAction) -> None:
+def _answer_as_helper(db: Session, request: HelpRequest, user: User) -> None:
     """Only the chosen helper may answer (403), and only while the request is requested (409)."""
-    if request.buddy_id != action.buddy_id:
+    profile = _my_profile(db, user)
+    if profile is None or request.buddy_id != profile.id:
         raise HTTPException(status_code=403, detail="Only the chosen helper can answer")
     if request.status != "requested":
         raise HTTPException(status_code=409, detail=f"Help request is already {request.status}")
@@ -93,28 +100,32 @@ def _answer_as_helper(request: HelpRequest, action: HelperAction) -> None:
 # --- Agenda -----------------------------------------------------------------------
 
 
-@router.post("/buddies/{buddy_id}/slots", response_model=SlotRead, status_code=status.HTTP_201_CREATED)
-def create_slot(buddy_id: uuid.UUID, data: SlotCreate, db: Session = Depends(get_db)) -> AvailabilitySlot:
-    """Add a free period to the agenda of a helper.
+@router.post("/me/slots", response_model=SlotRead, status_code=status.HTTP_201_CREATED)
+def create_slot(
+    data: SlotCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AvailabilitySlot:
+    """Add a free period to the agenda of the logged-in helper.
 
-    404 if the helper does not exist, 422 if the period is in the past,
-    409 if the helper already has a period that starts at the same time
+    403 if she has no helper profile, 422 if the period is in the past,
+    409 if she already has a period that starts at the same time
     or that overlaps the new period (e.g. 9-11 and 10-12). Touching periods (9-10 and 10-11) are fine.
     """
-    _get_helper(db, buddy_id)
+    helper = _require_my_profile(db, user)
     if data.starts_at <= _now():
         raise HTTPException(status_code=422, detail="A slot must start in the future")
 
     # Two periods overlap when each one starts before the other one ends.
     overlap = exists().where(
-        AvailabilitySlot.helper_id == buddy_id,
+        AvailabilitySlot.helper_id == helper.id,
         AvailabilitySlot.starts_at < data.ends_at,
         AvailabilitySlot.ends_at > data.starts_at,
     )
     if db.query(overlap).scalar():
         raise HTTPException(status_code=409, detail="This period overlaps another slot")
 
-    slot = AvailabilitySlot(helper_id=buddy_id, starts_at=data.starts_at, ends_at=data.ends_at)
+    slot = AvailabilitySlot(helper_id=helper.id, starts_at=data.starts_at, ends_at=data.ends_at)
     db.add(slot)
     try:
         db.commit()
@@ -125,10 +136,32 @@ def create_slot(buddy_id: uuid.UUID, data: SlotCreate, db: Session = Depends(get
     return slot
 
 
+@router.get("/me/slots", response_model=list[SlotRead])
+def list_my_slots(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[AvailabilitySlot]:
+    """Return the coming periods of the logged-in helper (free or booked), sorted by time.
+
+    403 if she has no helper profile.
+    """
+    helper = _require_my_profile(db, user)
+    return (
+        db.query(AvailabilitySlot)
+        .filter(AvailabilitySlot.helper_id == helper.id, AvailabilitySlot.ends_at > _now())
+        .order_by(AvailabilitySlot.starts_at)
+        .all()
+    )
+
+
 @router.get("/buddies/{buddy_id}/slots", response_model=list[SlotRead])
-def list_free_slots(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> list[AvailabilitySlot]:
-    """Return the free periods of a helper: in the future and not booked, sorted by time."""
-    _get_helper(db, buddy_id)
+def list_free_slots(
+    buddy_id: uuid.UUID,
+    _user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[AvailabilitySlot]:
+    """Return the free periods of a helper: in the future and not booked, sorted by time. 404 if unknown."""
+    if db.get(BuddyProfile, buddy_id) is None:
+        raise HTTPException(status_code=404, detail="Buddy not found")
     booked = exists().where(
         HelpRequest.slot_id == AvailabilitySlot.id, HelpRequest.status.in_(ACTIVE_HELP_REQUEST_STATUSES)
     )
@@ -141,10 +174,15 @@ def list_free_slots(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> list[
 
 
 @router.delete("/slots/{slot_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_slot(slot_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
-    """Remove a free period. 404 if unknown, 409 if it is booked or was ever used."""
+def delete_slot(
+    slot_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Remove one of your own free periods. 404 if unknown or not yours, 409 if it has appointments."""
     slot = db.get(AvailabilitySlot, slot_id)
-    if slot is None:
+    profile = _my_profile(db, user)
+    if slot is None or profile is None or slot.helper_id != profile.id:
         raise HTTPException(status_code=404, detail="Slot not found")
     if db.query(exists().where(HelpRequest.slot_id == slot_id)).scalar():
         raise HTTPException(status_code=409, detail="Slot has appointments and cannot be removed")
@@ -158,19 +196,18 @@ def delete_slot(slot_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
 
 
 @router.post("/help-requests", response_model=HelpRequestRead, status_code=status.HTTP_201_CREATED)
-def create_help_request(data: HelpRequestCreate, db: Session = Depends(get_db)) -> HelpRequest:
-    """A pregnant woman books a free slot of a helper. The status becomes requested.
+def create_help_request(
+    data: HelpRequestCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> HelpRequest:
+    """The logged-in pregnant woman books a free slot of a helper. The status becomes requested.
 
-    404 if the user or the slot does not exist; 422 if the user is not pregnant,
-    the slot is in the past, the helper is not recognised or the help does not fit the helper;
-    409 if the slot is already booked.
+    403 if she is not pregnant; 404 if the slot does not exist; 422 if the slot is in the past,
+    the helper is not recognised or the help does not fit the helper; 409 if the slot is booked.
     """
     # 1. Check the pregnant woman
-    user = db.get(User, data.pregnant_user_id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    if user.role != "pregnant":
-        raise HTTPException(status_code=422, detail="Only a pregnant user can book help")
+    require_role(user, "pregnant")
 
     # 2. Check the slot and its helper
     slot = db.get(AvailabilitySlot, data.slot_id)
@@ -188,7 +225,7 @@ def create_help_request(data: HelpRequestCreate, db: Session = Depends(get_db)) 
 
     # 3. Save the appointment
     request = HelpRequest(
-        pregnant_user_id=data.pregnant_user_id,
+        pregnant_user_id=user.id,
         buddy_id=helper.id,
         slot_id=slot.id,
         type=data.type,
@@ -209,26 +246,24 @@ def create_help_request(data: HelpRequestCreate, db: Session = Depends(get_db)) 
     return request
 
 
-@router.get("/help-requests", response_model=list[HelpRequestRead])
-def list_help_requests(
-    buddy_id: uuid.UUID | None = None,
-    pregnant_user_id: uuid.UUID | None = None,
+@router.get("/me/help-requests", response_model=list[HelpRequestRead])
+def list_my_help_requests(
     status_filter: Literal[HELP_REQUEST_STATUSES] | None = Query(default=None, alias="status"),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[HelpRequest]:
-    """Return appointments of a helper (buddy_id) or of a pregnant woman (pregnant_user_id).
+    """Return the appointments of the logged-in user, oldest first.
 
+    A pregnant woman sees the appointments she booked; a helper sees the requests to her.
     Optionally only one status, e.g. status=requested for the requests a helper must answer.
-    422 if neither buddy_id nor pregnant_user_id is given.
     """
-    if buddy_id is None and pregnant_user_id is None:
-        raise HTTPException(status_code=422, detail="Give buddy_id or pregnant_user_id")
-
-    query = db.query(HelpRequest)
-    if buddy_id is not None:
-        query = query.filter(HelpRequest.buddy_id == buddy_id)
-    if pregnant_user_id is not None:
-        query = query.filter(HelpRequest.pregnant_user_id == pregnant_user_id)
+    if user.role == "pregnant":
+        query = db.query(HelpRequest).filter(HelpRequest.pregnant_user_id == user.id)
+    else:
+        profile = _my_profile(db, user)
+        if profile is None:
+            return []
+        query = db.query(HelpRequest).filter(HelpRequest.buddy_id == profile.id)
     if status_filter is not None:
         query = query.filter(HelpRequest.status == status_filter)
     return query.order_by(HelpRequest.created_at).all()
@@ -236,11 +271,13 @@ def list_help_requests(
 
 @router.post("/help-requests/{request_id}/accept", response_model=HelpRequestRead)
 def accept_help_request(
-    request_id: uuid.UUID, action: HelperAction, db: Session = Depends(get_db)
+    request_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> HelpRequest:
-    """The chosen helper confirms the appointment. 404, 403 (other helper) or 409 (not requested)."""
+    """The chosen helper confirms the appointment. 404, 403 (not the chosen helper) or 409 (not requested)."""
     request = _get_request(db, request_id)
-    _answer_as_helper(request, action)
+    _answer_as_helper(db, request, user)
 
     request.status = "accepted"
     request.accepted_at = _now()
@@ -251,11 +288,13 @@ def accept_help_request(
 
 @router.post("/help-requests/{request_id}/decline", response_model=HelpRequestRead)
 def decline_help_request(
-    request_id: uuid.UUID, action: HelperAction, db: Session = Depends(get_db)
+    request_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> HelpRequest:
     """The chosen helper declines; the slot is free again. 404, 403 or 409."""
     request = _get_request(db, request_id)
-    _answer_as_helper(request, action)
+    _answer_as_helper(db, request, user)
 
     request.status = "declined"
     db.commit()
@@ -265,13 +304,21 @@ def decline_help_request(
 
 @router.patch("/help-requests/{request_id}", response_model=HelpRequestRead)
 def update_help_request(
-    request_id: uuid.UUID, data: HelpRequestUpdate, db: Session = Depends(get_db)
+    request_id: uuid.UUID,
+    data: HelpRequestUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> HelpRequest:
     """Mark an appointment as done (only after accepted) or cancelled (requested or accepted).
 
-    404 if unknown, 409 if the status cannot change like that.
+    Only the woman who booked it or the chosen helper. 404 if unknown or not yours,
+    409 if the status cannot change like that.
     """
     request = _get_request(db, request_id)
+    profile = _my_profile(db, user)
+    is_mine = request.pregnant_user_id == user.id or (profile is not None and request.buddy_id == profile.id)
+    if not is_mine:
+        raise HTTPException(status_code=404, detail="Help request not found")
 
     if data.status == "done" and request.status != "accepted":
         raise HTTPException(status_code=409, detail="Only an accepted appointment can be done")

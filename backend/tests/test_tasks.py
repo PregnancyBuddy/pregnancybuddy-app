@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from app.database import SessionLocal
 from app.main import app
 from app.models import Pregnancy, TaskRule, User, UserTask
+from app.security import create_access_token
 from app.tasks import generate_user_tasks, tasks_to_create
 
 client = TestClient(app)
@@ -208,9 +209,12 @@ def test_create_pregnancy_also_creates_tasks():
 
     pregnancy_id = None
     try:
+        with SessionLocal() as db:
+            token = create_access_token(db.get(User, user_id))
         response = client.post(
             "/pregnancies",
-            json={"user_id": str(user_id), "due_date": (date.today() + timedelta(days=179)).isoformat()},
+            json={"due_date": (date.today() + timedelta(days=179)).isoformat()},
+            headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 201
         pregnancy_id = response.json()["id"]

@@ -2,6 +2,8 @@
 
 The endpoint tests use the real database, because the sources live in the `sources` table.
 """
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -9,7 +11,7 @@ from app.chat import answer_question, list_topics
 from app.chat_content import CATEGORIES, KNOWLEDGE, SAFETY_ANSWERS, SOURCES
 from app.database import SessionLocal
 from app.main import app
-from app.models import Source
+from app.models import ChatFeedback, Source
 from app.seed import load_chat_sources
 
 client = TestClient(app)
@@ -74,6 +76,44 @@ def test_typed_questions(question, topic):
     assert _topic(question) == topic
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("category", CATEGORIES, ids=[category["id"] for category in CATEGORIES])
+def test_typing_a_topic_opens_it_in_every_language(category, language):
+    # The app can be in English while she types the Dutch name of the topic.
+    result = answer_question(category["label"][language], "en")
+    assert (result["kind"], result["category"]) == ("topic", category["id"])
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("adminestration", "topic"),
+        ("zwangerschap verlof", "maternity_leave"),
+        ("admenestratie", "topic"),
+        ("Hoeveel moederschaprust krijg ik?", "maternity_leave"),
+        ("Ik verlies vruchtwatter", "alarm"),
+        ("My waters broek", "alarm"),
+        ("Mijn baby beweegd minder", "alarm"),
+        ("Ik heb koortz en hoofdpyn", "medical"),
+        # Correct words that only look a bit like a known word are left alone
+        ("Mag ik honing eten?", "unknown"),
+        ("Waar koop ik kleding?", "unknown"),
+        ("Mag ik naar een concert gaan?", "unknown"),
+        ("Welke naam kies ik voor mijn baby?", "unknown"),
+    ],
+)
+def test_small_typos_are_understood(question, expected):
+    assert _topic(question) == expected
+
+
+@pytest.mark.parametrize(
+    "question, category",
+    [("werk", "work"), ("Ik heb een vraag over mijn werk", "work"), ("SPORT!", "sport"), ("Hoe werkt deze app?", None)],
+)
+def test_part_of_a_topic_name(question, category):
+    assert answer_question(question)["category"] == category
+
+
 @pytest.mark.parametrize(
     "question",
     [
@@ -101,7 +141,7 @@ def test_typed_questions(question, topic):
 def test_alarm_signs_go_to_112_in_every_language(question, language):
     # Someone can type in another language than the language of the app.
     result = answer_question(question, language)
-    assert result == {"kind": "alarm", "answer": SAFETY_ANSWERS["alarm"][language], "source": None}
+    assert result == {"kind": "alarm", "answer": SAFETY_ANSWERS["alarm"][language], "source": None, "category": None}
     assert "112" in result["answer"]
 
 
@@ -150,6 +190,7 @@ def test_chat_endpoint_reads_the_source_from_the_database(chat_sources):
     assert body["kind"] == "info"
     assert body["answer"].startswith("Do not drink alcohol")
     assert body["source"] == SOURCES["druglijn"]
+    assert body["topic"] == "alcohol"
 
 
 def test_language_is_dutch_by_default(chat_sources):
@@ -173,3 +214,31 @@ def test_no_answer_without_a_source(monkeypatch):
 @pytest.mark.parametrize("body", [{"question": ""}, {"question": "x" * 501}, {"question": "Hallo", "language": "de"}])
 def test_chat_endpoint_rejects_bad_input(body):
     assert client.post("/api/v1/chat", json=body).status_code == 422
+
+
+def test_feedback_is_counted_per_answer():
+    month = date.today().replace(day=1)
+
+    def count(db):
+        row = db.query(ChatFeedback).filter_by(month=month, topic="alcohol", useful=False).first()
+        return row.count if row else 0
+
+    with SessionLocal() as db:
+        before = count(db)
+    for _ in range(2):
+        response = client.post("/api/v1/chat/feedback", json={"topic": "alcohol", "useful": False})
+        assert response.status_code == 204
+    with SessionLocal() as db:
+        assert count(db) == before + 2
+        # Put the counter back as it was
+        row = db.query(ChatFeedback).filter_by(month=month, topic="alcohol", useful=False).one()
+        row.count = before
+        if not before:
+            db.delete(row)
+        db.commit()
+
+
+@pytest.mark.parametrize("body", [{"topic": "my secret question", "useful": True}, {"topic": "alcohol"}])
+def test_feedback_rejects_other_text(body):
+    # Only known answer ids, so no free text (health data) can end up in the table.
+    assert client.post("/api/v1/chat/feedback", json=body).status_code == 422

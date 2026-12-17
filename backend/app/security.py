@@ -5,7 +5,7 @@
 - After login the app gets a token (JWT), signed with JWT_SECRET. The app sends it
   with every request in the header:  Authorization: Bearer <token>
 - get_current_user() is a FastAPI dependency: it reads the token and returns the user,
-  or answers 401.
+  or answers 401. require_role() answers 403 when the user has another role.
 
 JWT_SECRET comes from backend/.env (never committed). Make one with:
     python -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -100,3 +100,9 @@ def get_current_user(
     if user is None or user.status != "active":
         raise _unauthorized()
     return user
+
+
+def require_role(user: User, *roles: str) -> None:
+    """403 if the logged-in user does not have one of these roles."""
+    if user.role not in roles:
+        raise HTTPException(status_code=403, detail="Not allowed for your role")

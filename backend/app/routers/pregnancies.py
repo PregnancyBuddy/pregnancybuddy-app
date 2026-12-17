@@ -1,7 +1,8 @@
-"""Pregnancy endpoints: create a pregnancy and read it back.
+"""Pregnancy endpoints: create a pregnancy and read it back. All need the login token.
 
 POST /pregnancies       -> the first step in the app (due date or last period)
-GET  /pregnancies/{id}  -> the pregnancy, e.g. for the profile screen
+GET  /me/pregnancy      -> the current pregnancy of the logged-in woman (e.g. after login)
+GET  /pregnancies/{id}  -> one pregnancy, only her own
 """
 import uuid
 from datetime import date
@@ -13,9 +14,10 @@ from app.database import get_db
 from app.models import Pregnancy, User
 from app.planning import due_date_from_last_period
 from app.schemas.pregnancies import PregnancyCreate, PregnancyRead
+from app.security import get_current_user, require_role
 from app.tasks import generate_user_tasks
 
-router = APIRouter(prefix="/pregnancies", tags=["pregnancies"])
+router = APIRouter(tags=["pregnancies"])
 
 
 # --- Helpers ----------------------------------------------------------------------
@@ -37,17 +39,20 @@ def delete_after_date(due_date: date) -> date:
 # --- Endpoints --------------------------------------------------------------------
 
 
-@router.post("", response_model=PregnancyRead, status_code=status.HTTP_201_CREATED)
-def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pregnancy:
-    """Create a pregnancy from a due date or from the first day of the last period.
+@router.post("/pregnancies", response_model=PregnancyRead, status_code=status.HTTP_201_CREATED)
+def create_pregnancy(
+    data: PregnancyCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Pregnancy:
+    """Create a pregnancy for the logged-in woman, from a due date or the first day of the last period.
 
-    404 if the user does not exist. 422 (from the schema) if there is no date or both dates.
-    delete_after = due date + 12 months, rounded up to the next month, so the data can be deleted later (privacy).
-    The tasks of the pregnancy are created at once.
+    401 without login, 403 if the user is not pregnant. 422 (from the schema) if there is
+    no date or both dates. delete_after = due date + 12 months, rounded up to the next month,
+    so the data can be deleted later (privacy). The tasks of the pregnancy are created at once.
     """
     # 1. Check the user
-    if db.get(User, data.user_id) is None:
-        raise HTTPException(status_code=404, detail="User not found")
+    require_role(user, "pregnant")
 
     # 2. Work out the due date
     due_date = data.due_date
@@ -56,7 +61,7 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
 
     # 3. Save the pregnancy
     pregnancy = Pregnancy(
-        user_id=data.user_id,
+        user_id=user.id,
         due_date=due_date,
         last_period_date=data.last_period_date,
         status="active",
@@ -73,10 +78,28 @@ def create_pregnancy(data: PregnancyCreate, db: Session = Depends(get_db)) -> Pr
     return pregnancy
 
 
-@router.get("/{pregnancy_id}", response_model=PregnancyRead)
-def get_pregnancy(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)) -> Pregnancy:
-    """Return one pregnancy. 404 if the id does not exist."""
-    pregnancy = db.get(Pregnancy, pregnancy_id)
+@router.get("/me/pregnancy", response_model=PregnancyRead)
+def get_my_pregnancy(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Pregnancy:
+    """Return the current (active) pregnancy of the logged-in woman. 404 if she has none yet."""
+    pregnancy = (
+        db.query(Pregnancy)
+        .filter_by(user_id=user.id, status="active")
+        .order_by(Pregnancy.delete_after.desc())
+        .first()
+    )
     if pregnancy is None:
+        raise HTTPException(status_code=404, detail="No pregnancy yet")
+    return pregnancy
+
+
+@router.get("/pregnancies/{pregnancy_id}", response_model=PregnancyRead)
+def get_pregnancy(
+    pregnancy_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Pregnancy:
+    """Return one pregnancy of the logged-in user. 404 if it does not exist or is not hers."""
+    pregnancy = db.get(Pregnancy, pregnancy_id)
+    if pregnancy is None or pregnancy.user_id != user.id:
         raise HTTPException(status_code=404, detail="Pregnancy not found")
     return pregnancy
