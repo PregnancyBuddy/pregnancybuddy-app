@@ -84,5 +84,22 @@
     "vroedvrouw": "Vroedvrouw",
     "beheer": "Beheer",
     "privacy": "Privacy"
+  },
+  "vraag": {
+    "ondertitel": "Alledaagse vragen, met bron",
+    "groet": "Waar wil je meer over weten?",
+    "intro": "Kies een onderwerp of typ je vraag. Bij elk antwoord zie je de bron.",
+    "geenMedischAdvies": "Ik geef geen medisch advies. In nood: bel 112.",
+    "label": "Jouw vraag",
+    "placeholder": "Typ je vraag…",
+    "verstuur": "Verstuur je vraag",
+    "bezig": "Even zoeken…",
+    "fout": "De chatbot is nu niet bereikbaar. Controleer je internet en probeer opnieuw.",
+    "bron": "Bron: {{partner}}",
+    "anderOnderwerp": "Ander onderwerp",
+    "alarm": "Mogelijk alarmsignaal",
+    "medisch": "Medische vraag",
+    "bel112": "Bel 112",
+    "buddy": "Vraag een buddy om hulp"
   }
 }
