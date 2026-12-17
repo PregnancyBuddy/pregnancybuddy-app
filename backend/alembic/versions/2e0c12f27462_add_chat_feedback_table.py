@@ -1,7 +1,7 @@
 """add chat feedback table
 
 Revision ID: 2e0c12f27462
-Revises: b5e8f2c9d4a1
+Revises: c6f9a3d8e1b4
 Create Date: 2026-12-17 14:13:19.386952
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '2e0c12f27462'
-down_revision: Union[str, None] = 'b5e8f2c9d4a1'
+down_revision: Union[str, None] = 'c6f9a3d8e1b4'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
