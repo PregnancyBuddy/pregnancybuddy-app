@@ -57,15 +57,19 @@ export function uitgerekendVanMenstruatie(laatsteMenstruatie: Date): Date {
 /** Taal van de app → taal voor datums: Belgisch Nederlands en Frans, Brits Engels (dag vóór maand). */
 const DATUM_TAAL: Record<string, string> = { nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' };
 
+function taalVoorDatum(taal: string): string {
+  return DATUM_TAAL[taal] ?? 'nl-BE';
+}
+
 /** "15 apr 2027" in de taal van de app. */
 export function korteDatum(iso: string, taal: string): string {
-  return vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'short', year: 'numeric' });
+  return vanIso(iso).toLocaleDateString(taalVoorDatum(taal), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** Maand in 3 hoofdletters, zoals op de afspraakkaart: "DEC". */
 export function korteMaand(iso: string, taal: string): string {
   return vanIso(iso)
-    .toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { month: 'short' })
+    .toLocaleDateString(taalVoorDatum(taal), { month: 'short' })
     .replace('.', '')
     .slice(0, 3)
     .toUpperCase();
@@ -73,7 +77,7 @@ export function korteMaand(iso: string, taal: string): string {
 
 /** "21 december" (zonder jaar), bv. voor een herinnering. */
 export function langeDatum(iso: string, taal: string): string {
-  return vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'long' });
+  return vanIso(iso).toLocaleDateString(taalVoorDatum(taal), { day: 'numeric', month: 'long' });
 }
 
 /** "donderdag 26 november" → met een hoofdletter, bv. boven het dagboek. */
@@ -84,8 +88,25 @@ export function dagTekst(iso: string, taal: string): string {
 
 /** Korte weekdag met een hoofdletter, zoals in "Di 10:30". */
 export function korteWeekdag(iso: string, taal: string): string {
-  const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'short' }).replace('.', '');
+  const dag = vanIso(iso).toLocaleDateString(taalVoorDatum(taal), { weekday: 'short' }).replace('.', '');
   return dag.charAt(0).toUpperCase() + dag.slice(1);
+}
+
+/** Korte buddy-datum, bv. "do 10 dec". */
+export function buddyKorteDatum(iso: string, taal: string): string {
+  return vanIso(iso)
+    .toLocaleDateString(taalVoorDatum(taal), { weekday: 'short', day: 'numeric', month: 'short' })
+    .replace(/\./g, '');
+}
+
+/** Lange buddy-datum, bv. "donderdag 10 december". */
+export function buddyLangeDatum(iso: string, taal: string): string {
+  return vanIso(iso).toLocaleDateString(taalVoorDatum(taal), { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** Dag en maand in de gekozen taal, bv. "10 dec". */
+export function dagMaand(iso: string, taal: string): string {
+  return vanIso(iso).toLocaleDateString(taalVoorDatum(taal), { day: 'numeric', month: 'short' }).replace(/\./g, '');
 }
 
 /** "24 dec · 08:12" uit een tijdstip, op de klok van de gsm. */
