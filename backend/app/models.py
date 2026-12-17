@@ -505,3 +505,24 @@ class HelpRequestStats(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class ChatFeedback(Base):
+    """Anonymous monthly counts of "Was this useful?" under a chatbot answer (Marwan).
+
+    Shows which fixed answers must be improved. Never the question, the user or a date,
+    so nothing in this table can be linked to a person or their health.
+    """
+
+    __tablename__ = "chat_feedback"
+    __table_args__ = (
+        CheckConstraint("count >= 0", name="ck_chat_feedback_count"),
+        # One counter per month + answer + useful or not.
+        UniqueConstraint("month", "topic", "useful", name="uq_chat_feedback_group"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    month: Mapped[date] = mapped_column(Date)  # first day of the month
+    topic: Mapped[str] = mapped_column(String(50))  # "topic" of an answer in app/chat_content.py
+    useful: Mapped[bool] = mapped_column(Boolean)
+    count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

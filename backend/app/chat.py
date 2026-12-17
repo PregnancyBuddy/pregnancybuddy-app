@@ -126,6 +126,7 @@ def answer_question(question: str, language: str = "nl") -> dict:
     source is the key of a source in chat_content.SOURCES, only for kind "info".
     category is the id of the topic she typed ("Werk en administratie"), only for kind "topic":
     the app then shows the questions of that topic.
+    An "info" result also has "topic": the id of the fixed answer, to send feedback about it.
     """
     text = _normalize(question)
     result = _match(text, language)
@@ -149,7 +150,8 @@ def _match(text: str, language: str) -> dict:
         matches = [match for match in matches if match[1]]
         if matches:
             best = max(matches, key=lambda match: match[:2])[2]
-            return {"kind": "info", "answer": best["answer"][language], "source": best["source"], "category": None}
+            return {"kind": "info", "answer": best["answer"][language], "source": best["source"], "category": None,
+                    "topic": best["topic"]}
         if category := _find_category(text, whole_text=False):
             kind = "topic"
     return {"kind": kind, "answer": SAFETY_ANSWERS[kind][language], "source": None, "category": category}
