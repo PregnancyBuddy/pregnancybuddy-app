@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Card, GradientHeader, Screen } from '@/components/ui';
 import { afstanden } from '@/constants/theme';
+import { useTerug } from '@/hooks/useTerug';
 import type nl from '@/i18n/nl.json';
 
 const links: { scherm: keyof typeof nl.schermen; href: Href }[] = [
@@ -21,6 +22,8 @@ const links: { scherm: keyof typeof nl.schermen; href: Href }[] = [
 
 export default function DevScherm() {
   const { t } = useTranslation();
+  // Geen vorig scherm (bv. na herladen)? Dan terug naar welkom.
+  const onBack = useTerug('/welkom');
 
   // In de echte app (productie) bestaat dit scherm niet.
   if (!__DEV__) {
@@ -28,7 +31,7 @@ export default function DevScherm() {
   }
 
   return (
-    <Screen header={<GradientHeader title="Dev: alle schermen" onBack={() => router.back()} />}>
+    <Screen header={<GradientHeader title="Dev: alle schermen" onBack={onBack} />}>
       <Card style={{ gap: afstanden.sm }}>
         {links.map((link) => (
           <Button

@@ -11,7 +11,7 @@ import { afronding, headerVerloop, kleuren, knopHoogte, lettertypen } from '@/co
 type GradientHeaderProps = {
   title: string;
   subtitle?: string;
-  /** Geef een functie mee om een terugknop te tonen, bv. () => router.back(). */
+  /** Geef een functie mee om een terugknop te tonen; gebruik useTerug() of een vaste bestemming (router.dismissTo). */
   onBack?: () => void;
   /** Toegankelijkheidslabel van de terugknop; standaard "Terug" in de gekozen taal. */
   backLabel?: string;

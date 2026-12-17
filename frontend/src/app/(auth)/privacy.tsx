@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function PrivacyScherm() {
-  return <PlaceholderScherm scherm="privacy" />;
+  return <PlaceholderScherm scherm="privacy" terug="/toestemming" />;
 }
