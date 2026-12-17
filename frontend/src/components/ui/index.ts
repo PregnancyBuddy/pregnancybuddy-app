@@ -11,3 +11,4 @@ export { Screen } from './Screen';
 export { TekstKnop } from './TekstKnop';
 export { TextField } from './TextField';
 export { Vinkvak } from './Vinkvak';
+export { VruchtRing } from './VruchtRing';
