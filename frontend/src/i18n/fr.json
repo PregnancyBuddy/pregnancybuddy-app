@@ -167,8 +167,78 @@
       "gemeenteVerplicht": "Indique ta commune."
     }
   },
-  "tijdelijk": {
-    "home": "Accueil (arrive dans la fonction 2)",
-    "hallo": "Bonjour {{voornaam}}"
+  "home": {
+    "groet": {
+      "ochtend": "Bonjour",
+      "middag": "Bonjour",
+      "avond": "Bonsoir"
+    },
+    "taalKnop": "Changer de langue, actuellement {{taal}}",
+    "meldingen": "Notifications",
+    "meldingenNieuw": "Notifications, tu as de nouvelles notifications",
+    "instellingen": "Paramètres",
+    "week": "Semaine",
+    "van40": "sur 40",
+    "grootte": "Ton bébé est maintenant à peu près grand comme {{fruit}}",
+    "ringLabel": "Semaine {{week}} sur 40, {{trimester}}",
+    "trimesterNaam": {
+      "t1": "1er trimestre",
+      "t2": "2e trimestre",
+      "t3": "3e trimestre"
+    },
+    "trimester": "Trimestre",
+    "nogWeken": "Semaines",
+    "uitgerekend": "Terme",
+    "mijlpaalTitel": "Prochaine étape",
+    "mijlpaalWanneer_one": "Semaine {{week}} · dans {{count}} semaine",
+    "mijlpaalWanneer_other": "Semaine {{week}} · dans {{count}} semaines",
+    "mijlpaalDezeWeek": "Semaine {{week}} · cette semaine",
+    "mijlpaal": {
+      "eersteEcho": "Première échographie",
+      "tweedeEcho": "Deuxième échographie",
+      "suikertest": "Test de glucose",
+      "kinkhoestvaccin": "Vaccin coqueluche",
+      "derdeEcho": "Troisième échographie",
+      "ziekenhuistas": "Valise de maternité prête",
+      "uitgerekend": "Date prévue"
+    },
+    "fruit": {
+      "maanzaad": "une graine de pavot",
+      "framboos": "une framboise",
+      "kers": "une cerise",
+      "limoen": "un citron vert",
+      "appel": "une pomme",
+      "granaatappel": "une grenade",
+      "grapefruit": "un pamplemousse",
+      "bloemkool": "un chou-fleur",
+      "kool": "un chou",
+      "meloen": "un melon",
+      "watermeloen": "une petite pastèque"
+    },
+    "dezeWeek": "Cette semaine",
+    "alles": "Tout",
+    "volgendeAfspraak": "Prochain rendez-vous",
+    "toevoegen": "+ Ajouter",
+    "vragenKlaar_one": "{{count}} question prête à emporter",
+    "vragenKlaar_other": "{{count}} questions prêtes à emporter",
+    "alarm": "Des symptômes ? Signaux d’alerte",
+    "alarmUitleg": "Quand appeler tout de suite",
+    "chatbot": "Chatbot : demande à PregnancyBuddy",
+    "tabs": {
+      "buddy": "Buddy",
+      "home": "Accueil",
+      "tijdlijn": "Chronologie"
+    },
+    "komtIn": "Cet écran arrive dans la fonction {{functie}}.",
+    "pagina": {
+      "buddy": "Mes demandes",
+      "tijdlijn": "Chronologie",
+      "instellingen": "Paramètres",
+      "meldingen": "Notifications",
+      "afspraken": "Mes rendez-vous",
+      "alarm": "Signaux d’alerte"
+    },
+    "geenDatum": "Indique ta date prévue d'accouchement pour voir ta semaine ici.",
+    "datumKnop": "Indiquer la date"
   }
 }
