@@ -15,6 +15,7 @@ import {
 } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
+import type { Taal } from '@/i18n';
 import { registreer, type Rol } from '@/services/auth';
 import {
   eersteFout,
@@ -27,7 +28,7 @@ import {
 const VELDEN: RegistratieVeld[] = ['voornaam', 'email', 'wachtwoord'];
 
 export default function RegistrerenScherm() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [rol, setRol] = useState<Rol>('zwanger');
   const [waarden, setWaarden] = useState<Record<RegistratieVeld, string>>({ voornaam: '', email: '', wachtwoord: '' });
   // We bewaren sleutels, geen zinnen: zo veranderen de foutmeldingen mee als je van taal wisselt.
@@ -66,6 +67,7 @@ export default function RegistrerenScherm() {
         email: normaliseerEmail(waarden.email),
         wachtwoord: waarden.wachtwoord,
         rol,
+        taal: i18n.language as Taal,
       });
       if (!resultaat.ok) {
         setAlgemeneFout('onbekend');
