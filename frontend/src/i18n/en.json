@@ -68,7 +68,11 @@
     "verplicht": "Required",
     "optioneel": "Optional · can be changed later",
     "knopUit": "Tick the required boxes",
-    "knop": "Agree and continue"
+    "knop": "Agree and continue",
+    "stoppenTitel": "Do you want to stop?",
+    "stoppenTekst": "You can continue later by logging in.",
+    "stoppen": "Stop",
+    "verderInvullen": "Keep going"
   },
   "schermen": {
     "welkom": "Welcome",
