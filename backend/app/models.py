@@ -466,3 +466,42 @@ class HelpRequest(Base):
         foreign_keys=[slot_id],
         viewonly=True,
     )
+
+
+class HelpRequestStats(Base):
+    """Anonymous monthly counts of help requests (Hassan's retention plan, task 15).
+
+    Only counts per month, region, help type and status: no user, helper, slot, description,
+    full postal code or foreign key, so nobody can be found back in this table.
+    Why: GDPR storage limitation says help_requests may not be kept forever, but the vzw's
+    and the team still need reports (e.g. how many grocery requests in region 94 in March).
+    app/privacy.py (Hassan) adds the old help_requests to these counts before deleting them.
+    Rows here are never deleted.
+    """
+
+    __tablename__ = "help_request_stats"
+    __table_args__ = (
+        # Region = the first 2 digits of the Belgian postal code, e.g. "94" for 9400.
+        CheckConstraint("region ~ '^[0-9]{2}$'", name="ck_help_request_stats_region"),
+        CheckConstraint(_in_list("help_type", HELP_TYPES), name="ck_help_request_stats_help_type"),
+        CheckConstraint(_in_list("status", HELP_REQUEST_STATUSES), name="ck_help_request_stats_status"),
+        CheckConstraint("count >= 0", name="ck_help_request_stats_count"),
+        # One counter per month + region + help type + status.
+        UniqueConstraint(
+            "month", "region", "help_type", "status", name="uq_help_request_stats_group"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    month: Mapped[date] = mapped_column(Date)  # first day of the month of the appointment
+    region: Mapped[str] = mapped_column(String(2))
+    help_type: Mapped[str] = mapped_column(String(20))  # one of HELP_TYPES
+    status: Mapped[str] = mapped_column(String(20))  # one of HELP_REQUEST_STATUSES
+    count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Set again by SQLAlchemy every time the row is changed.
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
