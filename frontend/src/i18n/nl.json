@@ -226,11 +226,8 @@
     "komtIn": "Dit scherm komt in functie {{functie}}.",
     "pagina": {
       "buddy": "Mijn aanvragen",
-      "tijdlijn": "Tijdlijn",
       "instellingen": "Instellingen",
-      "meldingen": "Meldingen",
-      "afspraken": "Mijn afspraken",
-      "alarm": "Alarmsignalen"
+      "meldingen": "Meldingen"
     },
     "geenDatum": "Vul je uitgerekende datum in, dan zie je hier je week.",
     "datumKnop": "Datum invullen"
