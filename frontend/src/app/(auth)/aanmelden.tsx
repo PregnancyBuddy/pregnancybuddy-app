@@ -155,6 +155,7 @@ export default function AanmeldenScherm() {
         </Pressable>
       )}
 
+      {/* TODO backend: er is nog geen limiet op foute pogingen (geen 429). Tekst blijft staan tot die er is. */}
       <InfoKaart icon={ShieldCheck}>{t('aanmelden.blokkering')}</InfoKaart>
     </FormulierScherm>
   );
