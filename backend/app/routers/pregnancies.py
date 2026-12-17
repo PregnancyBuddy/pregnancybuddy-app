@@ -1,8 +1,9 @@
 """Pregnancy endpoints: create a pregnancy and read it back. All need the login token.
 
-POST /pregnancies       -> the first step in the app (due date or last period)
-GET  /me/pregnancy      -> the current pregnancy of the logged-in woman (e.g. after login)
-GET  /pregnancies/{id}  -> one pregnancy, only her own
+POST  /pregnancies       -> the first step in the app (due date or last period + onboarding answers)
+GET   /me/pregnancy      -> the current pregnancy of the logged-in woman (e.g. after login)
+PATCH /me/pregnancy      -> change onboarding answers later (e.g. the postal code)
+GET   /pregnancies/{id}  -> one pregnancy, only her own
 """
 import uuid
 from datetime import date
@@ -13,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Pregnancy, User
 from app.planning import due_date_from_last_period
-from app.schemas.pregnancies import PregnancyCreate, PregnancyRead
+from app.schemas.pregnancies import PregnancyCreate, PregnancyRead, PregnancyUpdate
 from app.security import get_current_user, require_role
 from app.tasks import generate_user_tasks
 
@@ -67,6 +68,10 @@ def create_pregnancy(
         status="active",
         born=False,
         delete_after=delete_after_date(due_date),
+        first_child=data.first_child,
+        work_situation=data.work_situation,
+        municipality=data.municipality,
+        postal_code=data.postal_code,
     )
     db.add(pregnancy)
     db.flush()
@@ -78,9 +83,8 @@ def create_pregnancy(
     return pregnancy
 
 
-@router.get("/me/pregnancy", response_model=PregnancyRead)
-def get_my_pregnancy(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Pregnancy:
-    """Return the current (active) pregnancy of the logged-in woman. 404 if she has none yet."""
+def _my_pregnancy(db: Session, user: User) -> Pregnancy:
+    """The current (active) pregnancy of the user; 404 if she has none yet."""
     pregnancy = (
         db.query(Pregnancy)
         .filter_by(user_id=user.id, status="active")
@@ -89,6 +93,32 @@ def get_my_pregnancy(user: User = Depends(get_current_user), db: Session = Depen
     )
     if pregnancy is None:
         raise HTTPException(status_code=404, detail="No pregnancy yet")
+    return pregnancy
+
+
+@router.get("/me/pregnancy", response_model=PregnancyRead)
+def get_my_pregnancy(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Pregnancy:
+    """Return the current (active) pregnancy of the logged-in woman. 404 if she has none yet."""
+    return _my_pregnancy(db, user)
+
+
+@router.patch("/me/pregnancy", response_model=PregnancyRead)
+def update_my_pregnancy(
+    data: PregnancyUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Pregnancy:
+    """Change onboarding answers of the current pregnancy. Only the fields that are sent change.
+
+    403 if the user is not pregnant, 404 if she has no pregnancy yet.
+    """
+    require_role(user, "pregnant")
+    pregnancy = _my_pregnancy(db, user)
+
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(pregnancy, field, value)
+    db.commit()
+    db.refresh(pregnancy)
     return pregnancy
 
 
