@@ -161,10 +161,6 @@
       "gemeenteVerplicht": "Vul je gemeente in."
     }
   },
-  "tijdelijk": {
-    "home": "Home (komt in functie 2)",
-    "hallo": "Hallo {{voornaam}}"
-  },
   "home": {
     "groet": {
       "ochtend": "Goedemorgen",

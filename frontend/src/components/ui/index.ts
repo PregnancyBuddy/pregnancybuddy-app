@@ -5,6 +5,7 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { FormulierScherm } from './FormulierScherm';
 export { GradientHeader } from './GradientHeader';
+export { IcoonKnop } from './IcoonKnop';
 export { InfoKaart } from './InfoKaart';
 export { KeuzeKaart } from './KeuzeKaart';
 export { Screen } from './Screen';
