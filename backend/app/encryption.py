@@ -1,7 +1,7 @@
 """Encryption of health data in the database (privacy, GDPR).
 
-Health dates (due_date, last_period_date) are stored encrypted: someone who reads the
-database directly only sees random text, never the date. We use Fernet from the
+Health data (the pregnancy dates and the basic health settings) is stored encrypted: someone who reads the
+database directly only sees random text, never the real value. We use Fernet from the
 `cryptography` package (AES + a check that nobody changed the text).
 
 The key comes from the environment variable ENCRYPTION_KEY (backend/.env, never committed).
@@ -68,3 +68,26 @@ class EncryptedDate(TypeDecorator):
         if value is None:
             return None
         return date.fromisoformat(decrypt_text(value))
+
+
+class EncryptedText(TypeDecorator):
+    """Column type: a normal text in Python, encrypted text in the database.
+
+    Used for the basic health settings (allergies, conditions, note). Same key as EncryptedDate.
+    Note: the database cannot search in these texts (it only sees random text).
+    """
+
+    impl = Text
+    cache_ok = True  # the type has no settings, so SQLAlchemy may reuse it
+
+    def process_bind_param(self, value: str | None, dialect) -> str | None:
+        """Python -> database: encrypt the text."""
+        if value is None:
+            return None
+        return encrypt_text(value)
+
+    def process_result_value(self, value: str | None, dialect) -> str | None:
+        """Database -> Python: decrypt the text."""
+        if value is None:
+            return None
+        return decrypt_text(value)

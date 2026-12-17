@@ -28,7 +28,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
-from app.encryption import EncryptedDate
+from app.encryption import EncryptedDate, EncryptedText
 
 # --- Fixed lists (decided 14/12) ------------------------------------------------
 # Two kinds of helpers (decided 14/12):
@@ -82,6 +82,9 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # When the user agreed to the privacy terms (consent screen A04, saved at registration).
+    # Empty = no consent yet.
+    consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     pregnancies: Mapped[list["Pregnancy"]] = relationship(back_populates="user")
     tasks: Mapped[list["UserTask"]] = relationship(back_populates="user")
@@ -249,6 +252,31 @@ class Notification(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not sent yet
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class HealthSettings(Base):
+    """Optional basic health settings of a user (team decision 7/12), e.g. an allergy or diabetes.
+
+    Meant for professionals (midwife) later. Everything is optional and encrypted in the
+    database (EncryptedText). One row per user; deleted together with the user.
+    """
+
+    __tablename__ = "health_settings"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    allergies: Mapped[str | None] = mapped_column(EncryptedText())  # e.g. "penicillin, nuts"
+    conditions: Mapped[str | None] = mapped_column(EncryptedText())  # e.g. "diabetes type 1"
+    note: Mapped[str | None] = mapped_column(EncryptedText())  # free text from the user
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Set again by SQLAlchemy every time the row is changed.
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
 
@@ -437,4 +465,43 @@ class HelpRequest(Base):
         primaryjoin="HelpRequest.slot_id == AvailabilitySlot.id",
         foreign_keys=[slot_id],
         viewonly=True,
+    )
+
+
+class HelpRequestStats(Base):
+    """Anonymous monthly counts of help requests (Hassan's retention plan, task 15).
+
+    Only counts per month, region, help type and status: no user, helper, slot, description,
+    full postal code or foreign key, so nobody can be found back in this table.
+    Why: GDPR storage limitation says help_requests may not be kept forever, but the vzw's
+    and the team still need reports (e.g. how many grocery requests in region 94 in March).
+    app/privacy.py (Hassan) adds the old help_requests to these counts before deleting them.
+    Rows here are never deleted.
+    """
+
+    __tablename__ = "help_request_stats"
+    __table_args__ = (
+        # Region = the first 2 digits of the Belgian postal code, e.g. "94" for 9400.
+        CheckConstraint("region ~ '^[0-9]{2}$'", name="ck_help_request_stats_region"),
+        CheckConstraint(_in_list("help_type", HELP_TYPES), name="ck_help_request_stats_help_type"),
+        CheckConstraint(_in_list("status", HELP_REQUEST_STATUSES), name="ck_help_request_stats_status"),
+        CheckConstraint("count >= 0", name="ck_help_request_stats_count"),
+        # One counter per month + region + help type + status.
+        UniqueConstraint(
+            "month", "region", "help_type", "status", name="uq_help_request_stats_group"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    month: Mapped[date] = mapped_column(Date)  # first day of the month of the appointment
+    region: Mapped[str] = mapped_column(String(2))
+    help_type: Mapped[str] = mapped_column(String(20))  # one of HELP_TYPES
+    status: Mapped[str] = mapped_column(String(20))  # one of HELP_REQUEST_STATUSES
+    count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Set again by SQLAlchemy every time the row is changed.
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
