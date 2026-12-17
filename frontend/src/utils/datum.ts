@@ -70,3 +70,14 @@ export function korteMaand(iso: string, taal: string): string {
     .slice(0, 3)
     .toUpperCase();
 }
+
+/** "21 december" (zonder jaar), bv. voor een herinnering. */
+export function langeDatum(iso: string, taal: string): string {
+  return vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'long' });
+}
+
+/** Korte weekdag met een hoofdletter, zoals in "Di 10:30". */
+export function korteWeekdag(iso: string, taal: string): string {
+  const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'short' }).replace('.', '');
+  return dag.charAt(0).toUpperCase() + dag.slice(1);
+}
