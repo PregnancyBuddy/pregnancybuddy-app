@@ -2,7 +2,8 @@
   "algemeen": {
     "terug": "Retour",
     "binnenkort": "Cet écran sera bientôt disponible.",
-    "stap": "Étape {{stap}} sur {{totaal}}"
+    "stap": "Étape {{stap}} sur {{totaal}}",
+    "afmelden": "Se déconnecter"
   },
   "welkom": {
     "titel": "Bienvenue sur",
@@ -142,5 +143,9 @@
       "kiesAntwoord": "Choisis une réponse.",
       "gemeenteVerplicht": "Indique ta commune."
     }
+  },
+  "tijdelijk": {
+    "home": "Accueil (arrive dans la fonction 2)",
+    "hallo": "Bonjour {{voornaam}}"
   }
 }

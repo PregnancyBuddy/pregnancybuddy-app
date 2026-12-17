@@ -2,7 +2,8 @@
   "algemeen": {
     "terug": "Terug",
     "binnenkort": "Dit scherm wordt binnenkort gebouwd.",
-    "stap": "Stap {{stap}} van {{totaal}}"
+    "stap": "Stap {{stap}} van {{totaal}}",
+    "afmelden": "Afmelden"
   },
   "welkom": {
     "titel": "Welkom bij",
@@ -142,5 +143,9 @@
       "kiesAntwoord": "Kies een antwoord.",
       "gemeenteVerplicht": "Vul je gemeente in."
     }
+  },
+  "tijdelijk": {
+    "home": "Home (komt in functie 2)",
+    "hallo": "Hallo {{voornaam}}"
   }
 }
