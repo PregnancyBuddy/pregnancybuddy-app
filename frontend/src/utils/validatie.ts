@@ -4,7 +4,7 @@
 export const MIN_WACHTWOORD = 12;
 
 /** Sleutels onder "validatie" in de vertaalbestanden. */
-export type FoutSleutel = 'voornaamVerplicht' | 'emailOngeldig' | 'wachtwoordKort' | 'wachtwoordVerplicht';
+export type FoutSleutel = 'voornaamVerplicht' | 'emailOngeldig' | 'emailBestaat' | 'wachtwoordKort' | 'wachtwoordVerplicht';
 
 export type RegistratieVeld = 'voornaam' | 'email' | 'wachtwoord';
 export type AanmeldVeld = 'email' | 'wachtwoord';

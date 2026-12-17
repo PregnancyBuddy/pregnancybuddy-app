@@ -2,7 +2,8 @@
   "algemeen": {
     "terug": "Terug",
     "binnenkort": "Dit scherm wordt binnenkort gebouwd.",
-    "stap": "Stap {{stap}} van {{totaal}}"
+    "stap": "Stap {{stap}} van {{totaal}}",
+    "afmelden": "Afmelden"
   },
   "welkom": {
     "titel": "Welkom bij",
@@ -24,7 +25,7 @@
     "wachtwoord": "Wachtwoord",
     "wachtwoordHulp": "Minstens 12 tekens",
     "partnerVet": "Partner of familie?",
-    "partnerTekst": "Die maken geen volledig account. Jij nodigt hen later uit via e-mail en zij kunnen enkel meevolgen.",
+    "partnerTekst": "Die nodig je later uit. Zij kijken enkel mee.",
     "verder": "Verder",
     "verderBuddy": "Verder als buddy",
     "alAccount": "Heb je al een account?",
@@ -36,23 +37,24 @@
     "wachtwoordKort": "Je wachtwoord moet minstens 12 tekens hebben.",
     "wachtwoordVerplicht": "Vul je wachtwoord in.",
     "controleerVelden": "Controleer de velden hierboven.",
-    "onbekend": "Er ging iets mis. Probeer het opnieuw."
+    "onbekend": "Er ging iets mis. Probeer het opnieuw.",
+    "emailBestaat": "Dit e-mailadres heeft al een account."
   },
   "aanmelden": {
     "titel": "Welkom terug",
-    "ondertitel": "Meld je aan om verder te gaan met je tijdlijn.",
+    "ondertitel": "Fijn dat je er weer bent.",
     "email": "E-mailadres",
     "wachtwoord": "Wachtwoord",
     "vergeten": "Wachtwoord vergeten?",
     "vergetenVerstuurd": "We stuurden je een e-mail om je wachtwoord opnieuw in te stellen.",
-    "blokkering": "Na 5 foute pogingen blokkeren we je account 15 minuten, om je gegevens te beschermen.",
+    "blokkering": "Na 5 foute pogingen wacht je 15 minuten.",
     "knop": "Aanmelden",
     "geenAccount": "Nog geen account?",
     "accountMaken": "Account maken"
   },
   "toestemming": {
     "titel": "Je privacy",
-    "ondertitel": "Je zwangerschap is gevoelige info. Daarom vragen we eerst je toestemming.",
+    "ondertitel": "Eerst je toestemming, dan je tijdlijn.",
     "bewarenTitel": "Wat we bewaren",
     "bewarenTekst": "Uitgerekende datum, gemeente, taken en afspraken",
     "nooitTitel": "Wat nooit",
@@ -67,7 +69,11 @@
     "verplicht": "Verplicht",
     "optioneel": "Optioneel · later aan te passen",
     "knopUit": "Vink de verplichte vakjes aan",
-    "knop": "Akkoord, verder"
+    "knop": "Akkoord, verder",
+    "stoppenTitel": "Wil je stoppen?",
+    "stoppenTekst": "Je kan later verder door aan te melden.",
+    "stoppen": "Stoppen",
+    "verderInvullen": "Verder invullen"
   },
   "schermen": {
     "welkom": "Welkom",
@@ -83,7 +89,8 @@
     "familie": "Familie",
     "vroedvrouw": "Vroedvrouw",
     "beheer": "Beheer",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "onboarding": "Onboarding"
   },
   "vraag": {
     "ondertitel": "Alledaagse vragen, met bron",
@@ -101,5 +108,61 @@
     "medisch": "Medische vraag",
     "bel112": "Bel 112",
     "buddy": "Vraag een buddy om hulp"
+  },
+  "authFout": {
+    "emailBestaat": "Er bestaat al een account met dit e-mailadres. Meld je aan.",
+    "verkeerdeLogin": "E-mailadres of wachtwoord klopt niet.",
+    "nietAangemeld": "Je sessie is verlopen. Meld je opnieuw aan.",
+    "nietActief": "Dit account is niet actief. Neem contact met ons op.",
+    "ongeldig": "Controleer de velden hierboven.",
+    "geenVerbinding": "Geen verbinding met de server. Controleer je internet en probeer opnieuw.",
+    "onbekend": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "onboarding": {
+    "label": "4 korte vragen · ± 1 minuut",
+    "teller": "Vraag {{stap}} van {{totaal}}",
+    "vorigeVraag": "Vorige vraag",
+    "v1Titel": "Wanneer ben je uitgerekend?",
+    "v1Waarom": "Zo plannen we je taken op het juiste moment.",
+    "v2Titel": "Is dit je eerste kindje?",
+    "v2Waarom": "Zo passen we je tijdlijn aan.",
+    "v3Titel": "Wat is je werksituatie?",
+    "v3Waarom": "Zo zie je enkel de verloftaken die voor jou gelden.",
+    "v4Titel": "Waar woon je?",
+    "v4Waarom": "Voor buddy’s in je buurt en de regels van je gewest.",
+    "uitgerekend": "Uitgerekende datum",
+    "uitgerekendHulp": "Staat in je zwangerschapsboekje",
+    "weetNiet": "Ik weet het nog niet",
+    "menstruatie": "Eerste dag van je laatste menstruatie",
+    "menstruatieHulp": "Wij rekenen je datum uit. Na je eerste echo pas je ze aan.",
+    "weetWel": "Ik ken mijn uitgerekende datum wel",
+    "datumVoorbeeld": "dd / mm / jjjj",
+    "eersteJa": "Ja, mijn eerste",
+    "eersteNee": "Nee, ik heb al kinderen",
+    "werk": {
+      "werknemer": "Werknemer",
+      "zelfstandige": "Zelfstandige",
+      "student": "Student",
+      "werkzoekend": "Werkzoekend",
+      "andere": "Andere"
+    },
+    "gemeente": "Gemeente",
+    "brusselVoor": "ligt in",
+    "brussel": "Brussel",
+    "brusselNa": ". Je krijgt de Brusselse regels.",
+    "volgende": "Volgende",
+    "klaar": "Klaar!",
+    "maken": "Mijn tijdlijn maken",
+    "fout": {
+      "datumOngeldig": "Vul een geldige datum in (dd / mm / jjjj).",
+      "uitgerekendBereik": "Deze datum kan niet kloppen. Kijk je zwangerschapsboekje na.",
+      "menstruatieBereik": "Kies een datum in de voorbije 10 maanden.",
+      "kiesAntwoord": "Kies een antwoord.",
+      "gemeenteVerplicht": "Vul je gemeente in."
+    }
+  },
+  "tijdelijk": {
+    "home": "Home (komt in functie 2)",
+    "hallo": "Hallo {{voornaam}}"
   }
 }

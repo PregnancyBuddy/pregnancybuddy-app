@@ -2,7 +2,8 @@
   "algemeen": {
     "terug": "Back",
     "binnenkort": "This screen is coming soon.",
-    "stap": "Step {{stap}} of {{totaal}}"
+    "stap": "Step {{stap}} of {{totaal}}",
+    "afmelden": "Log out"
   },
   "welkom": {
     "titel": "Welcome to",
@@ -24,7 +25,7 @@
     "wachtwoord": "Password",
     "wachtwoordHulp": "At least 12 characters",
     "partnerVet": "Partner or family?",
-    "partnerTekst": "They don't create a full account. You invite them later by email and they can only follow along.",
+    "partnerTekst": "You invite them later. They can only follow along.",
     "verder": "Continue",
     "verderBuddy": "Continue as a buddy",
     "alAccount": "Already have an account?",
@@ -36,23 +37,24 @@
     "wachtwoordKort": "Your password must be at least 12 characters.",
     "wachtwoordVerplicht": "Enter your password.",
     "controleerVelden": "Check the fields above.",
-    "onbekend": "Something went wrong. Please try again."
+    "onbekend": "Something went wrong. Please try again.",
+    "emailBestaat": "This email address already has an account."
   },
   "aanmelden": {
     "titel": "Welcome back",
-    "ondertitel": "Log in to continue with your timeline.",
+    "ondertitel": "Good to see you again.",
     "email": "Email address",
     "wachtwoord": "Password",
     "vergeten": "Forgot your password?",
     "vergetenVerstuurd": "We sent you an email to reset your password.",
-    "blokkering": "After 5 wrong attempts, we lock your account for 15 minutes to protect your data.",
+    "blokkering": "After 5 wrong attempts, you wait 15 minutes.",
     "knop": "Log in",
     "geenAccount": "No account yet?",
     "accountMaken": "Create an account"
   },
   "toestemming": {
     "titel": "Your privacy",
-    "ondertitel": "Your pregnancy is sensitive information. That's why we ask for your consent first.",
+    "ondertitel": "First your consent, then your timeline.",
     "bewarenTitel": "What we store",
     "bewarenTekst": "Due date, municipality, tasks and appointments",
     "nooitTitel": "What we never store",
@@ -67,7 +69,11 @@
     "verplicht": "Required",
     "optioneel": "Optional · can be changed later",
     "knopUit": "Tick the required boxes",
-    "knop": "Agree and continue"
+    "knop": "Agree and continue",
+    "stoppenTitel": "Do you want to stop?",
+    "stoppenTekst": "You can continue later by logging in.",
+    "stoppen": "Stop",
+    "verderInvullen": "Keep going"
   },
   "schermen": {
     "welkom": "Welcome",
@@ -83,7 +89,8 @@
     "familie": "Family",
     "vroedvrouw": "Midwife",
     "beheer": "Admin",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "onboarding": "Getting started"
   },
   "vraag": {
     "ondertitel": "Everyday questions, with sources",
@@ -101,5 +108,61 @@
     "medisch": "Medical question",
     "bel112": "Call 112",
     "buddy": "Ask a buddy for help"
+  },
+  "authFout": {
+    "emailBestaat": "An account with this email address already exists. Please log in.",
+    "verkeerdeLogin": "The email address or password is incorrect.",
+    "nietAangemeld": "Your session has expired. Please log in again.",
+    "nietActief": "This account is not active. Please contact us.",
+    "ongeldig": "Check the fields above.",
+    "geenVerbinding": "No connection to the server. Check your internet and try again.",
+    "onbekend": "Something went wrong. Please try again."
+  },
+  "onboarding": {
+    "label": "4 short questions · ± 1 minute",
+    "teller": "Question {{stap}} of {{totaal}}",
+    "vorigeVraag": "Previous question",
+    "v1Titel": "When is your due date?",
+    "v1Waarom": "So we can plan your tasks at the right time.",
+    "v2Titel": "Is this your first baby?",
+    "v2Waarom": "So we can adapt your timeline.",
+    "v3Titel": "What is your work situation?",
+    "v3Waarom": "So you only see the leave tasks that apply to you.",
+    "v4Titel": "Where do you live?",
+    "v4Waarom": "For buddies near you and the rules of your region.",
+    "uitgerekend": "Due date",
+    "uitgerekendHulp": "It's in your pregnancy booklet",
+    "weetNiet": "I don't know yet",
+    "menstruatie": "First day of your last period",
+    "menstruatieHulp": "We calculate your date. You adjust it after your first scan.",
+    "weetWel": "I do know my due date",
+    "datumVoorbeeld": "dd / mm / yyyy",
+    "eersteJa": "Yes, my first",
+    "eersteNee": "No, I already have children",
+    "werk": {
+      "werknemer": "Employee",
+      "zelfstandige": "Self-employed",
+      "student": "Student",
+      "werkzoekend": "Job seeker",
+      "andere": "Other"
+    },
+    "gemeente": "Municipality",
+    "brusselVoor": "is in",
+    "brussel": "Brussels",
+    "brusselNa": ". You get the Brussels rules.",
+    "volgende": "Next",
+    "klaar": "Done!",
+    "maken": "Create my timeline",
+    "fout": {
+      "datumOngeldig": "Enter a valid date (dd / mm / yyyy).",
+      "uitgerekendBereik": "This date doesn't seem right. Check your pregnancy booklet.",
+      "menstruatieBereik": "Choose a date within the last 10 months.",
+      "kiesAntwoord": "Choose an answer.",
+      "gemeenteVerplicht": "Enter your municipality."
+    }
+  },
+  "tijdelijk": {
+    "home": "Home (coming in feature 2)",
+    "hallo": "Hi {{voornaam}}"
   }
 }

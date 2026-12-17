@@ -2,5 +2,5 @@
 import { PlaceholderScherm } from '@/components/placeholder-scherm';
 
 export default function BuddyScherm() {
-  return <PlaceholderScherm scherm="buddy" />;
+  return <PlaceholderScherm scherm="buddy" terug />;
 }
