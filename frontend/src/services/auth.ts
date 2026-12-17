@@ -8,7 +8,10 @@ import { api, ApiFout, GEBRUIK_NEP } from './api';
 import { lees, zet, type NepAccount } from './opslag';
 
 /** Rollen in de app. De backend gebruikt Engelse namen (zie ROL_NAAR_API). */
-export type Rol = 'zwanger' | 'buddy' | 'vroedvrouw';
+export type Rol = 'zwanger' | 'buddy' | 'vroedvrouw' | 'beheerder';
+
+/** Rollen die je zelf kan kiezen bij het registreren. Een beheerder maak je nooit aan in de app. */
+export type RegistreerRol = Exclude<Rol, 'beheerder'>;
 
 export type Gebruiker = {
   id: string;
@@ -27,7 +30,7 @@ export type RegistreerGegevens = {
   voornaam: string;
   email: string;
   wachtwoord: string;
-  rol: Rol;
+  rol: RegistreerRol;
   taal: Taal;
 };
 
@@ -52,11 +55,11 @@ export type Resultaat<T> =
 // ---------------------------------------------------------------------------
 // Vertalen tussen de app en de backend
 
-type ApiRol = 'pregnant' | 'buddy' | 'midwife';
+type ApiRol = 'pregnant' | 'buddy' | 'midwife' | 'admin';
 type ApiGebruiker = { id: string; email: string; first_name: string | null; role: string; language: string; consent_at: string | null };
 type ApiAuthAntwoord = { access_token: string; user: ApiGebruiker };
 
-const ROL_NAAR_API: Record<Rol, ApiRol> = { zwanger: 'pregnant', buddy: 'buddy', vroedvrouw: 'midwife' };
+const ROL_NAAR_API: Record<Rol, ApiRol> = { zwanger: 'pregnant', buddy: 'buddy', vroedvrouw: 'midwife', beheerder: 'admin' };
 
 function naarGebruiker(u: ApiGebruiker): Gebruiker {
   const rol = (Object.keys(ROL_NAAR_API) as Rol[]).find((r) => ROL_NAAR_API[r] === u.role) ?? 'zwanger';
@@ -154,6 +157,7 @@ const TEST_ACCOUNTS = [
   testAccount('sarah', 'Sarah', 'zwanger'),
   testAccount('lien', 'Lien', 'zwanger', false),
   testAccount('buddy', 'Youssef', 'buddy'),
+  testAccount('beheer', 'Nadia', 'beheerder'),
   testAccount('geblokkeerd', 'Eva', 'zwanger', true, false),
 ];
 
