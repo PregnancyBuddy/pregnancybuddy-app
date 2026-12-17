@@ -1,8 +1,7 @@
 /** Stuurt een vraag naar de chatbot van de backend (POST /api/v1/chat) en geeft het antwoord terug. */
 import type { Taal } from '@/i18n';
 
-/** Adres van de FastAPI-backend. Op een echte gsm: zet EXPO_PUBLIC_API_URL op het IP van je pc (bv. http://192.168.1.20:8000). */
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
+import { API_URL } from './api';
 
 /** info = antwoord uit een bron, medical = vraag het je vroedvrouw/arts, alarm = bel 112, topic = ze typte een onderwerp, unknown = geen info. */
 export type AntwoordSoort = 'info' | 'medical' | 'alarm' | 'topic' | 'unknown';
