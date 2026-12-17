@@ -11,6 +11,8 @@ export default function ZwangerLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Nog geen icoontjes: zonder deze regel tekent Expo Router een driehoekje. De echte tabbalk komt in functie 2.
+        tabBarIcon: () => null,
         tabBarActiveTintColor: kleuren.paarsAccent,
         tabBarInactiveTintColor: kleuren.grijsLicht,
         tabBarLabelStyle: { fontFamily: lettertypen.tekstMedium },

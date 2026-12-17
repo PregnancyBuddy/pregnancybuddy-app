@@ -1,4 +1,5 @@
 /** Wit paneel onderaan met de hoofdknop en een tekstlink eronder (bv. "Heb je al een account? Aanmelden"). */
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,23 +11,28 @@ type BottomBarProps = {
   knopTitel: string;
   onKnop: () => void;
   knopUit?: boolean;
+  /** Aan het laden: knop uit met een draaiend wieltje. */
+  bezig?: boolean;
   /** Korte foutzin boven de knop, bv. "Controleer de velden hierboven." */
   fout?: string;
+  /** Iets boven de knop, bv. "Klaar!" in handschrift op de laatste vraag van de onboarding. */
+  boven?: ReactNode;
   /** Link onder de knop: gewone tekst + vet stuk, bv. "Nog geen account?" + "Account maken". */
   link?: { tekst: string; vet: string; onPress: () => void };
 };
 
-export function BottomBar({ knopTitel, onKnop, knopUit = false, fout, link }: BottomBarProps) {
+export function BottomBar({ knopTitel, onKnop, knopUit = false, bezig = false, fout, boven, link }: BottomBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.paneel, { paddingBottom: Math.max(24, insets.bottom + 8) }]}>
+      {boven}
       {fout ? (
         <Text style={styles.fout} accessibilityLiveRegion="polite" accessibilityRole="alert">
           {fout}
         </Text>
       ) : null}
-      <Button title={knopTitel} onPress={onKnop} variant="dark" size="large" disabled={knopUit} />
+      <Button title={knopTitel} onPress={onKnop} variant="dark" size="large" disabled={knopUit} bezig={bezig} />
       {link ? (
         <Pressable
           onPress={link.onPress}

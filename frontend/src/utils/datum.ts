@@ -1,0 +1,55 @@
+/** Datumhulp: "dd / mm / jjjj" lezen en tonen, dagen optellen en de uitgerekende datum uit de laatste menstruatie. */
+
+/** Een zwangerschap duurt gemiddeld 280 dagen (40 weken) vanaf de eerste dag van de laatste menstruatie. */
+export const ZWANGERSCHAP_DAGEN = 280;
+
+/** Vandaag om middernacht (lokale tijd), zodat we in hele dagen rekenen. */
+export function vandaag(): Date {
+  const nu = new Date();
+  return new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
+}
+
+export function plusDagen(datum: Date, dagen: number): Date {
+  return new Date(datum.getFullYear(), datum.getMonth(), datum.getDate() + dagen);
+}
+
+/** Aantal hele dagen van a naar b (negatief als b vóór a ligt). */
+export function dagenTussen(a: Date, b: Date): number {
+  return Math.round((b.getTime() - a.getTime()) / 86_400_000);
+}
+
+/** Date → "2027-04-15", het formaat van de backend (zonder tijdzone-verschuiving). */
+export function naarIso(datum: Date): string {
+  const mm = String(datum.getMonth() + 1).padStart(2, '0');
+  const dd = String(datum.getDate()).padStart(2, '0');
+  return `${datum.getFullYear()}-${mm}-${dd}`;
+}
+
+/** "2027-04-15" → Date (lokale middernacht). */
+export function vanIso(iso: string): Date {
+  const [jaar, maand, dag] = iso.split('-').map(Number);
+  return new Date(jaar, maand - 1, dag);
+}
+
+/** Wat je typt ("15042027") wordt "15 / 04 / 2027", zoals in het prototype. */
+export function maskeerDatum(invoer: string): string {
+  const cijfers = invoer.replace(/\D/g, '').slice(0, 8);
+  return [cijfers.slice(0, 2), cijfers.slice(2, 4), cijfers.slice(4)].filter(Boolean).join(' / ');
+}
+
+/** "15 / 04 / 2027" → Date, of null als de datum niet bestaat (bv. 31 / 02). */
+export function leesDatum(tekst: string): Date | null {
+  const cijfers = tekst.replace(/\D/g, '');
+  if (cijfers.length !== 8) return null;
+  const dag = Number(cijfers.slice(0, 2));
+  const maand = Number(cijfers.slice(2, 4));
+  const jaar = Number(cijfers.slice(4));
+  const datum = new Date(jaar, maand - 1, dag);
+  // new Date(2027, 1, 31) wordt 3 maart: dan bestond de datum niet.
+  return datum.getDate() === dag && datum.getMonth() === maand - 1 ? datum : null;
+}
+
+/** Uitgerekende datum = eerste dag van de laatste menstruatie + 280 dagen. */
+export function uitgerekendVanMenstruatie(laatsteMenstruatie: Date): Date {
+  return plusDagen(laatsteMenstruatie, ZWANGERSCHAP_DAGEN);
+}

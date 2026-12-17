@@ -8,5 +8,6 @@ export { GradientHeader } from './GradientHeader';
 export { InfoKaart } from './InfoKaart';
 export { KeuzeKaart } from './KeuzeKaart';
 export { Screen } from './Screen';
+export { TekstKnop } from './TekstKnop';
 export { TextField } from './TextField';
 export { Vinkvak } from './Vinkvak';
