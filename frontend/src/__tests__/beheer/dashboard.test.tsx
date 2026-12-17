@@ -37,13 +37,14 @@ describe('scherm', () => {
   afterEach(() => wisToken());
 
   test('toont de banner, de kerncijfers en het totaal van de donut', () => {
-    expect(screen.getByText(/^Goede(morgen|middag|navond), Nadia$/)).toBeTruthy();
-    expect(screen.getByText("4 buddy's wachten op je goedkeuring")).toBeTruthy();
-    expect(screen.getByText('+14 deze maand')).toBeTruthy();
+    expect(screen.getByText(/^Goede(morgen|middag|navond), Hassan$/)).toBeTruthy();
+    expect(screen.getByText("4 buddy's wachten op je goedkeuring.")).toBeTruthy();
+    expect(screen.getByText('+12 deze maand')).toBeTruthy();
+    expect(screen.getByText('+5 deze maand')).toBeTruthy();
     expect(screen.getByText('2 zonder buddy')).toBeTruthy();
-    expect(screen.getByText('2 dringend')).toBeTruthy();
-    expect(screen.getByTestId('donut-totaal').props.children).toBe(116);
-    expect(screen.getByText('45%')).toBeTruthy();
+    expect(screen.getByText('1 dringend')).toBeTruthy();
+    expect(screen.getByTestId('donut-totaal').props.children).toBe(119);
+    expect(screen.getByText('46%')).toBeTruthy();
   });
 
   test('"Nu bekijken" gaat naar de erkenningen', async () => {
@@ -52,7 +53,7 @@ describe('scherm', () => {
   });
 
   test('een item in "Wacht op jou" gaat naar het juiste scherm', async () => {
-    await fireEvent.press(screen.getByRole('link', { name: 'Meldingen: Buddy kwam niet · Karim Benali' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'Meldingen: 2 meldingen over een hulpbeurt' }));
     expect(screen).toHavePathname('/beheer/meldingen');
   });
 });
@@ -68,12 +69,20 @@ test('afgehandelde items tellen niet meer mee', () => {
   expect(wachtOpJou(klaar)).toEqual([]);
 });
 
+test('"Wacht op jou" telt per scherm wat er te doen is', () => {
+  expect(wachtOpJou(mockBeheerData).map((i) => i.tekst)).toEqual([
+    "4 buddy's wachten op goedkeuring",
+    '2 meldingen over een hulpbeurt',
+    '3 taken wachten op een vroedvrouw',
+  ]);
+});
+
 test('percentages en schaal van de grafiek', () => {
   expect(procent(0, 0)).toBe(0);
   expect(procent(52, 116)).toBe(45);
-  expect(asStappen([9, 21])).toEqual([0, 5, 10, 15, 20, 25]);
+  expect(asStappen([9, 21])).toEqual([0, 10, 20]);
   expect(asStappen([])).toEqual([0, 1]);
-  expect(asStappen([230])).toEqual([0, 50, 100, 150, 200, 250]);
+  expect(asStappen([230])).toEqual([0, 100, 200]);
 });
 
 test('de grafiek en de donut gaan over hetzelfde totaal', () => {

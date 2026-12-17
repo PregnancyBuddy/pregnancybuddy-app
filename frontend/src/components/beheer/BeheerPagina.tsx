@@ -7,7 +7,8 @@ import { afstanden, kleuren } from '@/constants/theme';
 import { useBeheer } from '@/hooks/useBeheer';
 
 type BeheerPaginaProps = {
-  titel: string;
+  /** Het dashboard heeft geen titel: daar is de groet in de banner de kop. */
+  titel?: string;
   ondertitel?: string;
   /** Knop rechts van de titel, bv. "+ Nieuwe taak". */
   actie?: ReactNode;
@@ -19,15 +20,17 @@ export function BeheerPagina({ titel, ondertitel, actie, children }: BeheerPagin
 
   return (
     <ScrollView contentContainerStyle={styles.inhoud}>
-      <View style={styles.kop}>
-        <View style={styles.titels}>
-          <AppText variant="title" role="heading">
-            {titel}
-          </AppText>
-          {ondertitel ? <AppText variant="caption">{ondertitel}</AppText> : null}
+      {titel ? (
+        <View style={styles.kop}>
+          <View style={styles.titels}>
+            <AppText variant="title" role="heading">
+              {titel}
+            </AppText>
+            {ondertitel ? <AppText variant="caption">{ondertitel}</AppText> : null}
+          </View>
+          {actie}
         </View>
-        {actie}
-      </View>
+      ) : null}
       {fout ? <AppText>De gegevens konden niet geladen worden. Probeer het later opnieuw.</AppText> : null}
       {!fout && !data ? <ActivityIndicator color={kleuren.paarsAccent} accessibilityLabel="Laden" /> : null}
       {data ? children : null}
@@ -37,11 +40,9 @@ export function BeheerPagina({ titel, ondertitel, actie, children }: BeheerPagin
 
 const styles = StyleSheet.create({
   inhoud: {
-    width: '100%',
-    maxWidth: 1280,
     padding: afstanden.xl,
-    paddingTop: afstanden.sm,
-    gap: afstanden.xl,
+    paddingTop: 0,
+    gap: afstanden.lg,
   },
   kop: {
     flexDirection: 'row',

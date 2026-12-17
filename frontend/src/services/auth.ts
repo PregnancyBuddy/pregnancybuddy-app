@@ -157,7 +157,7 @@ const TEST_ACCOUNTS = [
   testAccount('sarah', 'Sarah', 'zwanger'),
   testAccount('lien', 'Lien', 'zwanger', false),
   testAccount('buddy', 'Youssef', 'buddy'),
-  testAccount('beheer', 'Nadia', 'beheerder'),
+  testAccount('beheer', 'Hassan', 'beheerder'),
   testAccount('geblokkeerd', 'Eva', 'zwanger', true, false),
 ];
 

@@ -3,8 +3,8 @@ import { mockBeheerData } from '@/mocks/beheerder';
 import { zoekInBeheer } from '@/utils/beheerZoeken';
 
 test('vindt buddy, aanvraag en taak, zonder op hoofdletters te letten', () => {
-  expect(zoekInBeheer(mockBeheerData, 'AMINA')).toMatchObject([{ soort: 'Buddy', href: '/beheer/erkenning' }]);
-  expect(zoekInBeheer(mockBeheerData, 'molenbeek')).toMatchObject([{ soort: 'Aanvraag' }]);
+  expect(zoekInBeheer(mockBeheerData, 'JONAS')).toMatchObject([{ soort: 'Buddy', href: '/beheer/erkenning' }]);
+  expect(zoekInBeheer(mockBeheerData, 'poetsen · elsene')).toMatchObject([{ soort: 'Aanvraag' }]);
   expect(zoekInBeheer(mockBeheerData, 'ziekenhuistas')).toMatchObject([{ soort: 'Taak' }]);
 });
 

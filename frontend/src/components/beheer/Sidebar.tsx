@@ -21,7 +21,7 @@ export function Sidebar({ onNavigeer }: SidebarProps) {
   return (
     <View style={styles.zijbalk} role="navigation" aria-label="Beheer">
       <View style={styles.merk}>
-        <Logo size={40} />
+        <Logo size={34} />
         <View>
           <Text style={styles.merkNaam}>PregnancyBuddy</Text>
           <Text style={styles.klein}>Beheer</Text>
@@ -46,7 +46,7 @@ export function Sidebar({ onNavigeer }: SidebarProps) {
                     onNavigeer?.();
                   }}
                   style={({ pressed }) => [styles.item, actief && styles.itemActief, pressed && styles.ingedrukt]}>
-                  <Icoon size={20} color={actief ? kleuren.paarsAccent : kleuren.tekstGrijs} />
+                  <Icoon size={18} color={actief ? kleuren.paarsDonker : kleuren.tekstGrijs} />
                   <Text style={[styles.itemTekst, actief && styles.itemTekstActief]}>{titel}</Text>
                 </Pressable>
               );
@@ -70,7 +70,7 @@ export function Sidebar({ onNavigeer }: SidebarProps) {
           role="button"
           accessibilityLabel="Uitloggen"
           style={({ pressed }) => [styles.uitloggen, pressed && styles.ingedrukt]}>
-          <LogOut size={20} color={kleuren.tekstGrijs} />
+          <LogOut size={18} color={kleuren.tekstGrijs} />
         </Pressable>
       </View>
     </View>
@@ -84,13 +84,15 @@ const styles = StyleSheet.create({
     backgroundColor: kleuren.kaart,
     borderRightWidth: 1,
     borderRightColor: zwangerKleuren.randLicht,
-    padding: afstanden.lg,
+    paddingHorizontal: 14,
+    paddingVertical: afstanden.xl,
   },
   merk: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: afstanden.md,
-    paddingBottom: afstanden.xl,
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingBottom: afstanden.xxl,
   },
   merkNaam: {
     fontFamily: lettertypen.tekstExtraVet,
@@ -122,19 +124,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: afstanden.md,
     paddingHorizontal: afstanden.md,
-    borderRadius: 12,
+    borderRadius: beheerMaten.veldHoek,
   },
   itemActief: {
     backgroundColor: kleuren.lilaLicht,
   },
   itemTekst: {
-    fontFamily: lettertypen.tekstMedium,
+    fontFamily: lettertypen.tekstHalfvet,
     fontSize: 15,
     color: kleuren.tekstGrijs,
   },
   itemTekstActief: {
     fontFamily: lettertypen.tekstVet,
-    color: kleuren.paarsAccent,
+    color: kleuren.paarsDonker,
   },
   ingedrukt: {
     opacity: 0.7,
@@ -142,23 +144,24 @@ const styles = StyleSheet.create({
   profiel: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: afstanden.sm,
-    paddingTop: afstanden.lg,
-    borderTopWidth: 1,
-    borderTopColor: zwangerKleuren.randLicht,
+    gap: 10,
+    paddingVertical: afstanden.sm,
+    paddingLeft: afstanden.md,
+    borderRadius: beheerMaten.veldHoek,
+    backgroundColor: kleuren.achtergrond,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: kleuren.rozeLicht,
+    backgroundColor: kleuren.paarsDonker,
   },
   avatarTekst: {
     fontFamily: lettertypen.tekstVet,
     fontSize: 16,
-    color: kleuren.rozeDonker,
+    color: kleuren.kaart,
   },
   wie: {
     flex: 1,

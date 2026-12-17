@@ -1,18 +1,20 @@
-/** Donut "Soort hulp": het totaal in het midden, en een legende met naam, aantal en percentage. */
+/** Donut "Soort hulp": het totaal in het midden, en een legende met naam en percentage. */
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
-import { AppText, Card } from '@/components/ui';
 import { afstanden, kleuren, lettertypen, soortHulpKleuren } from '@/constants/theme';
 import type { BeheerStatistieken } from '@/services/beheerder';
 import { procent } from '@/utils/beheerDashboard';
 
-const MAAT = 168;
-const DIKTE = 22;
+import { BeheerKaart } from '../BeheerKaart';
+import { KaartTitel } from './KaartTitel';
+
+const MAAT = 128;
+const DIKTE = 20;
 const STRAAL = (MAAT - DIKTE) / 2;
 const OMTREK = 2 * Math.PI * STRAAL;
 /** Witruimte tussen twee stukken. */
-const SPLEET = 3;
+const SPLEET = 2;
 
 export function SoortHulpDonut({ verdeling }: { verdeling: BeheerStatistieken['soortHulp'] }) {
   const totaal = verdeling.reduce((som, v) => som + v.aantal, 0);
@@ -23,13 +25,8 @@ export function SoortHulpDonut({ verdeling }: { verdeling: BeheerStatistieken['s
   }));
 
   return (
-    <Card style={styles.kaart}>
-      <View>
-        <AppText variant="subtitle" role="heading">
-          Soort hulp
-        </AppText>
-        <AppText variant="caption">Laatste 8 weken</AppText>
-      </View>
+    <BeheerKaart style={styles.kaart}>
+      <KaartTitel titel="Soort hulp" />
       <View style={styles.inhoud}>
         <View style={styles.donut}>
           <Svg width={MAAT} height={MAAT}>
@@ -53,38 +50,33 @@ export function SoortHulpDonut({ verdeling }: { verdeling: BeheerStatistieken['s
             <Text style={styles.totaal} testID="donut-totaal">
               {totaal}
             </Text>
-            <AppText variant="caption">aanvragen</AppText>
+            <Text style={styles.klein}>aanvragen</Text>
           </View>
         </View>
         <View style={styles.legende}>
           {verdeling.map((v) => (
             <View key={v.soort} style={styles.regel}>
               <View style={[styles.bol, { backgroundColor: soortHulpKleuren[v.soort] }]} />
-              <View style={styles.naam}>
-                <AppText style={styles.soort}>{v.soort}</AppText>
-                <AppText variant="caption">{`${v.aantal} aanvragen`}</AppText>
-              </View>
+              <Text style={styles.soort}>{v.soort}</Text>
               <Text style={styles.procent}>{`${procent(v.aantal, totaal)}%`}</Text>
             </View>
           ))}
         </View>
       </View>
-    </Card>
+    </BeheerKaart>
   );
 }
 
 const styles = StyleSheet.create({
   kaart: {
     flexGrow: 1,
-    gap: afstanden.lg,
   },
   inhoud: {
-    flexGrow: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: afstanden.xl,
+    gap: 20,
   },
   donut: {
     width: MAAT,
@@ -101,36 +93,39 @@ const styles = StyleSheet.create({
   },
   totaal: {
     fontFamily: lettertypen.tekstExtraVet,
-    fontSize: 30,
-    lineHeight: 36,
+    fontSize: 24,
+    lineHeight: 28,
     color: kleuren.aubergine,
+  },
+  klein: {
+    fontFamily: lettertypen.tekst,
+    fontSize: 12,
+    color: kleuren.tekstGrijs,
   },
   legende: {
     flexGrow: 1,
-    flexBasis: 180,
-    gap: afstanden.md,
+    flexBasis: 150,
+    gap: afstanden.sm,
   },
   regel: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: afstanden.md,
+    gap: afstanden.sm,
   },
   bol: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  naam: {
-    flex: 1,
+    width: 10,
+    height: 10,
+    borderRadius: 3,
   },
   soort: {
-    fontFamily: lettertypen.tekstHalfvet,
+    flex: 1,
+    fontFamily: lettertypen.tekst,
     fontSize: 14,
-    lineHeight: 20,
+    color: kleuren.aubergine,
   },
   procent: {
     fontFamily: lettertypen.tekstVet,
-    fontSize: 16,
+    fontSize: 14,
     color: kleuren.aubergine,
   },
 });

@@ -1,36 +1,36 @@
-/** Kaart "Wacht op jou": wat de beheerder nu moet doen, met een link naar het juiste scherm. */
+/** Kaart "Wacht op jou": per scherm hoeveel er nog te doen is, met een link ernaartoe. */
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Card } from '@/components/ui';
+import { AppText } from '@/components/ui';
 import { afstanden, kleuren, knopHoogte, lettertypen, zwangerKleuren } from '@/constants/theme';
 import type { WachtItem } from '@/utils/beheerDashboard';
 
+import { BeheerKaart } from '../BeheerKaart';
 import { StatusBadge, type BadgeKleur } from '../StatusBadge';
+import { KaartTitel } from './KaartTitel';
 
 const TAG_KLEUR: Record<WachtItem['tag'], BadgeKleur> = {
-  Meldingen: 'rood',
   Erkenning: 'paars',
-  Taakbibliotheek: 'oranje',
+  Meldingen: 'oranje',
+  Taakbibliotheek: 'groen',
 };
 
 export function WachtOpJou({ items }: { items: WachtItem[] }) {
   return (
-    <Card style={styles.kaart}>
-      <AppText variant="subtitle" role="heading">
-        Wacht op jou
-      </AppText>
+    <BeheerKaart style={styles.kaart}>
+      <KaartTitel titel="Wacht op jou" />
       <View>
         {items.length === 0 ? <AppText variant="caption">Alles is afgehandeld.</AppText> : null}
         {items.map((item, i) => (
           <Pressable
-            key={item.sleutel}
+            key={item.tag}
             role="link"
             accessibilityLabel={`${item.tag}: ${item.tekst}`}
             onPress={() => router.navigate(item.href)}
             style={({ pressed }) => [styles.rij, i > 0 && styles.lijn, pressed && styles.ingedrukt]}>
-            <View style={styles.tag}>
+            <View>
               <StatusBadge tekst={item.tag} kleur={TAG_KLEUR[item.tag]} />
             </View>
             <AppText style={styles.tekst}>{item.tekst}</AppText>
@@ -38,13 +38,14 @@ export function WachtOpJou({ items }: { items: WachtItem[] }) {
           </Pressable>
         ))}
       </View>
-    </Card>
+    </BeheerKaart>
   );
 }
 
 const styles = StyleSheet.create({
   kaart: {
-    gap: afstanden.sm,
+    flexGrow: 1,
+    gap: afstanden.xs,
   },
   rij: {
     minHeight: knopHoogte + afstanden.sm,
@@ -60,12 +61,10 @@ const styles = StyleSheet.create({
   ingedrukt: {
     opacity: 0.7,
   },
-  tag: {
-    width: 120,
-  },
   tekst: {
     flex: 1,
-    fontFamily: lettertypen.tekstMedium,
-    fontSize: 15,
+    fontFamily: lettertypen.tekstHalfvet,
+    fontSize: 14,
+    lineHeight: 18,
   },
 });

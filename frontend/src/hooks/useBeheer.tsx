@@ -2,12 +2,13 @@
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { haalBeheerData, type BeheerData } from '@/services/beheerder';
+import { telDashboard } from '@/utils/beheerDashboard';
 
 type BeheerWaarde = {
   /** null zolang de data nog laadt. */
   data: BeheerData | null;
   fout: boolean;
-  /** Voor het rode getal op de bel. */
+  /** Voor het getal op de bel: open meldingen over een hulpbeurt. Meldingen over een taak staan bij de taakbibliotheek. */
   aantalOpenMeldingen: number;
 };
 
@@ -28,7 +29,7 @@ export function BeheerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const aantalOpenMeldingen = data?.meldingen.filter((m) => m.status === 'open').length ?? 0;
+  const aantalOpenMeldingen = data ? telDashboard(data).openMeldingen : 0;
 
   return <BeheerContext value={{ data, fout, aantalOpenMeldingen }}>{children}</BeheerContext>;
 }
