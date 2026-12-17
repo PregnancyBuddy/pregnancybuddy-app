@@ -183,3 +183,20 @@ def test_consent_saves_the_date_once(new_email):
 
 def test_consent_without_token_gives_401():
     assert client.post("/auth/consent").status_code == 401
+
+
+# --- Delete account ---------------------------------------------------------------
+
+
+def test_delete_me_removes_the_account(new_email):
+    email = new_email()
+    token = register(email).json()["access_token"]
+
+    assert client.delete("/auth/me", headers=bearer(token)).status_code == 204
+    assert client.get("/auth/me", headers=bearer(token)).status_code == 401  # token stops working
+    login = client.post("/auth/login", json={"email": email, "password": PASSWORD})
+    assert login.status_code == 401
+
+
+def test_delete_me_without_token_gives_401():
+    assert client.delete("/auth/me").status_code == 401

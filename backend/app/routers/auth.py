@@ -4,15 +4,17 @@ POST /auth/register  -> new account (screen A02), returns a token
 POST /auth/login     -> e-mail + password (screen A03), returns a token
 GET  /auth/me        -> the logged-in user (needs the token)
 POST /auth/consent   -> the user agrees to the privacy terms (screen A04, needs the token)
+DELETE /auth/me      -> delete the account and all personal data (needs the token)
 """
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
+from app.privacy import delete_account
 from app.schemas.auth import AuthResponse, LoginRequest, RegisterRequest, UserRead
 from app.security import create_access_token, get_current_user, hash_password, verify_password
 
@@ -87,3 +89,14 @@ def give_consent(user: User = Depends(get_current_user), db: Session = Depends(g
         db.commit()
         db.refresh(user)
     return user
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Response:
+    """Delete the logged-in account and all its personal data (GDPR right to be forgotten).
+
+    Appointments are only kept as anonymous counts. The token stops working.
+    """
+    delete_account(db, user)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

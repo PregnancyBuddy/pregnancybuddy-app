@@ -14,6 +14,7 @@ and creates the tasks of the test pregnancy.
 import uuid
 from datetime import date, datetime, timezone
 
+from app.chat_content import SOURCES
 from app.database import SessionLocal
 from app.models import BuddyProfile, Organisation, Pregnancy, Source, TaskRule, User, WeekInfo
 from app.routers.pregnancies import delete_after_date
@@ -66,6 +67,7 @@ def seed() -> None:
 
         db.flush()  # the user and pregnancy must exist before the tasks
         load_content(db)
+        load_chat_sources(db)
         load_buddy(db)
         pregnancy = db.get(Pregnancy, TEST_PREGNANCY_ID)
         print(f"Created {len(generate_user_tasks(db, pregnancy))} task(s) for the test pregnancy")
@@ -100,6 +102,17 @@ def load_content(db) -> None:
     db.add_all(new_info)
     db.flush()
     print(f"Added {len(new_rules)} task rule(s) and {len(new_info)} week info row(s)")
+
+
+def load_chat_sources(db) -> None:
+    """Add the sources of the chatbot, or update their partner and link if they already exist."""
+    for source in SOURCES.values():
+        row = db.query(Source).filter_by(guideline_name=source["guideline_name"]).first()
+        if row is None:
+            db.add(Source(**source))
+        else:
+            row.partner, row.url = source["partner"], source["url"]
+    db.flush()
 
 
 def load_buddy(db) -> None:
