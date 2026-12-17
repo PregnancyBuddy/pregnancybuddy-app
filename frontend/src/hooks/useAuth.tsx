@@ -32,6 +32,7 @@ export function startScherm(gebruiker: Gebruiker | null, zwangerschap: Zwangersc
   if (!gebruiker) return '/welkom';
   if (gebruiker.rol === 'buddy') return '/buddy';
   if (gebruiker.rol === 'vroedvrouw') return '/vroedvrouw';
+  if (gebruiker.rol === 'beheerder') return '/beheer';
   if (!gebruiker.toestemming) return '/toestemming';
   if (!zwangerschap) return '/onboarding';
   return '/home';

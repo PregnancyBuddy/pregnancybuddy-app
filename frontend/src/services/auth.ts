@@ -7,7 +7,10 @@ import type { FoutSleutel, RegistratieVeld } from '@/utils/validatie';
 import { api, ApiFout, GEBRUIK_NEP } from './api';
 
 /** Rollen in de app. De backend gebruikt Engelse namen (zie ROL_NAAR_API). */
-export type Rol = 'zwanger' | 'buddy' | 'vroedvrouw';
+export type Rol = 'zwanger' | 'buddy' | 'vroedvrouw' | 'beheerder';
+
+/** Rollen die je zelf kan kiezen bij het registreren. Een beheerder maak je nooit aan in de app. */
+export type RegistreerRol = Exclude<Rol, 'beheerder'>;
 
 export type Gebruiker = {
   id: string;
@@ -25,7 +28,7 @@ export type RegistreerGegevens = {
   voornaam: string;
   email: string;
   wachtwoord: string;
-  rol: Rol;
+  rol: RegistreerRol;
   taal: Taal;
 };
 
@@ -46,11 +49,11 @@ export type Resultaat<T> =
 // ---------------------------------------------------------------------------
 // Vertalen tussen de app en de backend
 
-type ApiRol = 'pregnant' | 'buddy' | 'midwife';
+type ApiRol = 'pregnant' | 'buddy' | 'midwife' | 'admin';
 type ApiGebruiker = { id: string; first_name: string | null; role: string; language: string; consent_at: string | null };
 type ApiAuthAntwoord = { access_token: string; user: ApiGebruiker };
 
-const ROL_NAAR_API: Record<Rol, ApiRol> = { zwanger: 'pregnant', buddy: 'buddy', vroedvrouw: 'midwife' };
+const ROL_NAAR_API: Record<Rol, ApiRol> = { zwanger: 'pregnant', buddy: 'buddy', vroedvrouw: 'midwife', beheerder: 'admin' };
 
 function naarGebruiker(u: ApiGebruiker): Gebruiker {
   const rol = (Object.keys(ROL_NAAR_API) as Rol[]).find((r) => ROL_NAAR_API[r] === u.role) ?? 'zwanger';
@@ -137,6 +140,7 @@ const nepAccounts = new Map<string, NepAccount>([
   ['sarah@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-sarah', voornaam: 'Sarah', rol: 'zwanger', taal: 'nl', toestemming: true } }],
   ['lien@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-lien', voornaam: 'Lien', rol: 'zwanger', taal: 'nl', toestemming: false } }],
   ['buddy@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-buddy', voornaam: 'Youssef', rol: 'buddy', taal: 'nl', toestemming: true } }],
+  ['beheer@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-beheer', voornaam: 'Nadia', rol: 'beheerder', taal: 'nl', toestemming: true } }],
   ['geblokkeerd@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: false, gebruiker: { id: 'nep-blok', voornaam: 'Eva', rol: 'zwanger', taal: 'nl', toestemming: true } }],
 ]);
 /** Met dit e-mailadres doet de nepserver alsof er geen verbinding is. */
