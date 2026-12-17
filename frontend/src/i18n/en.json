@@ -232,13 +232,178 @@
     "komtIn": "This screen is coming in feature {{functie}}.",
     "pagina": {
       "buddy": "My requests",
-      "tijdlijn": "Timeline",
       "instellingen": "Settings",
-      "meldingen": "Notifications",
-      "afspraken": "My appointments",
-      "alarm": "Warning signs"
+      "meldingen": "Notifications"
     },
     "geenDatum": "Enter your due date to see your week here.",
     "datumKnop": "Enter date"
+  },
+  "tijdlijn": {
+    "titel": "Timeline",
+    "ondertitel": "Everything to arrange, week by week",
+    "ondertitelChecklist": "Everything in one list, to print as a PDF",
+    "weergave": "View",
+    "perWeek": "By week",
+    "alsChecklist": "As a checklist",
+    "week": "Week {{week}}",
+    "weekVanTot": "Week {{van}}–{{tot}}",
+    "nu": "now",
+    "wekenTeGaan_one": "{{count}} week to go",
+    "wekenTeGaan_other": "{{count}} weeks to go",
+    "weekLabel": "Week {{week}} of 40, {{trimester}}",
+    "trimKort": {
+      "t1": "1st trim.",
+      "t2": "2nd trim.",
+      "t3": "3rd trim."
+    },
+    "trimester": {
+      "t1": "1st trimester",
+      "t2": "2nd trimester",
+      "t3": "3rd trimester"
+    },
+    "geenTaken": "No tasks this week.",
+    "laden": "Loading your tasks…",
+    "categorie": {
+      "medisch": "Medical",
+      "administratie": "Paperwork",
+      "werk": "Work and leave",
+      "ziekenhuistas": "Hospital bag",
+      "eigen": "My task"
+    },
+    "alles": "All",
+    "filter": "Filter by type",
+    "klaarTeller": "{{klaar}} of {{totaal}} done",
+    "pdf": "PDF",
+    "pdfLabel": "Print as PDF",
+    "pdfKlaar": "Your PDF is ready to print.",
+    "afvinken": "Tick off",
+    "verborgen": "Hidden",
+    "terugzetten": "Restore",
+    "eigenToevoegen": "Add your own task",
+    "eigenTaak": "My task",
+    "eigenVoorbeeld": "Get the nursery ready",
+    "eigenHulp": "Also appears in your calendar",
+    "eigenKnop": "Add",
+    "eigenToegevoegd": "Task added to your checklist."
+  },
+  "taak": {
+    "watDoen": "What do you need to do?",
+    "waarom": "Why?",
+    "vragen": "Questions to bring",
+    "vragenToevoegen": "Add to my question list",
+    "vragenToegevoegd": "Added to the questions for your next appointment.",
+    "minuten": "± {{aantal}} min",
+    "minutenLabel": "Takes about {{aantal}} minutes",
+    "tussenWeken": "between week {{van}} and {{tot}}",
+    "inWeek": "in week {{week}}",
+    "herinnering": "Reminder on {{datum}}. Also in your calendar.",
+    "gevalideerd": "Verified info",
+    "bron": "Source:",
+    "nagekeken": "checked by a midwife",
+    "melden": "Is this info wrong? Report it",
+    "watKlopt": "What is wrong?",
+    "reden": {
+      "week": "The week is wrong",
+      "uitleg": "The explanation is wrong",
+      "bron": "The source doesn't work"
+    },
+    "versturen": "Send to an admin",
+    "bedankt": "Thank you! An admin and a midwife will check it.",
+    "afvinken": "Tick off",
+    "afgevinkt": "Done · undo",
+    "andereDatum": "Other date",
+    "later": "Later",
+    "nietVoorMij": "Not for me",
+    "nieuweDeadline": "New deadline: {{datum}}. Your calendar updates.",
+    "laterBevestiging": "We'll remind you in 3 days.",
+    "verborgenBevestiging": "Hidden. You can restore it in the checklist.",
+    "nietGevonden": "This task does not exist (anymore)."
+  },
+  "agenda": {
+    "titel": "Connect your calendar",
+    "ondertitel": "Your tasks appear by themselves in your phone's calendar",
+    "snel": "1 tap · 10 seconds",
+    "welke": "Which calendar do you use?",
+    "app": {
+      "apple": "Apple Calendar",
+      "google": "Google Calendar",
+      "outlook": "Outlook",
+      "samsung": "Samsung Calendar"
+    },
+    "toestel": {
+      "apple": "iPhone and iPad",
+      "google": "Android and Gmail",
+      "outlook": "Work or Hotmail",
+      "samsung": "Samsung phone"
+    },
+    "uitleg": "The app opens by itself. Confirm there with",
+    "abonneer": "Subscribe",
+    "of": "or",
+    "toevoegen": "Add",
+    "gekoppeld": "Connected to {{app}}",
+    "gekoppeldUitleg": "Your tasks are now in your calendar and stay up to date by themselves.",
+    "andere": "Choose another calendar",
+    "privacy": "No medical details in your calendar.",
+    "stoppen": "Stop the connection",
+    "gestopt": "Stopped. Your calendar no longer gets tasks.",
+    "fout": "The calendar app did not open. Try another one."
+  },
+  "afspraak": {
+    "titel": "My appointments",
+    "ondertitel": "They also appear in your calendar, with a reminder",
+    "geen": "No appointments yet.",
+    "nieuw": "New appointment",
+    "soort": "Type of appointment",
+    "soorten": {
+      "vroedvrouw": "Midwife",
+      "gynaecoloog": "Gynaecologist",
+      "echo": "Scan",
+      "bloedafname": "Blood test",
+      "andere": "Other"
+    },
+    "standaardTitel": {
+      "vroedvrouw": "Midwife appointment",
+      "gynaecoloog": "Gynaecologist appointment",
+      "echo": "Scan",
+      "bloedafname": "Blood test",
+      "andere": "Appointment"
+    },
+    "datum": "Date",
+    "uur": "Time",
+    "uurVoorbeeld": "09:00",
+    "waar": "Where? (optional)",
+    "waarVoorbeeld": "Hospital, maternity ward",
+    "vragenGaanMee": "Your questions come along automatically.",
+    "opslaan": "Save appointment",
+    "opgeslagen": "Appointment saved and added to your calendar.",
+    "fout": {
+      "datum": "Enter a valid date.",
+      "verleden": "This date has already passed.",
+      "uur": "Enter a time like 09:00."
+    }
+  },
+  "alarm": {
+    "sluiten": "Close",
+    "titel": "Call right away with these symptoms",
+    "signalen": {
+      "bloed": "Bleeding",
+      "buikpijn": "Severe belly pain or a hard belly that doesn't relax",
+      "leven": "Feeling less or no movement",
+      "vruchtwater": "Losing amniotic fluid",
+      "weeen": "Regular tightening or contractions before 37 weeks",
+      "hoofdpijn": "Severe headache, blurred vision or seeing stars",
+      "koorts": "Fever above 38 °C"
+    },
+    "twijfel": "Not sure? Call your midwife, GP or gynaecologist.",
+    "bel112": "Call 112 or go to the emergency department",
+    "contact": {
+      "vroedvrouw": "Midwife",
+      "huisarts": "GP",
+      "gynaecoloog": "Gynaecologist"
+    },
+    "belLabel": "Call your {{wie}}",
+    "contacten": "Edit my contacts",
+    "contactenTitel": "My contacts",
+    "belFout": "Calling doesn't work on this device. Call {{nummer}} yourself."
   }
 }

@@ -1,4 +1,4 @@
-/** Instellingen (V16): tijdelijk, komt in functie 5. Nu al met de knop Afmelden. */
+/** Instellingen (V16): tijdelijk, komt in functie 5. Nu al met Agenda koppelen (V08) en de knop Afmelden. */
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +19,8 @@ export default function InstellingenScherm() {
 
   return (
     <PlaceholderScherm titel={t('home.pagina.instellingen')} uitleg={t('home.komtIn', { functie: 5 })} terug="/home">
+      {/* In V16 staat "Agenda koppelen" in de lijst; tot functie 5 is dit een knop. */}
+      <Button title={t('agenda.titel')} variant="light" onPress={() => router.push('/agenda')} />
       <Button title={t('algemeen.afmelden')} variant="secondary" onPress={afmelden} />
     </PlaceholderScherm>
   );

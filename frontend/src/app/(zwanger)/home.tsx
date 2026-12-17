@@ -14,14 +14,24 @@ import { AppText, Button, Card } from '@/components/ui';
 import { homeVerloop } from '@/constants/theme';
 import type { HomeData } from '@/data/home';
 import { useAuth } from '@/hooks/useAuth';
+import { useTijdlijn } from '@/hooks/useTijdlijn';
 import { haalHome } from '@/services/home';
+import { naarIso, vandaag } from '@/utils/datum';
+import { volgendeTaak } from '@/utils/tijdlijn';
+import { berekenVoortgang } from '@/utils/zwangerschapsweek';
 
 export default function HomeScherm() {
   const { t } = useTranslation();
   const { gebruiker, voornaam, uitgerekend } = useAuth();
   const [data, setData] = useState<HomeData | null>(null);
+  // Taken en afspraken komen uit de gedeelde state: wat je in V04 afvinkt, verandert hier meteen.
+  const { taken, afspraken } = useTijdlijn();
+  const week = uitgerekend ? berekenVoortgang(uitgerekend).week : 1;
+  const taak = volgendeTaak(taken, week);
+  const vandaagIso = naarIso(vandaag());
+  const afspraak = afspraken.find((a) => a.datum >= vandaagIso);
 
-  // Taak, afspraak en meldingen ophalen (nu nep, later de API).
+  // Meldingen ophalen (nu nep, later de API).
   useEffect(() => {
     if (!gebruiker) return;
     haalHome(gebruiker.id).then((r) => {
@@ -48,23 +58,16 @@ export default function HomeScherm() {
             </Card>
           )}
 
-          {data?.volgendeTaak ? (
+          {taak ? (
             <>
               <SectieKop titel={t('home.dezeWeek')} link={t('home.alles')} onLink={() => router.navigate('/tijdlijn')} />
-              <TaakKaart taak={data.volgendeTaak} />
+              <TaakKaart taak={taak} />
             </>
           ) : null}
 
-          {data?.volgendeAfspraak ? (
-            <>
-              <SectieKop
-                titel={t('home.volgendeAfspraak')}
-                link={t('home.toevoegen')}
-                onLink={() => router.push('/afspraken')}
-              />
-              <AfspraakKaart afspraak={data.volgendeAfspraak} />
-            </>
-          ) : null}
+          {/* "+ Toevoegen" staat er altijd, ook zonder afspraak. */}
+          <SectieKop titel={t('home.volgendeAfspraak')} link={t('home.toevoegen')} onLink={() => router.push('/afspraken')} />
+          {afspraak ? <AfspraakKaart afspraak={afspraak} /> : null}
 
           <AlarmKaart />
         </ScrollView>

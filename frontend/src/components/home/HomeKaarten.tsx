@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
-import type { HomeAfspraak, HomeTaak } from '@/data/home';
+import { Vinkje } from '@/components/ui';
+import type { Afspraak } from '@/data/afspraken';
+import type { Taak } from '@/data/taken';
 import type { Taal } from '@/i18n';
 import { korteMaand, vanIso } from '@/utils/datum';
 
@@ -23,21 +25,26 @@ export function SectieKop({ titel, link, onLink }: { titel: string; link: string
   );
 }
 
-/** Witte kaart met een leeg vinkvakje: de volgende taak. Opent voorlopig de tijdlijn (V04 komt in functie 3). */
-export function TaakKaart({ taak }: { taak: HomeTaak }) {
-  const { i18n } = useTranslation();
+/** Witte kaart met een vinkvakje: de volgende taak. Opent de taak (V04). */
+export function TaakKaart({ taak }: { taak: Taak }) {
+  const { t, i18n } = useTranslation();
   const taal = i18n.language as Taal;
+  // "Medisch · tussen week 24 en 32", zoals in het prototype.
+  const wanneer = taak.weekTot
+    ? t('taak.tussenWeken', { van: taak.weekVan, tot: taak.weekTot })
+    : t('taak.inWeek', { week: taak.weekVan });
+  const uitleg = `${t(`tijdlijn.categorie.${taak.categorie}`)} · ${wanneer}`;
 
   return (
     <Pressable
-      onPress={() => router.navigate('/tijdlijn')}
+      onPress={() => router.push({ pathname: '/taak/[id]', params: { id: taak.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${taak.titel[taal]}. ${taak.uitleg[taal]}`}
+      accessibilityLabel={`${taak.titel[taal]}. ${uitleg}`}
       style={({ pressed }) => [styles.taak, pressed && styles.ingedrukt]}>
-      <View style={styles.vinkvak} />
+      <Vinkje klaar={taak.klaar} grootte={26} />
       <View style={styles.tekstBlok}>
         <Text style={styles.taakTitel}>{taak.titel[taal]}</Text>
-        <Text style={styles.taakUitleg}>{taak.uitleg[taal]}</Text>
+        <Text style={styles.taakUitleg}>{uitleg}</Text>
       </View>
       <ChevronRight color={kleuren.grijsLicht} size={18} />
     </Pressable>
@@ -45,13 +52,15 @@ export function TaakKaart({ taak }: { taak: HomeTaak }) {
 }
 
 /** Paarse kaart met de datum links: de volgende afspraak. */
-export function AfspraakKaart({ afspraak }: { afspraak: HomeAfspraak }) {
+export function AfspraakKaart({ afspraak }: { afspraak: Afspraak }) {
   const { t, i18n } = useTranslation();
   const taal = i18n.language as Taal;
   const dag = vanIso(afspraak.datum).getDate();
   const maand = korteMaand(afspraak.datum, taal);
-  const titel = `${afspraak.titel[taal]} · ${afspraak.uur}`;
-  const vragen = t('home.vragenKlaar', { count: afspraak.aantalVragen });
+  const naam = afspraak.titel?.[taal] ?? t(`afspraak.standaardTitel.${afspraak.soort}`);
+  const titel = `${naam} · ${afspraak.uur}`;
+  // Nog geen vragen klaar? Dan tonen we waar de afspraak is.
+  const vragen = afspraak.aantalVragen > 0 ? t('home.vragenKlaar', { count: afspraak.aantalVragen }) : (afspraak.waar ?? '');
 
   return (
     <Pressable
@@ -65,14 +74,14 @@ export function AfspraakKaart({ afspraak }: { afspraak: HomeAfspraak }) {
       </View>
       <View style={styles.tekstBlok}>
         <Text style={styles.afspraakTitel}>{titel}</Text>
-        <Text style={styles.afspraakVragen}>{vragen}</Text>
+        {vragen ? <Text style={styles.afspraakVragen}>{vragen}</Text> : null}
       </View>
       <ChevronRight color={kleuren.kaart} size={18} />
     </Pressable>
   );
 }
 
-/** Oranje kaart: wanneer moet je meteen bellen (V07 komt in functie 3). */
+/** Oranje kaart: wanneer moet je meteen bellen. Opent Alarmsignalen (V07). */
 export function AlarmKaart() {
   const { t } = useTranslation();
 
@@ -128,13 +137,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 20,
     backgroundColor: kleuren.kaart,
-  },
-  vinkvak: {
-    width: 26,
-    height: 26,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: kleuren.grijsLicht,
   },
   taakTitel: {
     fontFamily: lettertypen.tekstVet,
