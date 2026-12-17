@@ -10,14 +10,20 @@ and the team can use the same URLs, for example:
 Running it twice is safe: existing rows are not created again.
 Also loads the example task_rules and week_info from app/seed_data.py
 and creates the tasks of the test pregnancy.
+
+It also creates the 4 test accounts of the app (the same as the mock accounts in
+frontend/src/services/auth.ts), so the app works the same with or without the mock:
+sarah@, lien@, buddy@ and geblokkeerd@voorbeeld.be, all with the password "Wachtwoord12".
+Test data only: never run this seed for real users on Azure.
 """
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from app.chat_content import SOURCES
 from app.database import SessionLocal
 from app.models import BuddyProfile, Organisation, Pregnancy, Source, TaskRule, User, WeekInfo
 from app.routers.pregnancies import delete_after_date
+from app.security import hash_password
 from app.seed_data import BUDDY, ORGANISATION, SOURCE, TASK_RULES, WEEK_INFO
 from app.tasks import generate_user_tasks
 
@@ -29,6 +35,19 @@ TEST_BUDDY_USER_ID = uuid.UUID("33333333-3333-3333-3333-333333333333")
 TEST_BUDDY_PROFILE_ID = uuid.UUID("44444444-4444-4444-4444-444444444444")
 # Own email, so it never clashes with test users made by hand (e.g. test@example.com)
 TEST_EMAIL = "seed@pregnancybuddy.test"
+
+# Test accounts of the app (same as the mock accounts in frontend/src/services/auth.ts).
+# Test data only: this password is public, so never use these accounts on a real server.
+APP_TEST_PASSWORD = "Wachtwoord12"
+APP_ACCOUNTS = [
+    # e-mail, first name, role, consent given, status
+    ("sarah@voorbeeld.be", "Sarah", "pregnant", True, "active"),  # with a pregnancy (see load_app_accounts)
+    ("lien@voorbeeld.be", "Lien", "pregnant", False, "active"),  # sees the consent screen first
+    ("buddy@voorbeeld.be", "Youssef", "buddy", True, "active"),  # recognised buddy in 1070 Anderlecht
+    ("geblokkeerd@voorbeeld.be", "Eva", "pregnant", True, "blocked"),  # login gives 403
+]
+# Sarah's pregnancy, like the mock in frontend/src/services/zwangerschap.ts.
+SARAH_DAYS_UNTIL_DUE = 140
 
 
 def seed() -> None:
@@ -69,6 +88,7 @@ def seed() -> None:
         load_content(db)
         load_chat_sources(db)
         load_buddy(db)
+        load_app_accounts(db)
         pregnancy = db.get(Pregnancy, TEST_PREGNANCY_ID)
         print(f"Created {len(generate_user_tasks(db, pregnancy))} task(s) for the test pregnancy")
 
@@ -146,6 +166,55 @@ def load_buddy(db) -> None:
         print("Created example vzw and recognised buddy")
     else:
         print("Example buddy already exists")
+
+
+
+def load_app_accounts(db) -> None:
+    """Create the 4 test accounts of the app; skip an account whose e-mail already exists."""
+    organisation = db.query(Organisation).filter_by(name=ORGANISATION["name"]).first()
+    created = 0
+    for email, first_name, role, consent, status in APP_ACCOUNTS:
+        if db.query(User).filter_by(email=email).first() is not None:
+            continue
+        user = User(
+            email=email,
+            password_hash=hash_password(APP_TEST_PASSWORD),
+            role=role,
+            first_name=first_name,
+            language="nl",
+            status=status,
+            consent_at=datetime.now(timezone.utc) if consent else None,
+        )
+        db.add(user)
+        db.flush()  # gives the user an id
+        created += 1
+
+        if email == "sarah@voorbeeld.be":
+            due_date = date.today() + timedelta(days=SARAH_DAYS_UNTIL_DUE)
+            pregnancy = Pregnancy(
+                user_id=user.id,
+                due_date=due_date,
+                status="active",
+                delete_after=delete_after_date(due_date),
+                born=False,
+                first_child=True,
+                work_situation="employee",
+                municipality="Anderlecht",
+            )
+            db.add(pregnancy)
+            db.flush()
+            generate_user_tasks(db, pregnancy)
+        elif role == "buddy":
+            db.add(BuddyProfile(
+                user_id=user.id,
+                organisation_id=organisation.id,
+                recognized=True,  # simulated recognition by the vzw
+                recognized_at=datetime.now(timezone.utc),
+                postal_code="1070",
+                help_types=BUDDY["help_types"],
+            ))
+    db.flush()
+    print(f"Created {created} app test account(s) (password {APP_TEST_PASSWORD})")
 
 
 if __name__ == "__main__":
