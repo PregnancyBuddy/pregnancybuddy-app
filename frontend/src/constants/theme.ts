@@ -78,6 +78,11 @@ export const schaduwen = {
 /** Extra kleuren uit V02: groenblauw, de oranje alarmkaart en zachte lila tinten. */
 export const zwangerKleuren = {
   groenblauw: '#2A9D9A',
+  // Lichte en donkere groenblauw: bevestigingen, "· nu" op de tijdlijn, gevalideerde info.
+  groenblauwLicht: '#DDF3F1',
+  groenblauwHalo: '#DDF3EE',
+  groenblauwDonker: '#164F4D',
+  groenblauwTekst: '#1D6F6C',
   lilaZacht: '#F3EDFB',
   randLicht: '#E6DDF3',
   alarmAchtergrond: '#FFF1EA',
@@ -101,4 +106,35 @@ export const ringKaartVerloop = {
 /** Ronde knoppen (Home in de tabbalk, chatbot): roze naar paars. */
 export const knopVerloop = {
   kleuren: [kleuren.rozeAccent, '#7254C8'],
+} as const;
+
+// --- Tijdlijn, taak, afspraak en alarm (functie 3) ---
+
+/** Weekkaart op de tijdlijn (V03): diagonaal van donkerpaars via paars naar roze. */
+export const weekKaartVerloop = {
+  kleuren: [kleuren.paarsDonker, kleuren.paarsAccent, kleuren.rozeAccent],
+  posities: [0, 0.55, 1],
+} as const;
+
+/** Achtergrond van Alarmsignalen (V07): zacht oranje bovenaan naar wit. */
+export const alarmVerloop = {
+  kleuren: ['#FFE7DA', '#FFF6F1', '#FFFFFF'],
+  posities: [0, 0.3, 0.7],
+} as const;
+
+/** Kleine tekst en randen op de schermen van functie 3. */
+export const tijdlijnKleuren = {
+  /** Tekst van een afgevinkte taak (doorstreept). */
+  tekstKlaar: '#7A7290',
+  /** Gewone tekst in de uitlegkaarten van V04. */
+  tekstDonker: '#3D3358',
+  /** Lijn tussen rijen in een kaart. */
+  lijn: '#F1ECF8',
+  /** Chip "± 10 min". */
+  tijdAchtergrond: '#FCEBD2',
+  tijdTekst: '#7A4A00',
+  /** Lijn tussen de alarmsignalen. */
+  alarmLijn: '#F6D9C8',
+  /** Wit, licht doorzichtig, voor knoppen in de paarse header. */
+  headerKnop: 'rgba(255,255,255,0.14)',
 } as const;
