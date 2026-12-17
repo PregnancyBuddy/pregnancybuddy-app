@@ -19,6 +19,8 @@ export type ChatAntwoord = {
   source: Bron | null;
   /** Id van het onderwerp dat ze typte, alleen bij kind "topic". */
   category: string | null;
+  /** Id van het antwoord, om te zeggen of het nuttig was (alleen bij kind "info"; ontbreekt bij een oudere backend). */
+  topic?: string | null;
 };
 
 /** Vraagt een antwoord aan de chatbot, in de taal van de app. Gooit een fout als de backend niet bereikbaar is of een fout geeft. */
@@ -33,6 +35,18 @@ export async function stelVraag(vraag: string, taal: Taal): Promise<ChatAntwoord
     throw new Error(`Chatbot gaf status ${antwoord.status}`);
   }
   return antwoord.json();
+}
+
+/** Meldt anoniem of een antwoord nuttig was: alleen het id van het antwoord, nooit de vraag zelf. */
+export async function stuurFeedback(topic: string, nuttig: boolean): Promise<void> {
+  const antwoord = await fetch(`${API_URL}/api/v1/chat/feedback`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic, useful: nuttig }),
+  });
+  if (!antwoord.ok) {
+    throw new Error(`Feedback gaf status ${antwoord.status}`);
+  }
 }
 
 /** Een onderwerp (categorie) met voorbeeldvragen, voor de knoppen in het vraagscherm. */

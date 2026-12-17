@@ -107,7 +107,13 @@
     "alarm": "Mogelijk alarmsignaal",
     "medisch": "Medische vraag",
     "bel112": "Bel 112",
-    "buddy": "Vraag een buddy om hulp"
+    "buddy": "Vraag een buddy om hulp",
+    "nuttig": "Was dit nuttig?",
+    "ja": "Ja",
+    "nee": "Nee",
+    "feedbackBedankt": "Bedankt! Zo maken we de antwoorden beter.",
+    "feedbackFout": "Dat lukte niet. Probeer opnieuw.",
+    "andereVraag": "Heb je nog een andere vraag?"
   },
   "authFout": {
     "emailBestaat": "Er bestaat al een account met dit e-mailadres. Meld je aan.",
