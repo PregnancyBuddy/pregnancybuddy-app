@@ -44,12 +44,11 @@ class OrganisationRead(BaseModel):
 class BuddyCreate(BaseModel):
     """Request of POST /buddies: a profile for a user with the role buddy or midwife.
 
-    The kind of helper comes from the role of the user. A buddy needs an organisation_id;
-    a midwife without organisation_id is independent. The user_id is sent in the request
-    for now; after the login it comes from the token.
+    The profile belongs to the logged-in user (from the token), and the kind of helper
+    comes from her role. A buddy needs an organisation_id; a midwife without
+    organisation_id is independent.
     """
 
-    user_id: uuid.UUID
     organisation_id: uuid.UUID | None = Field(
         default=None, description="The vzw; empty only for an independent midwife"
     )
