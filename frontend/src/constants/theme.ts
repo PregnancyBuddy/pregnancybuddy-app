@@ -8,6 +8,8 @@ export const kleuren = {
   lilaLicht: '#EEE6FA',
   rozeLicht: '#FBE4EF',
   rozeAccent: '#D9487F',
+  // Donkerder roze voor kleine tekst en knoppen: genoeg contrast (WCAG AA) op wit en lichtroze.
+  rozeDonker: '#B32D64',
   tekstGrijs: '#625A7A',
   grijsLicht: '#A59BBF',
   kaart: '#FFFFFF',

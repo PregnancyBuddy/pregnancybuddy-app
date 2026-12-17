@@ -86,9 +86,9 @@
     "privacy": "Privacy"
   },
   "vraag": {
-    "ondertitel": "Everyday questions, checked answers",
+    "ondertitel": "Everyday questions, with sources",
     "groet": "What would you like to know?",
-    "intro": "Pick a topic or type your question. Every answer comes from a checked source.",
+    "intro": "Pick a topic or type your question. Every answer shows its source.",
     "geenMedischAdvies": "I do not give medical advice. In an emergency: call 112.",
     "label": "Your question",
     "placeholder": "Type your question…",
@@ -99,6 +99,7 @@
     "anderOnderwerp": "Other topic",
     "alarm": "Possible alarm sign",
     "medisch": "Medical question",
-    "bel112": "Call 112"
+    "bel112": "Call 112",
+    "buddy": "Ask a buddy for help"
   }
 }
