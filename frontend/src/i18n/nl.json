@@ -95,5 +95,48 @@
     "ongeldig": "Controleer de velden hierboven.",
     "geenVerbinding": "Geen verbinding met de server. Controleer je internet en probeer opnieuw.",
     "onbekend": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "onboarding": {
+    "label": "4 korte vragen · ± 1 minuut",
+    "teller": "Vraag {{stap}} van {{totaal}}",
+    "vorigeVraag": "Vorige vraag",
+    "v1Titel": "Wanneer ben je uitgerekend?",
+    "v1Waarom": "Zo plannen we je taken op het juiste moment.",
+    "v2Titel": "Is dit je eerste kindje?",
+    "v2Waarom": "Zo passen we je tijdlijn aan.",
+    "v3Titel": "Wat is je werksituatie?",
+    "v3Waarom": "Zo zie je enkel de verloftaken die voor jou gelden.",
+    "v4Titel": "Waar woon je?",
+    "v4Waarom": "Voor buddy’s in je buurt en de regels van je gewest.",
+    "uitgerekend": "Uitgerekende datum",
+    "uitgerekendHulp": "Staat in je zwangerschapsboekje",
+    "weetNiet": "Ik weet het nog niet",
+    "menstruatie": "Eerste dag van je laatste menstruatie",
+    "menstruatieHulp": "Wij rekenen je datum uit. Na je eerste echo pas je ze aan.",
+    "weetWel": "Ik ken mijn uitgerekende datum wel",
+    "datumVoorbeeld": "dd / mm / jjjj",
+    "eersteJa": "Ja, mijn eerste",
+    "eersteNee": "Nee, ik heb al kinderen",
+    "werk": {
+      "werknemer": "Werknemer",
+      "zelfstandige": "Zelfstandige",
+      "student": "Student",
+      "werkzoekend": "Werkzoekend",
+      "andere": "Andere"
+    },
+    "gemeente": "Gemeente",
+    "brusselVoor": "ligt in",
+    "brussel": "Brussel",
+    "brusselNa": ". Je krijgt de Brusselse regels.",
+    "volgende": "Volgende",
+    "klaar": "Klaar!",
+    "maken": "Mijn tijdlijn maken",
+    "fout": {
+      "datumOngeldig": "Vul een geldige datum in (dd / mm / jjjj).",
+      "uitgerekendBereik": "Deze datum kan niet kloppen. Kijk je zwangerschapsboekje na.",
+      "menstruatieBereik": "Kies een datum in de voorbije 10 maanden.",
+      "kiesAntwoord": "Kies een antwoord.",
+      "gemeenteVerplicht": "Vul je gemeente in."
+    }
   }
 }

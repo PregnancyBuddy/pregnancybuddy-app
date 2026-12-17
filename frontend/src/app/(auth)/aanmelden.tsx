@@ -3,10 +3,9 @@ import { router } from 'expo-router';
 import { CircleCheck, Lock, Send, ShieldCheck } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { Keyboard, View, type TextInputInstance } from 'react-native';
 
-import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, TextField } from '@/components/ui';
-import { kleuren, lettertypen } from '@/constants/theme';
+import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, TekstKnop, TextField } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
 import { wachtwoordVergeten, type AuthFout } from '@/services/auth';
@@ -156,9 +155,7 @@ export default function AanmeldenScherm() {
           <InfoKaart icon={CircleCheck}>{t('aanmelden.vergetenVerstuurd')}</InfoKaart>
         </View>
       ) : (
-        <Pressable onPress={vergeten} accessibilityRole="button" style={styles.vergeten}>
-          <Text style={styles.vergetenTekst}>{t('aanmelden.vergeten')}</Text>
-        </Pressable>
+        <TekstKnop titel={t('aanmelden.vergeten')} onPress={vergeten} uitlijning="rechts" grootte={14} />
       )}
 
       {/* TODO backend: er is nog geen limiet op foute pogingen (geen 429). Tekst blijft staan tot die er is. */}
@@ -167,15 +164,3 @@ export default function AanmeldenScherm() {
   );
 }
 
-const styles = StyleSheet.create({
-  vergeten: {
-    alignSelf: 'flex-end',
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  vergetenTekst: {
-    fontFamily: lettertypen.tekstVet,
-    fontSize: 14,
-    color: kleuren.paarsAccent,
-  },
-});

@@ -95,5 +95,48 @@
     "ongeldig": "Vérifie les champs ci-dessus.",
     "geenVerbinding": "Pas de connexion avec le serveur. Vérifie ton internet et réessaie.",
     "onbekend": "Un problème est survenu. Réessaie."
+  },
+  "onboarding": {
+    "label": "4 petites questions · ± 1 minute",
+    "teller": "Question {{stap}} sur {{totaal}}",
+    "vorigeVraag": "Question précédente",
+    "v1Titel": "Quand est prévu ton accouchement ?",
+    "v1Waarom": "Ainsi, nous planifions tes tâches au bon moment.",
+    "v2Titel": "Est-ce ton premier enfant ?",
+    "v2Waarom": "Ainsi, nous adaptons ta chronologie.",
+    "v3Titel": "Quelle est ta situation professionnelle ?",
+    "v3Waarom": "Ainsi, tu ne vois que les tâches de congé qui te concernent.",
+    "v4Titel": "Où habites-tu ?",
+    "v4Waarom": "Pour les buddies près de chez toi et les règles de ta région.",
+    "uitgerekend": "Date prévue d'accouchement",
+    "uitgerekendHulp": "Elle figure dans ton carnet de grossesse",
+    "weetNiet": "Je ne sais pas encore",
+    "menstruatie": "Premier jour de tes dernières règles",
+    "menstruatieHulp": "Nous calculons ta date. Tu l'ajustes après ta première échographie.",
+    "weetWel": "Je connais ma date prévue",
+    "datumVoorbeeld": "jj / mm / aaaa",
+    "eersteJa": "Oui, mon premier",
+    "eersteNee": "Non, j'ai déjà des enfants",
+    "werk": {
+      "werknemer": "Salariée",
+      "zelfstandige": "Indépendante",
+      "student": "Étudiante",
+      "werkzoekend": "Demandeuse d'emploi",
+      "andere": "Autre"
+    },
+    "gemeente": "Commune",
+    "brusselVoor": "se trouve à",
+    "brussel": "Bruxelles",
+    "brusselNa": ". Tu reçois les règles bruxelloises.",
+    "volgende": "Suivant",
+    "klaar": "C'est prêt !",
+    "maken": "Créer ma chronologie",
+    "fout": {
+      "datumOngeldig": "Indique une date valide (jj / mm / aaaa).",
+      "uitgerekendBereik": "Cette date ne semble pas correcte. Vérifie ton carnet de grossesse.",
+      "menstruatieBereik": "Choisis une date dans les 10 derniers mois.",
+      "kiesAntwoord": "Choisis une réponse.",
+      "gemeenteVerplicht": "Indique ta commune."
+    }
   }
 }

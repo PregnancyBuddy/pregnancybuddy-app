@@ -1,6 +1,6 @@
-/** Header met verticaal verloop, optionele terugknop, optionele voortgang (stap x van y), titel en ondertitel. */
+/** Header met verticaal verloop, optionele terugknop, voortgang (stap x van y), label, titel en ondertitel. */
 import { LinearGradient } from 'expo-linear-gradient';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, Clock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,11 +18,15 @@ type GradientHeaderProps = {
   /** Voortgang: toon "Stap {stap} van {totaal}" met balkjes. */
   stap?: number;
   totaal?: number;
+  /** Eigen tekst naast de balkjes, bv. "Vraag 1 van 4" (standaard "Stap 1 van 3"). */
+  stapTekst?: string;
+  /** Klein label boven de titel met een klokje, bv. "4 korte vragen · ± 1 minuut". */
+  label?: string;
 };
 
 const lichtLila = '#D9CFF0';
 
-export function GradientHeader({ title, subtitle, onBack, backLabel, stap, totaal }: GradientHeaderProps) {
+export function GradientHeader({ title, subtitle, onBack, backLabel, stap, totaal, stapTekst, label }: GradientHeaderProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const toonVoortgang = stap !== undefined && totaal !== undefined;
@@ -49,12 +53,22 @@ export function GradientHeader({ title, subtitle, onBack, backLabel, stap, totaa
 
       {toonVoortgang ? (
         <View style={styles.voortgang}>
-          <View style={styles.balkjes} accessible={false} importantForAccessibility="no-hide-descendants">
+          <View
+            style={[styles.balkjes, { maxWidth: totaal > 3 ? 160 : 140 }]}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants">
             {Array.from({ length: totaal }, (_, i) => (
               <View key={i} style={[styles.balkje, i < stap && styles.balkjeGedaan]} />
             ))}
           </View>
-          <Text style={styles.stapTekst}>{t('algemeen.stap', { stap, totaal })}</Text>
+          <Text style={styles.stapTekst}>{stapTekst ?? t('algemeen.stap', { stap, totaal })}</Text>
+        </View>
+      ) : null}
+
+      {label ? (
+        <View style={styles.label}>
+          <Clock color={kleuren.kaart} size={14} strokeWidth={2.2} />
+          <Text style={styles.labelTekst}>{label}</Text>
         </View>
       ) : null}
 
@@ -94,7 +108,6 @@ const styles = StyleSheet.create({
   },
   balkjes: {
     flex: 1,
-    maxWidth: 140,
     flexDirection: 'row',
     gap: 6,
   },
@@ -111,6 +124,21 @@ const styles = StyleSheet.create({
     fontFamily: lettertypen.tekstVet,
     fontSize: 13,
     color: lichtLila,
+  },
+  label: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  },
+  labelTekst: {
+    fontFamily: lettertypen.tekstVet,
+    fontSize: 12,
+    color: kleuren.kaart,
   },
   titel: {
     fontFamily: lettertypen.tekstExtraVet,
