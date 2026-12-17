@@ -42,12 +42,19 @@ export type Voortgang = {
   wekenTotMijlpaal: number;
 };
 
+/** Laatste week van elk trimester: 1ste t/m week 13, 2de t/m week 27, 3de t/m week 40. */
+export const TRIMESTER_EINDE = [13, 27, 40] as const;
+
+export function trimesterVan(week: number): 1 | 2 | 3 {
+  return week <= 13 ? 1 : week <= 27 ? 2 : 3;
+}
+
 /** Alles voor de paarse kaart op Home, uit "2027-04-15". `nu` is enkel om te testen. */
 export function berekenVoortgang(uitgerekend: string, nu: Date = vandaag()): Voortgang {
   const dagenTeGaan = dagenTussen(nu, vanIso(uitgerekend));
   const dagenZwanger = ZWANGERSCHAP_DAGEN - dagenTeGaan;
   const week = Math.min(TOTAAL_WEKEN, Math.max(1, Math.floor(dagenZwanger / 7)));
-  const trimester = week <= 13 ? 1 : week <= 27 ? 2 : 3;
+  const trimester = trimesterVan(week);
   const fruit = FRUIT.find((f) => week <= f.totWeek)?.naam ?? 'watermeloen';
   const volgendeMijlpaal = MIJLPALEN.find((m) => m.week > week) ?? MIJLPALEN[MIJLPALEN.length - 1];
 
