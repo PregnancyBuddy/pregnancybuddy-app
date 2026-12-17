@@ -55,7 +55,7 @@ export type Hulpaanvraag = {
   datum: string;
   soortHulp: SoortHulp;
   gemeente: string;
-  /** null = nog geen buddy gevonden. */
+  /** null = nog geen buddy gevonden. Bij "open" met een buddy moet die nog aanvaarden. */
   buddy: string | null;
   status: 'open' | 'aanvaard' | 'voltooid' | 'no_show';
 };
