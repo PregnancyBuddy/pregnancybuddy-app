@@ -1,4 +1,5 @@
 /** Stuurt een vraag naar de chatbot van de backend (POST /api/v1/chat) en geeft het antwoord terug. */
+import type { Taal } from '@/i18n';
 
 /** Adres van de FastAPI-backend. Op een echte gsm: zet EXPO_PUBLIC_API_URL op het IP van je pc (bv. http://192.168.1.20:8000). */
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
@@ -18,13 +19,13 @@ export type ChatAntwoord = {
   source: Bron | null;
 };
 
-/** Vraagt een antwoord aan de chatbot. Gooit een fout als de backend niet bereikbaar is of een fout geeft. */
-export async function stelVraag(vraag: string): Promise<ChatAntwoord> {
+/** Vraagt een antwoord aan de chatbot, in de taal van de app. Gooit een fout als de backend niet bereikbaar is of een fout geeft. */
+export async function stelVraag(vraag: string, taal: Taal): Promise<ChatAntwoord> {
   // Log de vraag nooit: die kan gezondheidsdata bevatten (GDPR).
   const antwoord = await fetch(`${API_URL}/api/v1/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question: vraag }),
+    body: JSON.stringify({ question: vraag, language: taal }),
   });
   if (!antwoord.ok) {
     throw new Error(`Chatbot gaf status ${antwoord.status}`);
@@ -39,9 +40,9 @@ export type Onderwerp = {
   questions: string[];
 };
 
-/** Haalt de onderwerpen en hun vragen op (GET /api/v1/chat/topics). */
-export async function haalOnderwerpen(): Promise<Onderwerp[]> {
-  const antwoord = await fetch(`${API_URL}/api/v1/chat/topics`);
+/** Haalt de onderwerpen en hun vragen op in de taal van de app (GET /api/v1/chat/topics). */
+export async function haalOnderwerpen(taal: Taal): Promise<Onderwerp[]> {
+  const antwoord = await fetch(`${API_URL}/api/v1/chat/topics?language=${taal}`);
   if (!antwoord.ok) {
     throw new Error(`Onderwerpen gaven status ${antwoord.status}`);
   }

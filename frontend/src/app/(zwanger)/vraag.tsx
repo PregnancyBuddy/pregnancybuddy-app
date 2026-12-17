@@ -2,9 +2,12 @@
  * Vraagscherm (chatbot): de zwangere vrouw kiest een onderwerp en een vraag, of typt zelf een vraag.
  * Elk antwoord toont de bron. Bij een alarmantwoord kan ze meteen 112 bellen.
  */
+import { router } from 'expo-router';
 import {
+  BriefcaseBusiness,
   Dumbbell,
   GlassWater,
+  HandHeart,
   HeartPulse,
   Link,
   Moon,
@@ -18,6 +21,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
+  AccessibilityInfo,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -26,12 +30,14 @@ import {
   StyleSheet,
   TextInput,
   View,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, GradientHeader } from '@/components/ui';
 import { afronding, afstanden, kleuren, knopHoogte, lettertypen } from '@/constants/theme';
+import type { Taal } from '@/i18n';
 import { haalOnderwerpen, stelVraag, type ChatAntwoord, type Onderwerp } from '@/services/chat';
 
 /** Eén bericht in het gesprek: een vraag van de gebruiker of een antwoord van de chatbot. */
@@ -45,24 +51,35 @@ const iconen: Record<string, LucideIcon> = {
   sleep: Moon,
   discomfort: HeartPulse,
   lifestyle: Plane,
+  work: BriefcaseBusiness,
 };
 
 export default function VraagScherm() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const taal = i18n.language as Taal;
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Waar de berichten beginnen in de scroll, om naar het nieuwste bericht te scrollen.
+  const berichtenY = useRef(0);
   const [tekst, setTekst] = useState('');
   const [berichten, setBerichten] = useState<Bericht[]>([]);
   const [onderwerpen, setOnderwerpen] = useState<Onderwerp[]>([]);
-  const [gekozen, setGekozen] = useState<Onderwerp>();
+  const [gekozenId, setGekozenId] = useState<string>();
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string>();
 
-  // Onderwerpen één keer ophalen; lukt het niet, dan kan ze nog altijd typen.
+  const gekozen = onderwerpen.find((onderwerp) => onderwerp.id === gekozenId);
+  const laatste = berichten.at(-1);
+
+  // Onderwerpen ophalen in de taal van de app; lukt het niet, dan kan ze nog altijd typen.
   useEffect(() => {
-    haalOnderwerpen()
-      .then(setOnderwerpen)
-      .catch(() => setFout(t('vraag.fout')));
-  }, [t]);
+    let actueel = true; // een traag antwoord in de vorige taal negeren
+    haalOnderwerpen(taal)
+      .then((nieuw) => actueel && setOnderwerpen(nieuw))
+      .catch(() => actueel && setFout(t('vraag.fout')));
+    return () => {
+      actueel = false;
+    };
+  }, [t, taal]);
 
   async function verstuur(vraag: string) {
     const schoon = vraag.trim();
@@ -72,8 +89,10 @@ export default function VraagScherm() {
     setFout(undefined);
     setBezig(true);
     try {
-      const antwoord = await stelVraag(schoon);
+      const antwoord = await stelVraag(schoon, taal);
       setBerichten((oud) => [...oud, { id: Date.now() + 1, antwoord }]);
+      // Lees het antwoord voor in een schermlezer; op het web doet accessibilityLiveRegion dat.
+      if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(antwoord.answer);
     } catch {
       setFout(t('vraag.fout'));
     } finally {
@@ -81,32 +100,57 @@ export default function VraagScherm() {
     }
   }
 
+  /** Scrollt naar het nieuwste bericht, zodat een (alarm)antwoord niet boven het beeld valt. */
+  function naarBericht(event: LayoutChangeEvent) {
+    const y = berichtenY.current + event.nativeEvent.layout.y - afstanden.md;
+    scrollRef.current?.scrollTo({ y, animated: true });
+  }
+
   return (
     <SafeAreaView style={styles.scherm} edges={['bottom', 'left', 'right']}>
       <GradientHeader title={t('schermen.vraag')} subtitle={t('vraag.ondertitel')} />
-      <KeyboardAvoidingView
-        style={styles.vul}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* "padding" op iOS én Android: Expo-apps zijn edge-to-edge (zie FormulierScherm). */}
+      <KeyboardAvoidingView style={styles.vul} behavior="padding">
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.gesprek}
-          keyboardShouldPersistTaps="handled"
-          onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
+          keyboardShouldPersistTaps="handled">
           <View style={styles.groet}>
             <AppText variant="handwritten">{t('vraag.groet')}</AppText>
             <AppText>{t('vraag.intro')}</AppText>
             <AppText variant="caption">{t('vraag.geenMedischAdvies')}</AppText>
           </View>
 
-          {berichten.map((bericht) =>
-            'vraag' in bericht ? (
-              <View key={bericht.id} style={[styles.ballon, styles.jouwBallon]}>
-                <AppText color={kleuren.kaart}>{bericht.vraag}</AppText>
+          <View
+            style={berichten.length > 0 && styles.berichten}
+            accessibilityLiveRegion={Platform.OS === 'web' ? 'polite' : 'none'}
+            onLayout={(event) => {
+              berichtenY.current = event.nativeEvent.layout.y;
+            }}>
+            {berichten.map((bericht) => (
+              <View key={bericht.id} onLayout={bericht === laatste ? naarBericht : undefined}>
+                {'vraag' in bericht ? (
+                  <View style={[styles.ballon, styles.jouwBallon]}>
+                    <AppText color={kleuren.kaart}>{bericht.vraag}</AppText>
+                  </View>
+                ) : (
+                  <AntwoordBallon antwoord={bericht.antwoord} />
+                )}
               </View>
-            ) : (
-              <AntwoordBallon key={bericht.id} antwoord={bericht.antwoord} />
-            ),
-          )}
+            ))}
+          </View>
+
+          {/* Praktische hulp aanbieden, maar nooit bij een alarm of een medische vraag. */}
+          {laatste && 'antwoord' in laatste && laatste.antwoord.kind === 'info' ? (
+            <View style={styles.keuzes}>
+              <Keuze
+                label={t('vraag.buddy')}
+                Icoon={HandHeart}
+                onPress={() => router.navigate('/hulp')}
+                variant="accent"
+              />
+            </View>
+          ) : null}
 
           {bezig ? (
             <View style={[styles.ballon, styles.botBallon]}>
@@ -115,7 +159,7 @@ export default function VraagScherm() {
           ) : null}
 
           {fout ? (
-            <AppText variant="caption" color={kleuren.rozeAccent} accessibilityLiveRegion="polite">
+            <AppText variant="caption" color={kleuren.rozeDonker} accessibilityLiveRegion="polite">
               {fout}
             </AppText>
           ) : null}
@@ -129,7 +173,7 @@ export default function VraagScherm() {
                 ))}
                 <Keuze
                   label={t('vraag.anderOnderwerp')}
-                  onPress={() => setGekozen(undefined)}
+                  onPress={() => setGekozenId(undefined)}
                   variant="stil"
                 />
               </>
@@ -139,7 +183,7 @@ export default function VraagScherm() {
                   key={onderwerp.id}
                   label={onderwerp.label}
                   Icoon={iconen[onderwerp.id] ?? Sparkles}
-                  onPress={() => setGekozen(onderwerp)}
+                  onPress={() => setGekozenId(onderwerp.id)}
                 />
               ))
             )}
@@ -153,7 +197,7 @@ export default function VraagScherm() {
             onChangeText={setTekst}
             onSubmitEditing={() => verstuur(tekst)}
             placeholder={t('vraag.placeholder')}
-            placeholderTextColor={kleuren.grijsLicht}
+            placeholderTextColor={kleuren.tekstGrijs}
             accessibilityLabel={t('vraag.label')}
             maxLength={500}
             returnKeyType="send"
@@ -188,11 +232,11 @@ function AntwoordBallon({ antwoord }: { antwoord: ChatAntwoord }) {
       {alarm || medisch ? (
         <View style={styles.rij}>
           {alarm ? (
-            <Phone size={16} color={kleuren.rozeAccent} />
+            <Phone size={16} color={kleuren.rozeDonker} />
           ) : (
             <Stethoscope size={16} color={kleuren.paarsAccent} />
           )}
-          <AppText variant="caption" color={alarm ? kleuren.rozeAccent : kleuren.paarsAccent}>
+          <AppText variant="caption" color={alarm ? kleuren.rozeDonker : kleuren.paarsAccent}>
             {alarm ? t('vraag.alarm') : t('vraag.medisch')}
           </AppText>
         </View>
@@ -233,7 +277,7 @@ type KeuzeProps = {
   onPress: () => void;
   Icoon?: LucideIcon;
   disabled?: boolean;
-  variant?: 'normaal' | 'stil';
+  variant?: 'normaal' | 'stil' | 'accent';
 };
 
 /** Pilvormige keuzeknop (onderwerp of vraag). */
@@ -246,6 +290,7 @@ function Keuze({ label, onPress, Icoon, disabled, variant = 'normaal' }: KeuzePr
       style={({ pressed }) => [
         styles.keuze,
         variant === 'stil' && styles.keuzeStil,
+        variant === 'accent' && styles.keuzeAccent,
         pressed && styles.keuzeIngedrukt,
         disabled && styles.uit,
       ]}>
@@ -270,6 +315,9 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: 'center',
     padding: afstanden.lg,
+    gap: afstanden.md,
+  },
+  berichten: {
     gap: afstanden.md,
   },
   groet: {
@@ -309,7 +357,7 @@ const styles = StyleSheet.create({
     gap: afstanden.sm,
     minHeight: knopHoogte,
     borderRadius: afronding.pil,
-    backgroundColor: kleuren.rozeAccent,
+    backgroundColor: kleuren.rozeDonker,
   },
   vet: {
     fontFamily: lettertypen.tekstHalfvet,
@@ -338,6 +386,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: afstanden.sm,
     minHeight: knopHoogte,
+    maxWidth: '100%',
+    paddingVertical: afstanden.sm,
     paddingHorizontal: afstanden.lg,
     borderRadius: afronding.pil,
     borderWidth: 1.5,
@@ -348,10 +398,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderColor: 'transparent',
   },
+  keuzeAccent: {
+    backgroundColor: kleuren.lilaLicht,
+    borderColor: kleuren.paarsAccent,
+  },
   keuzeIngedrukt: {
     backgroundColor: kleuren.lilaLicht,
   },
   keuzeTekst: {
+    flexShrink: 1,
     fontFamily: lettertypen.tekstMedium,
   },
   invoerBalk: {
