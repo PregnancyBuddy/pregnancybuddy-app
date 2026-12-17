@@ -84,5 +84,22 @@
     "vroedvrouw": "Sage-femme",
     "beheer": "Administration",
     "privacy": "Confidentialité"
+  },
+  "vraag": {
+    "ondertitel": "Questions du quotidien, avec source",
+    "groet": "Sur quoi veux-tu en savoir plus ?",
+    "intro": "Choisis un sujet ou tape ta question. Chaque réponse indique sa source.",
+    "geenMedischAdvies": "Je ne donne pas d'avis médical. En cas d'urgence : appelle le 112.",
+    "label": "Ta question",
+    "placeholder": "Tape ta question…",
+    "verstuur": "Envoyer ta question",
+    "bezig": "Je cherche…",
+    "fout": "Le chatbot n'est pas joignable. Vérifie ta connexion et réessaie.",
+    "bron": "Source : {{partner}}",
+    "anderOnderwerp": "Autre sujet",
+    "alarm": "Signal d'alarme possible",
+    "medisch": "Question médicale",
+    "bel112": "Appeler le 112",
+    "buddy": "Demander l'aide d'un buddy"
   }
 }

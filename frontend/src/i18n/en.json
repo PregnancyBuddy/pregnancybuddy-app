@@ -84,5 +84,22 @@
     "vroedvrouw": "Midwife",
     "beheer": "Admin",
     "privacy": "Privacy"
+  },
+  "vraag": {
+    "ondertitel": "Everyday questions, with sources",
+    "groet": "What would you like to know?",
+    "intro": "Pick a topic or type your question. Every answer shows its source.",
+    "geenMedischAdvies": "I do not give medical advice. In an emergency: call 112.",
+    "label": "Your question",
+    "placeholder": "Type your question…",
+    "verstuur": "Send your question",
+    "bezig": "Searching…",
+    "fout": "The chatbot cannot be reached. Check your internet and try again.",
+    "bron": "Source: {{partner}}",
+    "anderOnderwerp": "Other topic",
+    "alarm": "Possible alarm sign",
+    "medisch": "Medical question",
+    "bel112": "Call 112",
+    "buddy": "Ask a buddy for help"
   }
 }
