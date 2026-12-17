@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
   // Vaste breedte: op een smal scherm mag het label buiten zijn kolom komen.
   xLabel: {
     width: 52,
+    maxWidth: 52,
     textAlign: 'center',
   },
   asTekst: {
