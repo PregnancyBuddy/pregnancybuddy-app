@@ -16,6 +16,8 @@ import {
   SendHorizontal,
   Sparkles,
   Stethoscope,
+  ThumbsDown,
+  ThumbsUp,
   Utensils,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -38,7 +40,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText, GradientHeader } from '@/components/ui';
 import { afronding, afstanden, kleuren, knopHoogte, lettertypen } from '@/constants/theme';
 import type { Taal } from '@/i18n';
-import { haalOnderwerpen, stelVraag, type ChatAntwoord, type Onderwerp } from '@/services/chat';
+import { haalOnderwerpen, stelVraag, stuurFeedback, type ChatAntwoord, type Onderwerp } from '@/services/chat';
 
 /** Eén bericht in het gesprek: een vraag van de gebruiker of een antwoord van de chatbot. */
 type Bericht = { id: number; vraag: string } | { id: number; antwoord: ChatAntwoord };
@@ -91,8 +93,8 @@ export default function VraagScherm() {
     try {
       const antwoord = await stelVraag(schoon, taal);
       setBerichten((oud) => [...oud, { id: Date.now() + 1, antwoord }]);
-      // Typte ze een onderwerp ("Werk en administratie")? Toon dan meteen die vragen.
-      if (antwoord.category) setGekozenId(antwoord.category);
+      // Begin opnieuw met alle onderwerpen, of toon de vragen van het onderwerp dat ze typte.
+      setGekozenId(antwoord.category ?? undefined);
       // Lees het antwoord voor in een schermlezer; op het web doet accessibilityLiveRegion dat.
       if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(antwoord.answer);
     } catch {
@@ -164,6 +166,10 @@ export default function VraagScherm() {
             <AppText variant="caption" color={kleuren.rozeDonker} accessibilityLiveRegion="polite">
               {fout}
             </AppText>
+          ) : null}
+
+          {laatste && 'antwoord' in laatste && laatste.antwoord.kind !== 'alarm' && !gekozen && !bezig ? (
+            <AppText style={styles.vet}>{t('vraag.andereVraag')}</AppText>
           ) : null}
 
           {/* Keuzeknoppen: eerst de onderwerpen, na een keuze de vragen van dat onderwerp. */}
@@ -270,6 +276,50 @@ function AntwoordBallon({ antwoord }: { antwoord: ChatAntwoord }) {
           </AppText>
         </Pressable>
       ) : null}
+
+      {antwoord.topic ? <Feedback topic={antwoord.topic} /> : null}
+    </View>
+  );
+}
+
+/** "Was dit nuttig?" onder een antwoord. Zo weten we welke antwoorden beter moeten. */
+function Feedback({ topic }: { topic: string }) {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<'open' | 'bezig' | 'klaar' | 'fout'>('open');
+
+  async function geef(nuttig: boolean) {
+    setStatus('bezig');
+    try {
+      await stuurFeedback(topic, nuttig);
+      setStatus('klaar');
+    } catch {
+      setStatus('fout');
+    }
+  }
+
+  if (status === 'klaar') {
+    return <AppText variant="caption">{t('vraag.feedbackBedankt')}</AppText>;
+  }
+  return (
+    <View style={styles.feedback}>
+      <AppText variant="caption">{t(status === 'fout' ? 'vraag.feedbackFout' : 'vraag.nuttig')}</AppText>
+      {[true, false].map((nuttig) => {
+        const Icoon = nuttig ? ThumbsUp : ThumbsDown;
+        return (
+          <Pressable
+            key={String(nuttig)}
+            onPress={() => geef(nuttig)}
+            disabled={status === 'bezig'}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('vraag.nuttig')} ${t(nuttig ? 'vraag.ja' : 'vraag.nee')}`}
+            style={({ pressed }) => [styles.feedbackKnop, pressed && styles.ingedrukt]}>
+            <Icoon size={15} color={kleuren.paarsAccent} />
+            <AppText variant="caption" color={kleuren.paarsAccent}>
+              {t(nuttig ? 'vraag.ja' : 'vraag.nee')}
+            </AppText>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -399,6 +449,22 @@ const styles = StyleSheet.create({
   keuzeStil: {
     backgroundColor: 'transparent',
     borderColor: 'transparent',
+  },
+  feedback: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: afstanden.sm,
+  },
+  feedbackKnop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: afstanden.xs,
+    minHeight: 44,
+    paddingHorizontal: afstanden.md,
+    borderRadius: afronding.pil,
+    borderWidth: 1,
+    borderColor: kleuren.lilaLicht,
   },
   keuzeAccent: {
     backgroundColor: kleuren.lilaLicht,
