@@ -1,0 +1,10 @@
+# Files that never go into the image (secrets, caches, notes).
+.env
+.env.*
+.claude
+CLAUDE.md
+CLAUDE.local.md
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv

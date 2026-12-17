@@ -8,7 +8,8 @@ from app import models  # noqa: F401 (registers the tables)
 from app.database import Base
 
 config = context.config
-config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+# "%" must be doubled for Alembic's config file parser (e.g. %40 in an Azure password).
+config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"].replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

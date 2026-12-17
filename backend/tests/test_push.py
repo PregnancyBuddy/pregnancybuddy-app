@@ -76,5 +76,6 @@ def test_expo_unreachable_raises(monkeypatch):
 def test_texts_are_generic_and_translated():
     title, body = text_for("task_reminder", "fr")
     assert "Ouvrez" in body
+    assert "Open the app" in text_for("booking_request", "en")[1]  # English since registration allows "en"
     assert text_for("task_reminder", None) == text_for("task_reminder", "nl")  # Dutch by default
     assert text_for("booking_request", "de") == text_for("booking_request", "nl")  # unknown -> Dutch

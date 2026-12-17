@@ -16,15 +16,17 @@ import httpx
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 BATCH_SIZE = 100  # Expo accepts at most 100 messages per request
 
-# Generic texts per kind of notification and language (nl or fr). Never health data.
+# Generic texts per kind of notification and language (nl, fr or en). Never health data.
 TEXTS = {
     "task_reminder": {
         "nl": ("PregnancyBuddy", "Je hebt een taak die binnenkort afloopt. Open de app."),
         "fr": ("PregnancyBuddy", "Vous avez une tâche qui arrive bientôt à échéance. Ouvrez l'app."),
+        "en": ("PregnancyBuddy", "You have a task that is due soon. Open the app."),
     },
     "booking_request": {
         "nl": ("PregnancyBuddy", "Je hebt een nieuwe aanvraag. Open de app."),
         "fr": ("PregnancyBuddy", "Vous avez une nouvelle demande. Ouvrez l'app."),
+        "en": ("PregnancyBuddy", "You have a new request. Open the app."),
     },
 }
 
