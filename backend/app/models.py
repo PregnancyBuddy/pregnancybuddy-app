@@ -82,6 +82,9 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # When the user agreed to the privacy terms (consent screen A04, saved at registration).
+    # Empty = no consent yet.
+    consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     pregnancies: Mapped[list["Pregnancy"]] = relationship(back_populates="user")
     tasks: Mapped[list["UserTask"]] = relationship(back_populates="user")
