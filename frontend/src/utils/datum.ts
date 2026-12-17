@@ -70,3 +70,8 @@ export function korteMaand(iso: string, taal: string): string {
     .slice(0, 3)
     .toUpperCase();
 }
+
+/** "26 nov": dag en maand voor de tabellen van het beheer (altijd Nederlands). */
+export function dagEnMaand(iso: string): string {
+  return vanIso(iso).toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
+}

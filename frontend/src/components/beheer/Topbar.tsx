@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { IcoonKnop } from '@/components/ui';
-import { afronding, afstanden, kleuren, knopHoogte, lettertypen, schaduwen, zwangerKleuren } from '@/constants/theme';
+import { afronding, afstanden, beheerMaten, kleuren, knopHoogte, lettertypen, schaduwen, zwangerKleuren } from '@/constants/theme';
 import { useBeheer } from '@/hooks/useBeheer';
 import { zoekInBeheer, type Zoekresultaat } from '@/utils/beheerZoeken';
 
@@ -69,14 +69,16 @@ export function Topbar({ onMenu }: TopbarProps) {
 
       <View style={styles.rechts}>
         <View>
-          <StatusBadge tekst="Demodata" kleur="paars" />
+          <StatusBadge tekst="Demodata" kleur="geel" />
         </View>
         <View>
-          <IcoonKnop
-            icoon={Bell}
-            label={`Meldingen, ${aantalOpenMeldingen} open`}
+          <Pressable
+            role="button"
+            accessibilityLabel={`Meldingen, ${aantalOpenMeldingen} open`}
             onPress={() => router.navigate('/beheer/meldingen')}
-          />
+            style={({ pressed }) => [styles.bel, pressed && styles.ingedrukt]}>
+            <Bell size={20} color={kleuren.aubergine} />
+          </Pressable>
           {aantalOpenMeldingen > 0 ? (
             <View style={styles.teller}>
               <Text style={styles.tellerTekst} testID="open-meldingen">
@@ -96,13 +98,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: afstanden.md,
     paddingHorizontal: afstanden.xl,
-    paddingVertical: afstanden.lg,
+    paddingTop: afstanden.xl,
+    paddingBottom: 20,
     // De zoekresultaten vallen over de pagina eronder.
     zIndex: 10,
   },
   zoek: {
     flex: 1,
-    maxWidth: 440,
+    maxWidth: 390,
   },
   zoekVeld: {
     minHeight: knopHoogte,
@@ -110,7 +113,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: afstanden.sm,
     paddingHorizontal: afstanden.lg,
-    borderRadius: afronding.pil,
+    borderRadius: beheerMaten.veldHoek,
     borderWidth: 1,
     borderColor: zwangerKleuren.randLicht,
     backgroundColor: kleuren.kaart,
@@ -174,17 +177,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: afstanden.md,
   },
-  teller: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 5,
-    borderRadius: 10,
+  bel: {
+    width: knopHoogte,
+    height: knopHoogte,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#C62840',
+    borderRadius: beheerMaten.veldHoek,
+    borderWidth: 1,
+    borderColor: zwangerKleuren.randLicht,
+    backgroundColor: kleuren.kaart,
+  },
+  teller: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: kleuren.rozeDonker,
     pointerEvents: 'none',
   },
   tellerTekst: {

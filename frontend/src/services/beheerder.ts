@@ -46,7 +46,7 @@ export type BeheerTaak = {
   bron: string;
   nagekekenOp: string | null;
   status: 'concept' | 'bij_vroedvrouw' | 'nagekeken';
-  /** Zichtbaar in de app; kan enkel als de taak nagekeken is. */
+  /** Staat de taak aan? Ze is pas zichtbaar in de app als ze ook nagekeken is. */
   actief: boolean;
 };
 
@@ -55,7 +55,7 @@ export type Hulpaanvraag = {
   datum: string;
   soortHulp: SoortHulp;
   gemeente: string;
-  /** null = nog geen buddy gevonden. Bij "open" met een buddy moet die nog aanvaarden. */
+  /** null = nog geen buddy gevonden. */
   buddy: string | null;
   status: 'open' | 'aanvaard' | 'voltooid' | 'no_show';
 };
@@ -64,11 +64,14 @@ export type BeheerStatistieken = {
   actieveMamas: number;
   nieuweMamasDezeMaand: number;
   erkendeBuddys: number;
-  aanvragenPerWeek: { week: string; aantal: number }[];
+  nieuweBuddysDezeMaand: number;
+  /** week = weeknummer van het jaar. */
+  aanvragenPerWeek: { week: number; aantal: number }[];
   soortHulp: { soort: SoortHulp; aantal: number }[];
 };
 
-export type Activiteit = { id: string; tekst: string; datum: string };
+/** GDPR: "wie" is een buddy of beheerder; een mama staat er enkel als "Een mama". */
+export type Activiteit = { id: string; datum: string; wie: string; actie: string; over: string };
 
 export type BeheerData = {
   erkenningen: Erkenning[];

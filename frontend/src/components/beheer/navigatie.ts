@@ -1,5 +1,5 @@
 /** Menu van het beheer: groepen en links van de zijbalk. */
-import { ClipboardList, Flag, HandHeart, LayoutDashboard, UserCheck, type LucideIcon } from 'lucide-react-native';
+import { Flag, Heart, LayoutGrid, List, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 
 export type BeheerHref =
   | '/beheer'
@@ -11,14 +11,14 @@ export type BeheerHref =
 type NavItem = { titel: string; href: BeheerHref; icoon: LucideIcon };
 
 export const beheerNavigatie: { groep: string; items: NavItem[] }[] = [
-  { groep: 'OVERZICHT', items: [{ titel: 'Dashboard', href: '/beheer', icoon: LayoutDashboard }] },
+  { groep: 'OVERZICHT', items: [{ titel: 'Dashboard', href: '/beheer', icoon: LayoutGrid }] },
   {
     groep: 'BEHEER',
     items: [
-      { titel: 'Erkenning', href: '/beheer/erkenning', icoon: UserCheck },
+      { titel: 'Erkenning', href: '/beheer/erkenning', icoon: ShieldCheck },
       { titel: 'Meldingen', href: '/beheer/meldingen', icoon: Flag },
-      { titel: 'Taakbibliotheek', href: '/beheer/taken', icoon: ClipboardList },
-      { titel: 'Hulpaanvragen', href: '/beheer/hulpaanvragen', icoon: HandHeart },
+      { titel: 'Taakbibliotheek', href: '/beheer/taken', icoon: List },
+      { titel: 'Hulpaanvragen', href: '/beheer/hulpaanvragen', icoon: Heart },
     ],
   },
 ];

@@ -1,4 +1,5 @@
 /** Verzamelpunt: importeer de componenten van het beheer via '@/components/beheer'. */
+export { BeheerKaart } from './BeheerKaart';
 export { BeheerPagina } from './BeheerPagina';
 export { DataTable, type Kolom } from './DataTable';
 export { FilterChips } from './FilterChips';

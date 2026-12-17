@@ -43,7 +43,7 @@ describe('aangemeld als beheerder', () => {
   beforeEach(async () => {
     await bewaarToken('nep-token-nep-beheer');
     await renderRouter(routes, { initialUrl: '/beheer' });
-    await screen.findByRole('heading', { name: 'Dashboard' }, wacht);
+    await screen.findByText('Wacht op jou', {}, wacht);
   });
 
   /** In de tests is het scherm smal: het menu zit dan achter een knop. */
@@ -54,10 +54,10 @@ describe('aangemeld als beheerder', () => {
 
   test('ziet het menu, de naam en het aantal open meldingen', async () => {
     await openMenu();
-    expect(screen.getByText('Nadia')).toBeTruthy();
+    expect(screen.getByText('Hassan')).toBeTruthy();
     expect(screen.getByText('Beheerder')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Hulpaanvragen' })).toBeTruthy();
-    expect((await screen.findByTestId('open-meldingen', {}, wacht)).props.children).toBe(4);
+    expect((await screen.findByTestId('open-meldingen', {}, wacht)).props.children).toBe(2);
   });
 
   test('kan via het menu naar Meldingen', async () => {

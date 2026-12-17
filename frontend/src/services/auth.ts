@@ -140,7 +140,7 @@ const nepAccounts = new Map<string, NepAccount>([
   ['sarah@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-sarah', voornaam: 'Sarah', rol: 'zwanger', taal: 'nl', toestemming: true } }],
   ['lien@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-lien', voornaam: 'Lien', rol: 'zwanger', taal: 'nl', toestemming: false } }],
   ['buddy@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-buddy', voornaam: 'Youssef', rol: 'buddy', taal: 'nl', toestemming: true } }],
-  ['beheer@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-beheer', voornaam: 'Nadia', rol: 'beheerder', taal: 'nl', toestemming: true } }],
+  ['beheer@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-beheer', voornaam: 'Hassan', rol: 'beheerder', taal: 'nl', toestemming: true } }],
   ['geblokkeerd@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: false, gebruiker: { id: 'nep-blok', voornaam: 'Eva', rol: 'zwanger', taal: 'nl', toestemming: true } }],
 ]);
 /** Met dit e-mailadres doet de nepserver alsof er geen verbinding is. */

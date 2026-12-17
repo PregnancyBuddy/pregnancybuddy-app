@@ -1,5 +1,5 @@
-/** Dashboard van de beheerder: banner, wat op haar of hem wacht, de kerncijfers, twee grafieken en de recente activiteit. */
-import { Flag, HandHeart, UserCheck, Users } from 'lucide-react-native';
+/** Dashboard van de beheerder, zoals in het prototype: banner, "Wacht op jou", kerncijfers, grafieken en recente activiteit. */
+import { Flag, Heart, ShieldCheck, Users } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { BeheerPagina, StatCard } from '@/components/beheer';
@@ -17,7 +17,7 @@ import { telDashboard, wachtOpJou } from '@/utils/beheerDashboard';
 export default function DashboardScherm() {
   const { data } = useBeheer();
 
-  return <BeheerPagina titel="Dashboard">{data ? <DashboardInhoud data={data} /> : null}</BeheerPagina>;
+  return <BeheerPagina>{data ? <DashboardInhoud data={data} /> : null}</BeheerPagina>;
 }
 
 function DashboardInhoud({ data }: { data: BeheerData }) {
@@ -27,36 +27,51 @@ function DashboardInhoud({ data }: { data: BeheerData }) {
 
   return (
     <>
-      <DashboardBanner voornaam={voornaam} wachtend={tellers.wachtendeBuddys} />
-      <WachtOpJou items={wachtOpJou(data)} />
+      <View style={styles.rij}>
+        <View style={styles.banner}>
+          <DashboardBanner voornaam={voornaam} wachtend={tellers.wachtendeBuddys} />
+        </View>
+        <View style={styles.wacht}>
+          <WachtOpJou items={wachtOpJou(data)} />
+        </View>
+      </View>
 
       <View style={styles.rij}>
         <StatCard
           titel="Actieve mama's"
           waarde={statistieken.actieveMamas}
           icoon={Users}
-          extra={`+${statistieken.nieuweMamasDezeMaand} deze maand`}
+          kleur="paars"
+          extra={{ tekst: `+${statistieken.nieuweMamasDezeMaand} deze maand`, soort: 'goed' }}
         />
-        <StatCard titel="Erkende buddy's" waarde={statistieken.erkendeBuddys} icoon={UserCheck} />
+        <StatCard
+          titel="Erkende buddy's"
+          waarde={statistieken.erkendeBuddys}
+          icoon={ShieldCheck}
+          kleur="groen"
+          extra={{ tekst: `+${statistieken.nieuweBuddysDezeMaand} deze maand`, soort: 'goed' }}
+        />
         <StatCard
           titel="Open hulpaanvragen"
           waarde={tellers.openAanvragen}
-          icoon={HandHeart}
-          extra={`${tellers.zonderBuddy} zonder buddy`}
+          icoon={Heart}
+          kleur="roze"
+          extra={{ tekst: `${tellers.zonderBuddy} zonder buddy`, soort: 'aandacht' }}
         />
         <StatCard
           titel="Open meldingen"
           waarde={tellers.openMeldingen}
           icoon={Flag}
-          extra={`${tellers.dringendeMeldingen} dringend`}
+          kleur="oranje"
+          extra={{ tekst: `${tellers.dringendeMeldingen} dringend`, soort: 'aandacht' }}
         />
       </View>
 
       <View style={styles.rij}>
-        <View style={styles.breed}>
+        <View style={styles.grafiek}>
           <LijnGrafiek titel="Hulpaanvragen per week" punten={statistieken.aanvragenPerWeek} />
         </View>
-        <View style={styles.smal}>
+        <View style={styles.donut}>
           <SoortHulpDonut verdeling={statistieken.soortHulp} />
         </View>
       </View>
@@ -73,16 +88,28 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: afstanden.lg,
   },
-  breed: {
-    flexGrow: 3,
+  banner: {
+    flexGrow: 2,
     flexShrink: 1,
     flexBasis: 440,
     maxWidth: '100%',
   },
-  smal: {
+  wacht: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 240,
+    maxWidth: '100%',
+  },
+  grafiek: {
     flexGrow: 2,
     flexShrink: 1,
-    flexBasis: 300,
+    flexBasis: 440,
+    maxWidth: '100%',
+  },
+  donut: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 270,
     maxWidth: '100%',
   },
 });

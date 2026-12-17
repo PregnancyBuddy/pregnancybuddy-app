@@ -2,8 +2,9 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Card } from '@/components/ui';
 import { afstanden, kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
+
+import { BeheerKaart } from './BeheerKaart';
 
 export type Kolom<Rij> = {
   titel: string;
@@ -20,11 +21,21 @@ type DataTableProps<Rij> = {
   leegTekst: string;
   /** Onder deze breedte wordt de tabel horizontaal scrollbaar. */
   minBreedte?: number;
+  /** false = zonder eigen kaart, bv. als de tabel al in een kaart staat. */
+  kader?: boolean;
 };
 
-export function DataTable<Rij>({ kolommen, rijen, sleutel, leegTekst, minBreedte = 720 }: DataTableProps<Rij>) {
+export function DataTable<Rij>({
+  kolommen,
+  rijen,
+  sleutel,
+  leegTekst,
+  minBreedte = 720,
+  kader = true,
+}: DataTableProps<Rij>) {
+  const Kader = kader ? BeheerKaart : View;
   return (
-    <Card style={styles.kaart}>
+    <Kader style={kader && styles.kaart}>
       <ScrollView horizontal contentContainerStyle={styles.scroll}>
         <View role="table" style={[styles.tabel, { minWidth: minBreedte }]}>
           <View role="row" style={[styles.rij, styles.kop]}>
@@ -49,7 +60,7 @@ export function DataTable<Rij>({ kolommen, rijen, sleutel, leegTekst, minBreedte
           {rijen.length === 0 ? <Text style={styles.leeg}>{leegTekst}</Text> : null}
         </View>
       </ScrollView>
-    </Card>
+    </Kader>
   );
 }
 
@@ -67,7 +78,7 @@ const styles = StyleSheet.create({
   rij: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 60,
+    minHeight: 52,
     paddingHorizontal: afstanden.sm,
     borderTopWidth: 1,
     borderTopColor: zwangerKleuren.randLicht,
@@ -75,7 +86,6 @@ const styles = StyleSheet.create({
   kop: {
     minHeight: 44,
     borderTopWidth: 0,
-    backgroundColor: zwangerKleuren.lilaZacht,
   },
   cel: {
     paddingHorizontal: afstanden.md,
@@ -83,7 +93,9 @@ const styles = StyleSheet.create({
   },
   kopTekst: {
     fontFamily: lettertypen.tekstVet,
-    fontSize: 13,
+    fontSize: 12,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
     color: kleuren.tekstGrijs,
   },
   tekst: {

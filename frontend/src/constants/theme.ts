@@ -107,27 +107,26 @@ export const knopVerloop = {
 
 /** Kleuren van de status-badges: donkere tekst op een zachte achtergrond (contrast minstens 4,5). */
 export const badgeKleuren = {
-  groen: { achtergrond: '#DFF5EA', tekst: '#17633F' },
-  oranje: { achtergrond: '#FFEBD9', tekst: '#8F3E08' },
+  groen: { achtergrond: '#DFF1EF', tekst: '#1F6B66' },
+  geel: { achtergrond: '#FFF4DC', tekst: '#7A4F00' },
+  oranje: { achtergrond: '#FDEEE4', tekst: '#A03A10' },
+  roze: { achtergrond: '#FAE3EB', tekst: kleuren.rozeDonker },
   paars: { achtergrond: kleuren.lilaLicht, tekst: kleuren.paarsAccent },
-  rood: { achtergrond: '#FDE3E6', tekst: '#A31D33' },
+  rood: { achtergrond: '#FDE9E6', tekst: '#A32A1C' },
 } as const;
 
-/** Kleuren van de soorten hulp in de donut. Nagekeken op kleurenblindheid; toon er altijd ook de naam bij. */
+/** Kleuren van de soorten hulp in de donut, zoals in het prototype. Toon er altijd de naam en het percentage bij. */
 export const soortHulpKleuren = {
   Boodschappen: kleuren.paarsAccent,
   Begeleiding: kleuren.rozeAccent,
-  Poetsen: '#00A3C4',
-} as const;
-
-/** Banner van het dashboard: paars naar roze, donker genoeg voor witte tekst. */
-export const bannerVerloop = {
-  kleuren: [kleuren.paarsDonker, kleuren.paarsAccent, kleuren.rozeDonker],
-  posities: [0, 0.5, 1],
+  Poetsen: zwangerKleuren.groenblauw,
 } as const;
 
 /** Vaste breedte van de zijbalk, en vanaf welke schermbreedte die altijd zichtbaar is. */
 export const beheerMaten = {
   zijbalk: 248,
   desktop: 960,
+  /** Afronding van kaarten, en van velden en knoppen. */
+  kaartHoek: 16,
+  veldHoek: 12,
 } as const;
