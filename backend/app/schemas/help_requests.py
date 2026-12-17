@@ -42,24 +42,14 @@ class SlotRead(BaseModel):
 
 
 class HelpRequestCreate(BaseModel):
-    """Request of POST /help-requests: a pregnant woman books a free slot of a helper.
+    """Request of POST /help-requests: the logged-in pregnant woman books a free slot of a helper."""
 
-    The pregnant_user_id is sent in the request for now; after the login it comes from the token.
-    """
-
-    pregnant_user_id: uuid.UUID
     slot_id: uuid.UUID
     type: HelpType = Field(description="Kind of help; must fit the helper", examples=["groceries"])
     description: str | None = Field(default=None, max_length=1000)
     postal_code: str = Field(
         pattern=r"^\d{4}$", description="Postal code where the help is needed", examples=["9400"]
     )
-
-
-class HelperAction(BaseModel):
-    """Request of accept and decline: which helper answers (from the token after the login)."""
-
-    buddy_id: uuid.UUID
 
 
 class HelpRequestUpdate(BaseModel):

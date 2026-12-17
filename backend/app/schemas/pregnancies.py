@@ -1,4 +1,4 @@
-"""Schemas for creating and reading a pregnancy (POST /pregnancies, GET /pregnancies/{id})."""
+"""Schemas for creating and reading a pregnancy (POST and GET)."""
 import uuid
 from datetime import date
 
@@ -11,10 +11,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class PregnancyCreate(BaseModel):
     """Request of POST /pregnancies: the user gives exactly one of the two dates.
 
-    The user_id is sent in the request for now; after the login it comes from the token.
+    The pregnancy belongs to the logged-in user (from the token).
     """
 
-    user_id: uuid.UUID
     due_date: date | None = Field(
         default=None, description="Expected birth date", examples=["2027-06-01"]
     )

@@ -1,12 +1,15 @@
 """Chatbot endpoints (Marwan): everyday questions, answered only from checked sources."""
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.chat import answer_question, list_topics
 from app.chat_content import SOURCES
 from app.database import get_db
-from app.models import Source
-from app.schemas.chat import ChatAnswer, ChatCategory, ChatRequest, Language
+from app.models import ChatFeedback, Source
+from app.schemas.chat import ChatAnswer, ChatCategory, ChatFeedbackCreate, ChatRequest, Language
 
 router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
 
@@ -27,7 +30,24 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)) -> ChatAnswer:
         source = db.query(Source).filter_by(guideline_name=name).first()
         if source is None:
             raise HTTPException(status_code=503, detail="Chat sources not loaded: run python -m app.seed")
-    return ChatAnswer(kind=result["kind"], answer=result["answer"], source=source)
+    return ChatAnswer(**{**result, "source": source})
+
+
+@router.post("/feedback", status_code=204)
+def feedback(request: ChatFeedbackCreate, db: Session = Depends(get_db)) -> None:
+    """Count whether an answer was useful, per month. Anonymous: no user and no question.
+
+    shortcut: no login, so one person can vote more than once; add the JWT user check if it is abused.
+    """
+    statement = insert(ChatFeedback).values(
+        month=date.today().replace(day=1), topic=request.topic, useful=request.useful, count=1
+    )
+    db.execute(
+        statement.on_conflict_do_update(
+            constraint="uq_chat_feedback_group", set_={"count": ChatFeedback.count + 1}
+        )
+    )
+    db.commit()
 
 
 @router.get("/topics", response_model=list[ChatCategory])

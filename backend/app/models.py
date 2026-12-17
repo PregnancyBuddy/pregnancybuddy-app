@@ -54,6 +54,9 @@ DEVICE_PLATFORMS = ("ios", "android")
 #   task_reminder   = an open task (user_task_id is set);
 #   booking_request = a helper got a new booking of one of her time slots (user_task_id is empty).
 NOTIFICATION_KINDS = ("task_reminder", "booking_request")
+# --- Onboarding (screen V01, task 18) ---
+# Work situation of the pregnant woman. The app maps werknemer/zelfstandige/student/werkzoekend/andere to these.
+WORK_SITUATIONS = ("employee", "self_employed", "student", "job_seeker", "other")
 
 
 def _in_list(column: str, values: tuple) -> str:
@@ -94,6 +97,10 @@ class Pregnancy(Base):
     """One pregnancy of a user. The planning engine starts from due_date."""
 
     __tablename__ = "pregnancies"
+    __table_args__ = (
+        CheckConstraint(_in_list("work_situation", WORK_SITUATIONS), name="ck_pregnancies_work_situation"),
+        CheckConstraint("postal_code ~ '^[0-9]{4}$'", name="ck_pregnancies_postal_code"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
@@ -107,6 +114,12 @@ class Pregnancy(Base):
     born: Mapped[bool] = mapped_column(Boolean, default=False)
     birth_date: Mapped[date | None] = mapped_column(EncryptedDate())  # the baby's birth date (encrypted)
     baby_name: Mapped[str | None] = mapped_column(String(100))
+    # Answers of the onboarding screen V01 (all optional, so older pregnancies stay valid).
+    # Whether she lives in Brussels is NOT stored: use is_brussels() in app/regions.py.
+    first_child: Mapped[bool | None] = mapped_column(Boolean)
+    work_situation: Mapped[str | None] = mapped_column(String(20))  # one of WORK_SITUATIONS
+    municipality: Mapped[str | None] = mapped_column(String(100))  # as typed in the app, e.g. "Anderlecht"
+    postal_code: Mapped[str | None] = mapped_column(String(4))  # Belgian, 4 digits (filled later by the app)
 
     user: Mapped["User"] = relationship(back_populates="pregnancies")
     # Deleting a pregnancy (e.g. after 12 months) also deletes its tasks, done by the database.
@@ -505,3 +518,24 @@ class HelpRequestStats(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class ChatFeedback(Base):
+    """Anonymous monthly counts of "Was this useful?" under a chatbot answer (Marwan).
+
+    Shows which fixed answers must be improved. Never the question, the user or a date,
+    so nothing in this table can be linked to a person or their health.
+    """
+
+    __tablename__ = "chat_feedback"
+    __table_args__ = (
+        CheckConstraint("count >= 0", name="ck_chat_feedback_count"),
+        # One counter per month + answer + useful or not.
+        UniqueConstraint("month", "topic", "useful", name="uq_chat_feedback_group"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    month: Mapped[date] = mapped_column(Date)  # first day of the month
+    topic: Mapped[str] = mapped_column(String(50))  # "topic" of an answer in app/chat_content.py
+    useful: Mapped[bool] = mapped_column(Boolean)
+    count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

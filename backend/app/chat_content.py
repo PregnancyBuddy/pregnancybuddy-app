@@ -632,7 +632,7 @@ KNOWLEDGE = [
     },
     {
         "topic": "maternity_leave", "category": "work", "priority": 1, "source": "fod_leave",
-        "keywords": [r"(zwangerschaps|moederschaps|bevallings)(verlof|rust)", r"conge (de )?maternite", r"maternity leave"],
+        "keywords": [r"(zwangerschap|moederschap|bevalling)s?[ -]?verlof", r"(zwangerschaps|moederschaps|bevallings)(verlof|rust)", r"conge (de )?maternite", r"maternity leave"],
         "question": {
             "nl": "Hoeveel zwangerschapsverlof krijg ik?",
             "fr": "Combien de congé de maternité ai-je ?",
@@ -758,6 +758,11 @@ SAFETY_ANSWERS = {
               "médecin ou ton gynécologue. En cas de doute ou si cela semble grave : appelle le 112.",
         "en": "This is a medical question and I cannot give advice about it. Ask your midwife, GP or "
               "gynaecologist. If you are unsure or it seems serious: call 112.",
+    },
+    "topic": {
+        "nl": "Kies hieronder een vraag over dit onderwerp, of typ je vraag.",
+        "fr": "Choisis ci-dessous une question sur ce thème, ou tape ta question.",
+        "en": "Pick a question about this topic below, or type your question.",
     },
     "unknown": {
         "nl": "Daar heb ik nog geen betrouwbare informatie over. Kies een onderwerp, of vraag het aan je "
