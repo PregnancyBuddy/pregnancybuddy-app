@@ -141,3 +141,19 @@ export const tijdlijnKleuren = {
   /** Wit, licht doorzichtig, voor knoppen in de paarse header. */
   headerKnop: 'rgba(255,255,255,0.14)',
 } as const;
+
+// --- Beheer (desktop) ---
+
+/** Kleuren van de status-badges: donkere tekst op een zachte achtergrond (contrast minstens 4,5). */
+export const badgeKleuren = {
+  groen: { achtergrond: '#DFF5EA', tekst: '#17633F' },
+  oranje: { achtergrond: '#FFEBD9', tekst: '#8F3E08' },
+  paars: { achtergrond: kleuren.lilaLicht, tekst: kleuren.paarsAccent },
+  rood: { achtergrond: '#FDE3E6', tekst: '#A31D33' },
+} as const;
+
+/** Vaste breedte van de zijbalk, en vanaf welke schermbreedte die altijd zichtbaar is. */
+export const beheerMaten = {
+  zijbalk: 248,
+  desktop: 960,
+} as const;
