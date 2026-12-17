@@ -113,6 +113,19 @@ export const badgeKleuren = {
   rood: { achtergrond: '#FDE3E6', tekst: '#A31D33' },
 } as const;
 
+/** Kleuren van de soorten hulp in de donut. Nagekeken op kleurenblindheid; toon er altijd ook de naam bij. */
+export const soortHulpKleuren = {
+  Boodschappen: kleuren.paarsAccent,
+  Begeleiding: kleuren.rozeAccent,
+  Poetsen: '#00A3C4',
+} as const;
+
+/** Banner van het dashboard: paars naar roze, donker genoeg voor witte tekst. */
+export const bannerVerloop = {
+  kleuren: [kleuren.paarsDonker, kleuren.paarsAccent, kleuren.rozeDonker],
+  posities: [0, 0.5, 1],
+} as const;
+
 /** Vaste breedte van de zijbalk, en vanaf welke schermbreedte die altijd zichtbaar is. */
 export const beheerMaten = {
   zijbalk: 248,
