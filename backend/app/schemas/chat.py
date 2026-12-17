@@ -20,12 +20,13 @@ class ChatRequest(BaseModel):
 class ChatAnswer(BaseModel):
     """The answer of the chatbot, always with its source when it gives information."""
 
-    kind: Literal["info", "medical", "alarm", "unknown"] = Field(
+    kind: Literal["info", "medical", "alarm", "topic", "unknown"] = Field(
         description="info = answer from a source; medical = ask your midwife/doctor; "
-        "alarm = call 112; unknown = no checked information yet"
+        "alarm = call 112; topic = she typed a topic, show its questions; unknown = no checked information yet"
     )
     answer: str
     source: SourceRead | None = Field(default=None, description="Only filled when kind is info")
+    category: str | None = Field(default=None, description="Id of the topic, only filled when kind is topic")
 
 
 class ChatCategory(BaseModel):

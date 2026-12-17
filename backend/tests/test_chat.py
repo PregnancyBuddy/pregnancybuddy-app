@@ -74,6 +74,44 @@ def test_typed_questions(question, topic):
     assert _topic(question) == topic
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("category", CATEGORIES, ids=[category["id"] for category in CATEGORIES])
+def test_typing_a_topic_opens_it_in_every_language(category, language):
+    # The app can be in English while she types the Dutch name of the topic.
+    result = answer_question(category["label"][language], "en")
+    assert (result["kind"], result["category"]) == ("topic", category["id"])
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("adminestration", "topic"),
+        ("zwangerschap verlof", "maternity_leave"),
+        ("admenestratie", "topic"),
+        ("Hoeveel moederschaprust krijg ik?", "maternity_leave"),
+        ("Ik verlies vruchtwatter", "alarm"),
+        ("My waters broek", "alarm"),
+        ("Mijn baby beweegd minder", "alarm"),
+        ("Ik heb koortz en hoofdpyn", "medical"),
+        # Correct words that only look a bit like a known word are left alone
+        ("Mag ik honing eten?", "unknown"),
+        ("Waar koop ik kleding?", "unknown"),
+        ("Mag ik naar een concert gaan?", "unknown"),
+        ("Welke naam kies ik voor mijn baby?", "unknown"),
+    ],
+)
+def test_small_typos_are_understood(question, expected):
+    assert _topic(question) == expected
+
+
+@pytest.mark.parametrize(
+    "question, category",
+    [("werk", "work"), ("Ik heb een vraag over mijn werk", "work"), ("SPORT!", "sport"), ("Hoe werkt deze app?", None)],
+)
+def test_part_of_a_topic_name(question, category):
+    assert answer_question(question)["category"] == category
+
+
 @pytest.mark.parametrize(
     "question",
     [
@@ -101,7 +139,7 @@ def test_typed_questions(question, topic):
 def test_alarm_signs_go_to_112_in_every_language(question, language):
     # Someone can type in another language than the language of the app.
     result = answer_question(question, language)
-    assert result == {"kind": "alarm", "answer": SAFETY_ANSWERS["alarm"][language], "source": None}
+    assert result == {"kind": "alarm", "answer": SAFETY_ANSWERS["alarm"][language], "source": None, "category": None}
     assert "112" in result["answer"]
 
 

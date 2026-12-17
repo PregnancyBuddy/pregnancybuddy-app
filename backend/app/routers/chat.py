@@ -27,7 +27,7 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)) -> ChatAnswer:
         source = db.query(Source).filter_by(guideline_name=name).first()
         if source is None:
             raise HTTPException(status_code=503, detail="Chat sources not loaded: run python -m app.seed")
-    return ChatAnswer(kind=result["kind"], answer=result["answer"], source=source)
+    return ChatAnswer(**{**result, "source": source})
 
 
 @router.get("/topics", response_model=list[ChatCategory])
