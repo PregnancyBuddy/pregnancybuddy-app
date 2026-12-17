@@ -28,7 +28,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
-from app.encryption import EncryptedDate
+from app.encryption import EncryptedDate, EncryptedText
 
 # --- Fixed lists (decided 14/12) ------------------------------------------------
 # Two kinds of helpers (decided 14/12):
@@ -249,6 +249,31 @@ class Notification(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not sent yet
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class HealthSettings(Base):
+    """Optional basic health settings of a user (team decision 7/12), e.g. an allergy or diabetes.
+
+    Meant for professionals (midwife) later. Everything is optional and encrypted in the
+    database (EncryptedText). One row per user; deleted together with the user.
+    """
+
+    __tablename__ = "health_settings"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    allergies: Mapped[str | None] = mapped_column(EncryptedText())  # e.g. "penicillin, nuts"
+    conditions: Mapped[str | None] = mapped_column(EncryptedText())  # e.g. "diabetes type 1"
+    note: Mapped[str | None] = mapped_column(EncryptedText())  # free text from the user
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Set again by SQLAlchemy every time the row is changed.
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
 
