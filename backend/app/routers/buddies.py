@@ -4,12 +4,13 @@ Two kinds of helpers:
 - buddy   = mantelzorger: only practical help (groceries, accompaniment, household), always with a vzw;
 - midwife = vroedvrouw: only medical help (home visit), with a vzw or independent (then paid).
 
-POST  /organisations            -> add a vzw
+POST  /organisations            -> add a vzw (admin, later)
 GET   /organisations            -> all vzw's, e.g. to choose one in the app
-POST  /buddies                  -> helper profile for a user with the role buddy or midwife
-PATCH /buddies/{id}/recognize   -> simulated recognition (admin)
-GET   /buddies/{id}             -> one helper, e.g. when the pregnant woman clicks on her
-GET   /buddies                  -> recognised helpers, optionally by postal code, kind of helper or help
+POST  /buddies                  -> helper profile of the logged-in buddy or midwife (token)
+GET   /me/buddy-profile         -> the helper profile of the logged-in helper (token)
+PATCH /buddies/{id}/recognize   -> simulated recognition (admin, later)
+GET   /buddies/{id}             -> one helper, e.g. when the pregnant woman clicks on her (token)
+GET   /buddies                  -> recognised helpers, by postal code, kind of helper or help (token)
 """
 import uuid
 from datetime import datetime, timezone
@@ -26,6 +27,7 @@ from app.models import (
     Organisation,
     User,
 )
+from app.security import get_current_user, require_role
 from app.schemas.buddies import (
     BuddyCreate,
     BuddyRead,
@@ -67,21 +69,20 @@ def list_organisations(db: Session = Depends(get_db)) -> list[Organisation]:
 
 
 @router.post("/buddies", response_model=BuddyRead, status_code=status.HTTP_201_CREATED)
-def create_buddy(data: BuddyCreate, db: Session = Depends(get_db)) -> BuddyProfile:
-    """Create a helper profile (buddy or midwife). It starts as not recognised.
+def create_buddy(
+    data: BuddyCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> BuddyProfile:
+    """Create the helper profile of the logged-in buddy or midwife. It starts as not recognised.
 
-    404 if the user or the vzw does not exist, 409 if the user already has a profile,
-    422 if the user is not a buddy or midwife, if a buddy has no vzw,
-    or if a kind of help does not fit the kind of helper.
+    401 without login, 403 if the user is not a buddy or midwife, 404 if the vzw does not exist,
+    409 if she already has a profile, 422 if a buddy has no vzw or a kind of help does not fit.
     """
     # 1. Check the user and find the kind of helper
-    user = db.get(User, data.user_id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    if user.role not in HELPER_TYPES:
-        raise HTTPException(status_code=422, detail="User does not have the role buddy or midwife")
+    require_role(user, *HELPER_TYPES)
     helper_type = user.role
-    if db.query(BuddyProfile).filter_by(user_id=data.user_id).first() is not None:
+    if db.query(BuddyProfile).filter_by(user_id=user.id).first() is not None:
         raise HTTPException(status_code=409, detail="User already has a helper profile")
 
     # 2. Check the vzw
@@ -100,7 +101,7 @@ def create_buddy(data: BuddyCreate, db: Session = Depends(get_db)) -> BuddyProfi
 
     # 4. Save the profile
     profile = BuddyProfile(
-        user_id=data.user_id,
+        user_id=user.id,
         helper_type=helper_type,
         organisation_id=data.organisation_id,
         postal_code=data.postal_code,
@@ -109,6 +110,17 @@ def create_buddy(data: BuddyCreate, db: Session = Depends(get_db)) -> BuddyProfi
     db.add(profile)
     db.commit()
     db.refresh(profile)
+    return profile
+
+
+@router.get("/me/buddy-profile", response_model=BuddyRead)
+def get_my_buddy_profile(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> BuddyProfile:
+    """Return the helper profile of the logged-in user. 404 if she has none (yet)."""
+    profile = db.query(BuddyProfile).filter_by(user_id=user.id).first()
+    if profile is None:
+        raise HTTPException(status_code=404, detail="No helper profile yet")
     return profile
 
 
@@ -131,7 +143,11 @@ def recognize_buddy(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> Buddy
 
 
 @router.get("/buddies/{buddy_id}", response_model=BuddyRead)
-def get_buddy(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> BuddyProfile:
+def get_buddy(
+    buddy_id: uuid.UUID,
+    _user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> BuddyProfile:
     """Return one helper profile. 404 if the id does not exist."""
     profile = db.get(BuddyProfile, buddy_id)
     if profile is None:
@@ -144,6 +160,7 @@ def list_buddies(
     postal_code: str | None = None,
     helper_type: HelperType | None = None,
     help_type: HelpType | None = None,
+    _user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[BuddyProfile]:
     """Return only recognised helpers, optionally filtered by postal code, kind of helper or help."""
