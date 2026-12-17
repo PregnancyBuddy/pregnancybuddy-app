@@ -1,4 +1,4 @@
-/** Hoofdlayout: laadt de lettertypes en i18n, en start daarna op het welkomscherm. */
+/** Hoofdlayout: laadt de lettertypes en i18n, en geeft alle schermen de auth-context (useAuth). */
 // i18n eerst importeren: zo is de vertaling klaar vóór het eerste scherm.
 import '@/i18n';
 
@@ -13,6 +13,8 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+
+import { AuthProvider } from '@/hooks/useAuth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -37,5 +39,9 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AuthProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AuthProvider>
+  );
 }
