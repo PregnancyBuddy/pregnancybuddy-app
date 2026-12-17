@@ -68,7 +68,11 @@
     "verplicht": "Verplicht",
     "optioneel": "Optioneel · later aan te passen",
     "knopUit": "Vink de verplichte vakjes aan",
-    "knop": "Akkoord, verder"
+    "knop": "Akkoord, verder",
+    "stoppenTitel": "Wil je stoppen?",
+    "stoppenTekst": "Je kan later verder door aan te melden.",
+    "stoppen": "Stoppen",
+    "verderInvullen": "Verder invullen"
   },
   "schermen": {
     "welkom": "Welkom",

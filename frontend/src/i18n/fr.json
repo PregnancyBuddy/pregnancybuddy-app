@@ -68,7 +68,11 @@
     "verplicht": "Obligatoire",
     "optioneel": "Facultatif · modifiable plus tard",
     "knopUit": "Coche les cases obligatoires",
-    "knop": "D'accord, continuer"
+    "knop": "D'accord, continuer",
+    "stoppenTitel": "Tu veux arrêter ?",
+    "stoppenTekst": "Tu peux continuer plus tard en te connectant.",
+    "stoppen": "Arrêter",
+    "verderInvullen": "Continuer"
   },
   "schermen": {
     "welkom": "Bienvenue",
