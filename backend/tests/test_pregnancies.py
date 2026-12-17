@@ -153,3 +153,93 @@ def test_get_unknown_id_gives_404(woman):
 
 def test_get_without_login_gives_401():
     assert client.get(f"/pregnancies/{uuid.uuid4()}").status_code == 401
+
+
+# --- Onboarding answers (screen V01) ----------------------------------------------
+
+
+def test_create_with_onboarding_answers(woman):
+    response = create(
+        woman, due_date="2027-06-01", first_child=True, work_situation="self_employed",
+        municipality="Gent", postal_code="9000",
+    )
+
+    body = response.json()
+    assert response.status_code == 201
+    assert body["first_child"] is True
+    assert body["work_situation"] == "self_employed"
+    assert body["municipality"] == "Gent"
+    assert body["postal_code"] == "9000"
+    assert body["in_brussels"] is False
+
+
+def test_create_without_onboarding_answers_leaves_them_empty(woman):
+    body = create(woman, due_date="2027-06-01").json()
+
+    assert body["first_child"] is None
+    assert body["work_situation"] is None
+    assert body["postal_code"] is None
+    assert body["in_brussels"] is False
+
+
+@pytest.mark.parametrize("postal_code, municipality, expected", [
+    ("1070", None, True),             # Brussels postal code
+    (None, "Sint-Gillis", True),      # no postal code yet: the municipality decides
+    ("9400", "Ninove", False),
+])
+def test_in_brussels(woman, postal_code, municipality, expected):
+    body = create(woman, due_date="2027-06-01", postal_code=postal_code, municipality=municipality).json()
+    assert body["in_brussels"] is expected
+
+
+@pytest.mark.parametrize("field, value", [
+    ("work_situation", "astronaut"),  # not one of the fixed work situations
+    ("postal_code", "94"),            # not 4 digits
+    ("municipality", "x" * 101),      # too long
+])
+def test_create_with_invalid_onboarding_answer_gives_422(woman, field, value):
+    assert create(woman, due_date="2027-06-01", **{field: value}).status_code == 422
+
+
+def test_empty_postal_code_becomes_none(woman):
+    assert create(woman, due_date="2027-06-01", postal_code="  ").json()["postal_code"] is None
+
+
+# --- PATCH /me/pregnancy ----------------------------------------------------------
+
+
+def patch(account, **body):
+    """PATCH /me/pregnancy as this account."""
+    return client.patch("/me/pregnancy", json=body, headers=account.headers)
+
+
+def test_patch_changes_only_the_fields_that_are_sent(woman):
+    create(woman, due_date="2027-06-01", first_child=True, municipality="Gent")
+
+    response = patch(woman, postal_code="1000")
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["postal_code"] == "1000"
+    assert body["in_brussels"] is True
+    assert body["first_child"] is True       # unchanged
+    assert body["municipality"] == "Gent"    # unchanged
+    assert body["due_date"] == "2027-06-01"  # dates do not change here
+
+
+def test_patch_with_null_clears_a_field(woman):
+    create(woman, due_date="2027-06-01", work_situation="student")
+
+    assert patch(woman, work_situation=None).json()["work_situation"] is None
+
+
+def test_patch_without_pregnancy_gives_404(woman):
+    assert patch(woman, postal_code="1000").status_code == 404
+
+
+def test_patch_as_helper_gives_403(make_account):
+    assert patch(make_account("buddy"), postal_code="1000").status_code == 403
+
+
+def test_patch_without_login_gives_401():
+    assert client.patch("/me/pregnancy", json={"postal_code": "1000"}).status_code == 401
