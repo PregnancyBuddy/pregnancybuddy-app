@@ -9,11 +9,12 @@ The bot never judges symptoms:
   - medical questions  -> ask your midwife, GP or gynaecologist
 Pure logic, no database, so it is easy to test.
 
-shortcut: keyword matching misses synonyms and typos; replace with RAG (pgvector) once the
+shortcut: keyword matching misses synonyms and bigger typos; replace with RAG (pgvector) once the
 chatbot tables and the AI model are chosen (build step 6).
 """
 import re
 import unicodedata
+from difflib import get_close_matches
 
 from app.chat_content import CATEGORIES, KNOWLEDGE, SAFETY_ANSWERS
 
@@ -72,27 +73,86 @@ def _count(text: str, keywords: list[str]) -> int:
     return sum(re.search(rf"\b(?:{keyword})", text) is not None for keyword in keywords)
 
 
-def answer_question(question: str, language: str = "nl") -> dict:
-    """Return {"kind", "answer", "source"} for a question, in the given language.
+# Correct spelling of words that people may mistype; topics and button questions are added below.
+COMMON_WORDS = (
+    "bloeding bloedverlies vruchtwater gebroken weeen baby kindje beweegt minder gevallen bewusteloos flauwgevallen "
+    "saigne saignement contractions bouge moins tombee evanouie "
+    "bleeding blood waters broke contractions moving less fainted unconscious seizure "
+    "medicijn medicatie paracetamol ibuprofen antibiotica koorts buikpijn hoofdpijn rugpijn duizelig infectie "
+    "medicament fievre douleur vertiges medicine fever headache dizzy infection "
+    "moederschapsrust zwangerschapsverlof bevallingsverlof werkgever "
+    "kleding"  # correct as it is, otherwise it becomes "bloeding"
+)
+VOCABULARY = set(
+    re.findall(
+        r"[a-z]{5,}",
+        _normalize(
+            " ".join(
+                [COMMON_WORDS]
+                + [label for category in CATEGORIES for label in category["label"].values()]
+                + [question for item in KNOWLEDGE for question in item["question"].values()]
+            )
+        ),
+    )
+)
 
-    kind is "alarm", "medical", "info" or "unknown". Safety comes first: alarm and medical
+
+def _fix_typos(text: str) -> str:
+    """Replace each longer word by a known word that is almost the same ("adminestration")."""
+    return re.sub(
+        r"[a-z]{5,}", lambda m: next(iter(get_close_matches(m[0], VOCABULARY, n=1, cutoff=0.8)), m[0]), text
+    )
+
+
+def _find_category(text: str, whole_text: bool) -> str | None:
+    """Return the id of the category named in the text, in any language, or None.
+
+    A label like "Werk en administratie" counts as a whole, but also as "werk" or "administratie".
+    whole_text: the text must be only that name, not a sentence that contains it.
+    """
+    for category in CATEGORIES:
+        for label in map(_normalize, category["label"].values()):
+            names = "|".join([label, *re.split(r" (?:en|et|and) ", label)])
+            if (re.fullmatch if whole_text else re.search)(rf"\b(?:{names})\b", text.strip(" .!?")):
+                return category["id"]
+    return None
+
+
+def answer_question(question: str, language: str = "nl") -> dict:
+    """Return {"kind", "answer", "source", "category"} for a question, in the given language.
+
+    kind is "alarm", "medical", "info", "topic" or "unknown". Safety comes first: alarm and medical
     words win over everyday topics ("pijn na het sporten" is medical, not sport).
     source is the key of a source in chat_content.SOURCES, only for kind "info".
+    category is the id of the topic she typed ("Werk en administratie"), only for kind "topic":
+    the app then shows the questions of that topic.
     """
     text = _normalize(question)
-    kind = "unknown"
+    result = _match(text, language)
+    if result["kind"] == "unknown":  # only then, so a correct question is never changed
+        result = _match(_fix_typos(text), language)
+    return result
+
+
+def _match(text: str, language: str) -> dict:
+    """Return the result of answer_question() for a normalized text."""
+    kind, category = "unknown", None
     if _count(text, ALARM_KEYWORDS):
         kind = "alarm"
     elif _count(text, MEDICAL_KEYWORDS):
         kind = "medical"
+    elif category := _find_category(text, whole_text=True):
+        kind = "topic"
     else:
         # Warnings win over general topics, then the answer with the most matching keywords.
         matches = [(item["priority"], _count(text, item["keywords"]), item) for item in KNOWLEDGE]
         matches = [match for match in matches if match[1]]
         if matches:
             best = max(matches, key=lambda match: match[:2])[2]
-            return {"kind": "info", "answer": best["answer"][language], "source": best["source"]}
-    return {"kind": kind, "answer": SAFETY_ANSWERS[kind][language], "source": None}
+            return {"kind": "info", "answer": best["answer"][language], "source": best["source"], "category": None}
+        if category := _find_category(text, whole_text=False):
+            kind = "topic"
+    return {"kind": kind, "answer": SAFETY_ANSWERS[kind][language], "source": None, "category": category}
 
 
 def list_topics(language: str = "nl") -> list[dict]:
