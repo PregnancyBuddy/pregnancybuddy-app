@@ -1,13 +1,15 @@
-"""Tests for the daily job (app/daily_job.py) and the cleanup (app/cleanup.py), real database.
+"""Tests for the daily job (app/daily_job.py), real database.
+
+The deletion itself is tested in tests/test_privacy.py (Hassan); here only that the job calls it.
 
 Pushes are never really sent: the tests give a fake send function.
 """
 import uuid
 from datetime import date, timedelta
 
+import httpx
 import pytest
 
-from app.cleanup import delete_expired_pregnancies
 from app.daily_job import run_daily_job
 from app.database import SessionLocal
 from app.models import Device, FollowLink, Notification, Pregnancy, TaskRule, User, UserTask
@@ -75,34 +77,6 @@ def add_pregnancy(db, user, delete_after=None, task_deadlines=()) -> Pregnancy:
 
 def pushes_to(fake: FakeSend, token: str) -> list:
     return [call for call in fake.calls if token in call[0]]
-
-
-# --- cleanup -----------------------------------------------------------------------------
-
-
-def test_expired_pregnancy_is_deleted_with_its_tasks_and_links(db):
-    user, _ = add_user(db, phone=False)
-    expired = add_pregnancy(db, user, delete_after=TODAY, task_deadlines=[TODAY])
-    expired_id = expired.id
-
-    delete_expired_pregnancies(db, TODAY)
-    db.expunge_all()  # forget the objects in memory: read again from the database
-
-    assert db.get(Pregnancy, expired_id) is None
-    assert db.query(UserTask).filter_by(pregnancy_id=expired_id).count() == 0  # ON DELETE CASCADE
-    assert db.query(FollowLink).filter_by(pregnancy_id=expired_id).count() == 0
-
-
-def test_pregnancy_not_expired_yet_is_kept(db):
-    user, _ = add_user(db, phone=False)
-    kept = add_pregnancy(db, user, delete_after=TODAY + timedelta(days=1))
-    no_date = add_pregnancy(db, user, delete_after=None)
-
-    delete_expired_pregnancies(db, TODAY)
-    db.expunge_all()  # forget the objects in memory: read again from the database
-
-    assert db.get(Pregnancy, kept.id) is not None
-    assert db.get(Pregnancy, no_date.id) is not None
 
 
 # --- daily job ---------------------------------------------------------------------------
@@ -173,3 +147,20 @@ def test_job_also_deletes_expired_pregnancies(db):
 
     assert summary["pregnancies_deleted"] >= 1
     assert db.get(Pregnancy, expired_id) is None
+
+
+def test_expo_down_does_not_crash_the_job(db):
+    user, token = add_user(db)
+    add_pregnancy(db, user, task_deadlines=[TODAY + timedelta(days=2)])
+    expired = add_pregnancy(db, user, delete_after=TODAY)
+    expired_id = expired.id
+
+    def broken_send(tokens, title, body):
+        raise httpx.ConnectError("Expo not reachable")
+
+    summary = run_daily_job(db, TODAY, send=broken_send)
+    db.expunge_all()  # forget the objects in memory: read again from the database
+
+    assert summary["push_errors"] >= 1
+    assert db.query(Notification).filter_by(user_id=user.id, sent_at=None).count() == 1  # goes tomorrow
+    assert db.get(Pregnancy, expired_id) is None  # old data is still deleted

@@ -4,22 +4,28 @@ Run it once a day (locally by hand, on Azure later as a Container Apps Job):
     docker compose exec api python -m app.daily_job
 
 Steps:
-1. plan_reminders(): a notification for every open task that needs a reminder today;
-2. send every notification that is not sent yet: ONE generic push per user and kind
-   (three open tasks = one message, not three), then mark them as sent;
-3. delete the devices whose app was removed (Expo says DeviceNotRegistered);
-4. delete_expired_pregnancies(): delete pregnancies 12 months after the due date.
+1. delete_expired_data() (app/privacy.py, Hassan): delete pregnancies 12 months after the due date.
+   Done first, so old data is deleted even when sending the pushes fails.
+2. plan_reminders(): a notification for every open task that needs a reminder today;
+3. send every notification that is not sent yet: ONE generic push per user and kind
+   (three open tasks = one message, not three), then mark them as sent.
+   If Expo cannot be reached, the error is logged and the notifications stay unsent (they go tomorrow);
+4. delete the devices whose app was removed (Expo says DeviceNotRegistered).
 """
+import logging
 from collections import defaultdict
 from datetime import date, datetime, timezone
 
+import httpx
 from sqlalchemy.orm import Session
 
-from app.cleanup import delete_expired_pregnancies
 from app.database import SessionLocal
 from app.models import Device, Notification, User
+from app.privacy import delete_expired_data
 from app.push import send_push, text_for
 from app.reminders import plan_reminders
+
+logger = logging.getLogger(__name__)
 
 
 def run_daily_job(db: Session, today: date | None = None, send=send_push) -> dict:
@@ -29,9 +35,14 @@ def run_daily_job(db: Session, today: date | None = None, send=send_push) -> dic
     Only flushes: the caller commits.
     """
     today = today or date.today()
-    summary = {"planned": len(plan_reminders(db, today)), "pushes": 0, "devices_removed": 0}
 
-    # 2. Unsent notifications, grouped per user and kind.
+    # 1. Old data first: this must happen even if the pushes fail later.
+    summary = {"pregnancies_deleted": delete_expired_data(db, today)}
+
+    # 2. Today's reminders.
+    summary.update({"planned": len(plan_reminders(db, today)), "pushes": 0, "push_errors": 0, "devices_removed": 0})
+
+    # 3. Unsent notifications, grouped per user and kind.
     unsent = (
         db.query(Notification)
         .filter(Notification.sent_at.is_(None), Notification.send_on <= today)
@@ -49,13 +60,20 @@ def run_daily_job(db: Session, today: date | None = None, send=send_push) -> dic
             continue  # no phone yet: keep them, they are sent once the app registers a phone
         user = db.get(User, user_id)
         title, body = text_for(kind, user.language if user else None)
-        result = send(tokens, title, body)
+        try:
+            result = send(tokens, title, body)
+        except httpx.HTTPError as error:
+            # Expo not reachable: log only the kind of error (no tokens, no user data)
+            # and keep these notifications unsent, so they are sent tomorrow.
+            logger.warning("Push sending failed (%s); notifications stay unsent", type(error).__name__)
+            summary["push_errors"] += 1
+            continue
         summary["pushes"] += result.sent
         invalid_tokens.update(result.invalid_tokens)
         for notification in notifications:
             notification.sent_at = now
 
-    # 3. Phones where the app was removed.
+    # 4. Phones where the app was removed.
     if invalid_tokens:
         summary["devices_removed"] = (
             db.query(Device)
@@ -63,8 +81,6 @@ def run_daily_job(db: Session, today: date | None = None, send=send_push) -> dic
             .delete(synchronize_session=False)
         )
 
-    # 4. Old data.
-    summary["pregnancies_deleted"] = delete_expired_pregnancies(db, today)
     db.flush()
     return summary
 
