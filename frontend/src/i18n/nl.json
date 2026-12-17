@@ -86,9 +86,9 @@
     "privacy": "Privacy"
   },
   "vraag": {
-    "ondertitel": "Alledaagse vragen, nagekeken antwoorden",
+    "ondertitel": "Alledaagse vragen, met bron",
     "groet": "Waar wil je meer over weten?",
-    "intro": "Kies een onderwerp of typ je vraag. Elk antwoord komt uit een nagekeken bron.",
+    "intro": "Kies een onderwerp of typ je vraag. Bij elk antwoord zie je de bron.",
     "geenMedischAdvies": "Ik geef geen medisch advies. In nood: bel 112.",
     "label": "Jouw vraag",
     "placeholder": "Typ je vraag…",
@@ -99,6 +99,7 @@
     "anderOnderwerp": "Ander onderwerp",
     "alarm": "Mogelijk alarmsignaal",
     "medisch": "Medische vraag",
-    "bel112": "Bel 112"
+    "bel112": "Bel 112",
+    "buddy": "Vraag een buddy om hulp"
   }
 }

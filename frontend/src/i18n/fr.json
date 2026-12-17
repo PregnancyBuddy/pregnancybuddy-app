@@ -86,9 +86,9 @@
     "privacy": "Confidentialité"
   },
   "vraag": {
-    "ondertitel": "Questions du quotidien, réponses vérifiées",
+    "ondertitel": "Questions du quotidien, avec source",
     "groet": "Sur quoi veux-tu en savoir plus ?",
-    "intro": "Choisis un sujet ou tape ta question. Chaque réponse vient d'une source vérifiée.",
+    "intro": "Choisis un sujet ou tape ta question. Chaque réponse indique sa source.",
     "geenMedischAdvies": "Je ne donne pas d'avis médical. En cas d'urgence : appelle le 112.",
     "label": "Ta question",
     "placeholder": "Tape ta question…",
@@ -99,6 +99,7 @@
     "anderOnderwerp": "Autre sujet",
     "alarm": "Signal d'alarme possible",
     "medisch": "Question médicale",
-    "bel112": "Appeler le 112"
+    "bel112": "Appeler le 112",
+    "buddy": "Demander l'aide d'un buddy"
   }
 }
