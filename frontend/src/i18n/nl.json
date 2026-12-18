@@ -82,6 +82,35 @@
       "uitleg": "Je kiest altijd zelf welke aanvraag je aanneemt."
     }
   },
+  "buddyActivatie": {
+    "titel": "Bijna klaar",
+    "bedankt": "Bedankt, {{naam}}!",
+    "buddy": "buddy",
+    "tijdlijn": {
+      "account": "Account gemaakt",
+      "email": "E-mail bevestigd",
+      "controle": "Wij controleren je gegevens",
+      "code": "Code per e-mail"
+    },
+    "status": {
+      "klaar": "Voltooid",
+      "bezig": "Bezig · ± 2 werkdagen",
+      "wacht": "Daarmee activeer je je account"
+    },
+    "codeTitel": "Code ontvangen?",
+    "codeLabel": "Activatiecode, 6 cijfers",
+    "codeHint": "Gebruik 123456 voor deze demo.",
+    "activeer": "Activeren",
+    "geactiveerd": "Geactiveerd",
+    "geenMail": "Geen mail? Kijk in je spam.",
+    "verderVrijwilliger": "Verder als vrijwilliger (demo)",
+    "verderProfessioneel": "Verder als professional (demo)",
+    "fout": {
+      "lengte": "Vul de code van 6 cijfers in.",
+      "ongeldig": "Deze activatiecode is niet juist.",
+      "onbekend": "Activeren lukte niet. Probeer opnieuw."
+    }
+  },
   "registreren": {
     "titel": "Account maken",
     "ondertitel": "Het duurt maar 2 minuten.",

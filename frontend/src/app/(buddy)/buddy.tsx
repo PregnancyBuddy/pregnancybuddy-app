@@ -36,7 +36,6 @@ export default function BuddyScherm() {
   const [vrijeDagen, setVrijeDagen] = useState<number[]>([0, 3]);
   const [fout, setFout] = useState<FoutSleutel>();
   const [bezig, setBezig] = useState(false);
-  const [aangevraagd, setAangevraagd] = useState(false);
 
   function terug() {
     setFout(undefined);
@@ -87,22 +86,14 @@ export default function BuddyScherm() {
         hulp,
         vrijeDagen,
       });
-      if (resultaat.ok) setAangevraagd(true);
+      if (resultaat.ok) {
+        router.replace({ pathname: '/buddy/controle', params: { voornaam: voornaam.trim() } });
+      }
     } catch {
       setFout('buddyRegistreren.fout.onbekend');
     } finally {
       setBezig(false);
     }
-  }
-
-  if (aangevraagd) {
-    return (
-      <FormulierScherm
-        header={<GradientHeader title={t('buddyRegistreren.verzondenTitel')} onBack={() => router.replace('/welkom')} />}
-        bottomBar={<BottomBar knopTitel={t('buddyRegistreren.naarWelkom')} onKnop={() => router.replace('/welkom')} />}>
-        <Text style={styles.uitleg}>{t('buddyRegistreren.verzondenTekst')}</Text>
-      </FormulierScherm>
-    );
   }
 
   const foutTekst = fout ? t(fout) : undefined;

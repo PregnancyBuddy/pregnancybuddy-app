@@ -82,6 +82,35 @@
       "uitleg": "You always choose which requests to accept."
     }
   },
+  "buddyActivatie": {
+    "titel": "Almost there",
+    "bedankt": "Thank you, {{naam}}!",
+    "buddy": "buddy",
+    "tijdlijn": {
+      "account": "Account created",
+      "email": "Email confirmed",
+      "controle": "We are reviewing your details",
+      "code": "Code by email"
+    },
+    "status": {
+      "klaar": "Done",
+      "bezig": "In progress · about 2 business days",
+      "wacht": "Use this to activate your account"
+    },
+    "codeTitel": "Received your code?",
+    "codeLabel": "Activation code, 6 digits",
+    "codeHint": "Use 123456 for this demo.",
+    "activeer": "Activate",
+    "geactiveerd": "Activated",
+    "geenMail": "No email? Check your spam folder.",
+    "verderVrijwilliger": "Continue as a volunteer (demo)",
+    "verderProfessioneel": "Continue as a professional (demo)",
+    "fout": {
+      "lengte": "Enter the 6-digit code.",
+      "ongeldig": "That activation code is incorrect.",
+      "onbekend": "Activation failed. Please try again."
+    }
+  },
   "registreren": {
     "titel": "Create an account",
     "ondertitel": "It only takes 2 minutes.",
