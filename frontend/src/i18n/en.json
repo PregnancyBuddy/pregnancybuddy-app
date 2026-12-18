@@ -18,6 +18,70 @@
     "alAccount": "I already have an account",
     "buddyWorden": "I want to become a buddy"
   },
+  "buddyRegistreren": {
+    "tijd": "5 quick steps · about 2 minutes",
+    "volgende": "Next",
+    "aanvragen": "Request account",
+    "voornaam": "First name",
+    "vzw": "Your organisation",
+    "vzwVoorbeeld": "Organisation name",
+    "vzwHulp": "We will contact your organisation.",
+    "gemeente": "Municipality",
+    "gemeenteVoorbeeld": "For example Anderlecht",
+    "gemeenteHulp": "You only see requests in your neighbourhood.",
+    "hulpHulp": "Choose one or more options.",
+    "dagenHulp": "You always choose which requests to accept. You can change this later in your profile.",
+    "verzondenTitel": "Request received",
+    "verzondenTekst": "Your buddy account has been requested. The organisation will contact you about activation.",
+    "naarWelkom": "Back to start",
+    "rol": {
+      "vrijwilliger": "Volunteer",
+      "vrijwilligerUitleg": "Practical help through a non-profit",
+      "vroedvrouw": "Midwife",
+      "vroedvrouwUitleg": "Answer questions through messages"
+    },
+    "hulp": {
+      "boodschappen": "Groceries",
+      "poetsen": "Cleaning",
+      "begeleiding": "Accompany to an appointment"
+    },
+    "dagen": {
+      "maandag": "Mon",
+      "dinsdag": "Tue",
+      "woensdag": "Wed",
+      "donderdag": "Thu",
+      "vrijdag": "Fri",
+      "zaterdag": "Sat",
+      "zondag": "Sun"
+    },
+    "fout": {
+      "naamVzw": "Enter your first name and organisation.",
+      "gemeente": "Enter your municipality.",
+      "hulp": "Choose at least one type of help.",
+      "beschikbaarheid": "Choose at least one available day.",
+      "onbekend": "Your request was not sent. Please try again."
+    },
+    "stap1": {
+      "titel": "How would you like to help?",
+      "uitleg": "Choose what suits you."
+    },
+    "stap2": {
+      "titel": "About you",
+      "uitleg": "So mothers know who you are."
+    },
+    "stap3": {
+      "titel": "Where do you live?",
+      "uitleg": "You help in your neighbourhood."
+    },
+    "stap4": {
+      "titel": "How can you help?",
+      "uitleg": "You only receive matching requests."
+    },
+    "stap5": {
+      "titel": "When are you available?",
+      "uitleg": "You always choose which requests to accept."
+    }
+  },
   "registreren": {
     "titel": "Create an account",
     "ondertitel": "It only takes 2 minutes.",

@@ -18,6 +18,70 @@
     "alAccount": "J'ai déjà un compte",
     "buddyWorden": "Je veux devenir buddy"
   },
+  "buddyRegistreren": {
+    "tijd": "5 étapes rapides · ± 2 minutes",
+    "volgende": "Suivant",
+    "aanvragen": "Demander un compte",
+    "voornaam": "Prénom",
+    "vzw": "Ton asbl",
+    "vzwVoorbeeld": "Nom de l'asbl",
+    "vzwHulp": "Nous contacterons ton asbl.",
+    "gemeente": "Commune",
+    "gemeenteVoorbeeld": "Par exemple Anderlecht",
+    "gemeenteHulp": "Tu ne vois que les demandes près de chez toi.",
+    "hulpHulp": "Choisis une ou plusieurs options.",
+    "dagenHulp": "Tu choisis toujours les demandes que tu acceptes. Tu peux tout modifier plus tard dans ton profil.",
+    "verzondenTitel": "Demande reçue",
+    "verzondenTekst": "Ta demande de compte buddy a été envoyée. L'asbl te contactera pour l'activation.",
+    "naarWelkom": "Retour à l'accueil",
+    "rol": {
+      "vrijwilliger": "Bénévole",
+      "vrijwilligerUitleg": "Aide pratique via une asbl",
+      "vroedvrouw": "Sage-femme",
+      "vroedvrouwUitleg": "Répondre aux questions par message"
+    },
+    "hulp": {
+      "boodschappen": "Courses",
+      "poetsen": "Ménage",
+      "begeleiding": "Accompagnement à un rendez-vous"
+    },
+    "dagen": {
+      "maandag": "Lun",
+      "dinsdag": "Mar",
+      "woensdag": "Mer",
+      "donderdag": "Jeu",
+      "vrijdag": "Ven",
+      "zaterdag": "Sam",
+      "zondag": "Dim"
+    },
+    "fout": {
+      "naamVzw": "Indique ton prénom et le nom de ton asbl.",
+      "gemeente": "Indique ta commune.",
+      "hulp": "Choisis au moins un type d'aide.",
+      "beschikbaarheid": "Choisis au moins un jour disponible.",
+      "onbekend": "Ta demande n'a pas été envoyée. Réessaie."
+    },
+    "stap1": {
+      "titel": "Comment veux-tu aider ?",
+      "uitleg": "Choisis ce qui te correspond."
+    },
+    "stap2": {
+      "titel": "À propos de toi",
+      "uitleg": "Pour que les mamans sachent qui tu es."
+    },
+    "stap3": {
+      "titel": "Où habites-tu ?",
+      "uitleg": "Tu aides dans ton quartier."
+    },
+    "stap4": {
+      "titel": "Comment aides-tu ?",
+      "uitleg": "Tu ne reçois que ces demandes."
+    },
+    "stap5": {
+      "titel": "Quand es-tu disponible ?",
+      "uitleg": "Tu choisis toujours les demandes que tu acceptes."
+    }
+  },
   "registreren": {
     "titel": "Créer un compte",
     "ondertitel": "Ça ne prend que 2 minutes.",

@@ -18,6 +18,70 @@
     "alAccount": "Ik heb al een account",
     "buddyWorden": "Ik wil buddy worden"
   },
+  "buddyRegistreren": {
+    "tijd": "5 korte stappen · ± 2 minuten",
+    "volgende": "Volgende",
+    "aanvragen": "Account aanvragen",
+    "voornaam": "Voornaam",
+    "vzw": "Je vzw",
+    "vzwVoorbeeld": "Naam van de vzw",
+    "vzwHulp": "Wij nemen contact op met je vzw.",
+    "gemeente": "Gemeente",
+    "gemeenteVoorbeeld": "Bijvoorbeeld Anderlecht",
+    "gemeenteHulp": "Je ziet enkel aanvragen uit je buurt.",
+    "hulpHulp": "Kies er één of meer.",
+    "dagenHulp": "Je kiest altijd zelf welke aanvraag je aanneemt. Alles kan je later aanpassen in je profiel.",
+    "verzondenTitel": "Aanvraag ontvangen",
+    "verzondenTekst": "Je buddy-account is aangevraagd. De vzw neemt contact met je op over de activatie.",
+    "naarWelkom": "Terug naar start",
+    "rol": {
+      "vrijwilliger": "Vrijwilliger",
+      "vrijwilligerUitleg": "Praktische hulp, via een vzw",
+      "vroedvrouw": "Vroedvrouw",
+      "vroedvrouwUitleg": "Vragen beantwoorden via berichten"
+    },
+    "hulp": {
+      "boodschappen": "Boodschappen",
+      "poetsen": "Poetsen",
+      "begeleiding": "Begeleiding naar afspraak"
+    },
+    "dagen": {
+      "maandag": "Ma",
+      "dinsdag": "Di",
+      "woensdag": "Wo",
+      "donderdag": "Do",
+      "vrijdag": "Vr",
+      "zaterdag": "Za",
+      "zondag": "Zo"
+    },
+    "fout": {
+      "naamVzw": "Vul je voornaam en de naam van je vzw in.",
+      "gemeente": "Vul je gemeente in.",
+      "hulp": "Kies minstens één soort hulp.",
+      "beschikbaarheid": "Kies minstens één beschikbare dag.",
+      "onbekend": "Je aanvraag is niet verstuurd. Probeer het opnieuw."
+    },
+    "stap1": {
+      "titel": "Hoe wil je helpen?",
+      "uitleg": "Kies wat bij jou past."
+    },
+    "stap2": {
+      "titel": "Over jou",
+      "uitleg": "Zo weten mama’s wie je bent."
+    },
+    "stap3": {
+      "titel": "Waar woon je?",
+      "uitleg": "Je helpt in je eigen buurt."
+    },
+    "stap4": {
+      "titel": "Waarmee help je?",
+      "uitleg": "Je krijgt enkel die aanvragen."
+    },
+    "stap5": {
+      "titel": "Wanneer ben je vrij?",
+      "uitleg": "Je kiest altijd zelf welke aanvraag je aanneemt."
+    }
+  },
   "registreren": {
     "titel": "Account maken",
     "ondertitel": "Het duurt maar 2 minuten.",
