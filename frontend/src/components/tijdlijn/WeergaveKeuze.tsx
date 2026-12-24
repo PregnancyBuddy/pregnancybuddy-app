@@ -43,6 +43,8 @@ const styles = StyleSheet.create({
   knop: {
     flex: 1,
     minHeight: 44,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
@@ -52,6 +54,7 @@ const styles = StyleSheet.create({
     ...schaduwen.kaart,
   },
   tekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 14,
     color: kleuren.tekstGrijs,

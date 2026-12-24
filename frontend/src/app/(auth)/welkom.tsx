@@ -144,6 +144,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tekstLinkTekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 14,
     color: kleuren.paarsAccent,
