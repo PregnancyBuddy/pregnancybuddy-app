@@ -2,6 +2,8 @@
 // TODO V24 (Mijn contacten): de gebruiker vult deze nummers zelf in. Dit zijn de nepnummers uit het prototype.
 
 export const NOODNUMMER = '112';
+/** Uit het prototype (V20, V21). Werkdagen van 8 tot 20 u. */
+export const KIND_EN_GEZIN_LIJN = '078150100';
 
 export type Contact = {
   soort: 'vroedvrouw' | 'huisarts' | 'gynaecoloog';
