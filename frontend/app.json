@@ -34,7 +34,14 @@
         }
       ],
       "expo-localization",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Met Face ID kan je PregnancyBuddy vergrendelen, zodat enkel jij je gegevens ziet."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

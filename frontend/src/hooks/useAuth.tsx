@@ -5,6 +5,7 @@ import type { Href } from 'expo-router';
 import { createContext, use, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 
 import { useLokaal } from '@/hooks/useLokaal';
+import i18n from '@/i18n';
 import * as auth from '@/services/auth';
 import { laadOpslag, lees, wisPersoonlijk, zet, type Fase } from '@/services/opslag';
 import type { Gebruiker, RegistreerGegevens, Resultaat, Rol } from '@/services/auth';
@@ -28,6 +29,10 @@ type AuthWaarde = {
   rondOnboardingAf: (z: OnboardingAntwoorden) => Promise<Resultaat<Zwangerschap>>;
   /** Meldt af en wist alles wat persoonlijk is van deze gsm. Waarschuw de gebruiker eerst. */
   meldAf: () => Promise<void>;
+  /** Trekt de toestemming in (V28): de tijdlijn is dan gepauzeerd tot ze A04 opnieuw invult. */
+  trekToestemmingIn: () => Promise<boolean>;
+  /** Wist het account op de server en alles op de gsm. */
+  verwijderAccount: () => Promise<Resultaat<null>>;
 };
 
 const AuthContext = createContext<AuthWaarde | null>(null);
@@ -50,7 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [gebruiker, setGebruiker] = useState<Gebruiker | null>(null);
   const [zwangerschap, setZwangerschap] = useState<Zwangerschap | null>(null);
-  const [fases] = useLokaal('fase');
+  const [fases, zetFases] = useLokaal('fase');
+  const [ingetrokken, zetIngetrokken] = useLokaal('ingetrokken');
+  // TODO backend: intrekken bestaat nog niet op de server, dus we onthouden het op de gsm.
+  const zichtbaar = gebruiker && ingetrokken[gebruiker.id] ? { ...gebruiker, toestemming: false } : gebruiker;
 
   function toonSessie(nieuweToken: string, nieuweGebruiker: Gebruiker, nieuweZwangerschap: Zwangerschap | null) {
     setToken(nieuweToken);
@@ -95,6 +103,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await wisPersoonlijk();
   }
 
+  async function trekToestemmingIn(): Promise<boolean> {
+    return gebruiker ? zetIngetrokken((oud) => ({ ...oud, [gebruiker.id]: true })) : false;
+  }
+
+  async function verwijderAccount(): Promise<Resultaat<null>> {
+    if (!token || !gebruiker) return { ok: false, fout: 'nietAangemeld' };
+    const r = await auth.verwijderAccount(token);
+    if (!r.ok) return r;
+    const { id } = gebruiker;
+    await zetFases(({ [id]: _weg, ...rest }) => rest);
+    await zetIngetrokken(({ [id]: _weg, ...rest }) => rest);
+    await meldAf();
+    return r;
+  }
+
   // Bij het opstarten: is er een bewaarde token en is die nog geldig (GET /auth/me)?
   const herstelSessie = useEffectEvent(async () => {
     const bewaard = await laadToken();
@@ -121,7 +144,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     toonAfgemeld();
   });
   useEffect(() => {
-    laadOpslag().then(() => herstelSessie());
+    laadOpslag().then(() => {
+      const taal = lees('taal');
+      if (taal) i18n.changeLanguage(taal);
+      herstelSessie();
+    });
   }, []);
 
   async function registreer(g: RegistreerGegevens): Promise<Resultaat<Gebruiker>> {
@@ -140,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!token) return { ok: false, fout: 'nietAangemeld' };
     const r = await auth.geefToestemming(token);
     if (r.ok) {
+      await zetIngetrokken(({ [r.data.id]: _weg, ...rest }) => rest);
       setGebruiker(r.data);
       await bewaarSessie(r.data, zwangerschap);
     }
@@ -158,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const waarde: AuthWaarde = {
     status,
-    gebruiker,
+    gebruiker: zichtbaar,
     rol: gebruiker?.rol ?? null,
     voornaam: gebruiker?.voornaam ?? '',
     uitgerekend: zwangerschap?.uitgerekend ?? null,
@@ -169,6 +197,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     geefToestemming,
     rondOnboardingAf,
     meldAf,
+    trekToestemmingIn,
+    verwijderAccount,
   };
 
   return <AuthContext value={waarde}>{children}</AuthContext>;

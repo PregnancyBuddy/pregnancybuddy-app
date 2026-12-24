@@ -14,11 +14,14 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 import type { Afspraak } from '@/data/afspraken';
+import type { Contact, ContactSoort } from '@/data/contacten';
 import type { Taak } from '@/data/taken';
 import type { Vraag } from '@/data/vragen';
+import type { Taal } from '@/i18n';
 import type { AgendaApp } from '@/services/agenda';
 import type { Gebruiker } from '@/services/auth';
 import type { Bericht } from '@/services/berichten';
+import type { Volglink } from '@/services/delen';
 import type { Aanvraag, AanvraagDetail } from '@/services/hulp';
 import type { Zwangerschap } from '@/services/zwangerschap';
 
@@ -56,6 +59,20 @@ export type Opslag = {
   postcode: string;
   /** Tekstgrootte in de app (V16). */
   tekstgrootte: Tekstgrootte;
+  /** Gekozen taal, of null: dan volgen we de taal van de gsm. */
+  taal: Taal | null;
+  /** App vergrendelen met de code, vingerafdruk of het gezicht (V16). */
+  slot: boolean;
+  /** Geen woord "zwanger" op het vergrendelscherm (V16). */
+  discreet: boolean;
+  nieuwsbrief: boolean;
+  meldingen: { email: boolean; bundel: boolean; week: boolean; dagen: 1 | 3 | 7 };
+  /** Welke meldingen (V09) ze al zag. */
+  meldingenGezien: string[];
+  contacten: Partial<Record<ContactSoort, Contact>>;
+  nepLinks: Volglink[] | null;
+  /** Wie haar toestemming introk (V28), per gebruiker. */
+  ingetrokken: Record<string, boolean>;
 };
 
 type Instelling<T> = { begin: T; veilig: boolean; blijft?: boolean };
@@ -89,6 +106,19 @@ const SLEUTELS: { [K in keyof Opslag]: Instelling<Opslag[K]> } = {
   gesprekken: { begin: {}, veilig: true },
   postcode: { begin: '', veilig: true },
   tekstgrootte: { begin: 'normaal', veilig: false, blijft: true },
+  taal: { begin: null, veilig: false, blijft: true },
+  slot: { begin: false, veilig: true },
+  // TODO backend: geen endpoint voor meldingen, e-mailvoorkeuren of de nieuwsbrief. De app stuurt nog niets.
+  discreet: { begin: true, veilig: false },
+  nieuwsbrief: { begin: false, veilig: false },
+  meldingen: { begin: { email: false, bundel: true, week: false, dagen: 3 }, veilig: false },
+  meldingenGezien: { begin: [], veilig: true },
+  // TODO backend: geen endpoint voor contacten (V24).
+  contacten: { begin: {}, veilig: true },
+  // Enkel voor de mock: in API-modus komen de links van GET /pregnancies/{id}/follow-links.
+  nepLinks: { begin: null, veilig: true },
+  // TODO backend: geen endpoint om de toestemming in te trekken.
+  ingetrokken: { begin: {}, veilig: true, blijft: true },
 };
 
 const NAMEN = Object.keys(SLEUTELS) as (keyof Opslag)[];
@@ -229,6 +259,12 @@ export function zet<K extends keyof Opslag>(naam: K, waarde: Opslag[K] | ((oud: 
   geheugen[naam] = nieuw;
   meld();
   return inRij(() => schrijf(naam, nieuw));
+}
+
+/** Alles wat van haar op deze gsm staat, voor "Mijn gegevens downloaden" (V28). Zonder token en zonder testaccounts. */
+export function exporteer(): Partial<Opslag> {
+  const nooit: (keyof Opslag)[] = ['token', 'eigenaar', 'nepAccounts', 'nepZwangerschappen', 'fase', 'ingetrokken'];
+  return Object.fromEntries(NAMEN.filter((n) => !nooit.includes(n)).map((n) => [n, geheugen[n]]));
 }
 
 /** Wist alle persoonlijke gegevens (afmelden, account verwijderen). Wat op "blijft" staat, blijft. */
