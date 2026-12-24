@@ -4,23 +4,14 @@ import { router } from 'expo-router';
 import { Download, Settings } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { ChatbotKnop } from '@/components/ChatbotKnop';
 import { Checklist } from '@/components/tijdlijn/Checklist';
 import { WeekKaart } from '@/components/tijdlijn/WeekKaart';
 import { WeekLijst } from '@/components/tijdlijn/WeekLijst';
 import { WeergaveKeuze, type Weergave } from '@/components/tijdlijn/WeergaveKeuze';
-import { GradientHeader, IcoonKnop, Laadfout } from '@/components/ui';
+import { GradientHeader, IcoonKnop, Laadfout, Tekst } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen, tijdlijnKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
@@ -58,7 +49,7 @@ export default function TijdlijnScherm() {
   const pdfKnop = (
     <Pressable onPress={maakPdf} accessibilityRole="button" accessibilityLabel={t('tijdlijn.pdfLabel')} style={styles.pdfKnop}>
       <Download color={kleuren.kaart} size={16} />
-      <Text style={styles.pdfTekst}>{t('tijdlijn.pdf')}</Text>
+      <Tekst style={styles.pdfTekst}>{t('tijdlijn.pdf')}</Tekst>
     </Pressable>
   );
 
@@ -88,7 +79,7 @@ export default function TijdlijnScherm() {
           {laden ? (
             <View style={styles.laden}>
               <ActivityIndicator color={kleuren.paarsAccent} />
-              <Text style={styles.ladenTekst}>{t('tijdlijn.laden')}</Text>
+              <Tekst style={styles.ladenTekst}>{t('tijdlijn.laden')}</Tekst>
             </View>
           ) : fout ? (
             <Laadfout fout={fout} onOpnieuw={herlaad} />

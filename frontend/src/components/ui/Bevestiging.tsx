@@ -1,8 +1,10 @@
 /** Groenblauw kadertje met een vinkje en een korte bevestiging, bv. "Afspraak opgeslagen." */
 import { Check } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 export function Bevestiging({ tekst }: { tekst: string }) {
   return (
@@ -11,7 +13,7 @@ export function Bevestiging({ tekst }: { tekst: string }) {
       <View style={styles.bol}>
         <Check color={kleuren.kaart} size={15} strokeWidth={3} />
       </View>
-      <Text style={styles.tekst}>{tekst}</Text>
+      <Tekst style={styles.tekst}>{tekst}</Tekst>
     </View>
   );
 }

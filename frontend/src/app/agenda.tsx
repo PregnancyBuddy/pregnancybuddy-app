@@ -4,9 +4,9 @@ import { router } from 'expo-router';
 import { Calendar, Check, ChevronRight, Clock, Lock, Settings } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Bevestiging, Card, GradientHeader, IcoonKnop } from '@/components/ui';
+import { Bevestiging, Card, GradientHeader, IcoonKnop, Tekst } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen, schaduwen, zwangerKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTerug } from '@/hooks/useTerug';
@@ -72,11 +72,11 @@ export default function AgendaScherm() {
           <View style={styles.blok}>
             <View style={styles.snel}>
               <Clock color={kleuren.paarsAccent} size={14} />
-              <Text style={styles.snelTekst}>{t('agenda.snel')}</Text>
+              <Tekst style={styles.snelTekst}>{t('agenda.snel')}</Tekst>
             </View>
-            <Text style={styles.vraag} accessibilityRole="header">
+            <Tekst style={styles.vraag} accessibilityRole="header">
               {t('agenda.welke')}
-            </Text>
+            </Tekst>
             {AGENDA_APPS.map((app) => (
               <Pressable
                 key={app}
@@ -88,42 +88,42 @@ export default function AgendaScherm() {
                   <Calendar color={kleuren.kaart} size={20} />
                 </View>
                 <View style={styles.appTekst}>
-                  <Text style={styles.appNaam}>{t(`agenda.app.${app}`)}</Text>
-                  <Text style={styles.appToestel}>{t(`agenda.toestel.${app}`)}</Text>
+                  <Tekst style={styles.appNaam}>{t(`agenda.app.${app}`)}</Tekst>
+                  <Tekst style={styles.appToestel}>{t(`agenda.toestel.${app}`)}</Tekst>
                 </View>
                 <ChevronRight color={kleuren.grijsLicht} size={18} />
               </Pressable>
             ))}
-            <Text style={styles.uitleg}>
+            <Tekst style={styles.uitleg}>
               {`${t('agenda.uitleg')} `}
-              <Text style={styles.vet}>{t('agenda.abonneer')}</Text>
+              <Tekst style={styles.vet}>{t('agenda.abonneer')}</Tekst>
               {` ${t('agenda.of')} `}
-              <Text style={styles.vet}>{t('agenda.toevoegen')}</Text>.
-            </Text>
+              <Tekst style={styles.vet}>{t('agenda.toevoegen')}</Tekst>.
+            </Tekst>
           </View>
         ) : (
           <Card style={styles.gekoppeld}>
             <View style={styles.vinkBol}>
               <Check color={kleuren.kaart} size={28} strokeWidth={3} />
             </View>
-            <Text style={styles.gekoppeldTitel} accessibilityRole="header">
+            <Tekst style={styles.gekoppeldTitel} accessibilityRole="header">
               {t('agenda.gekoppeld', { app: t(`agenda.app.${agenda}`) })}
-            </Text>
-            <Text style={styles.gekoppeldUitleg}>{t('agenda.gekoppeldUitleg')}</Text>
+            </Tekst>
+            <Tekst style={styles.gekoppeldUitleg}>{t('agenda.gekoppeldUitleg')}</Tekst>
             <Pressable onPress={() => setKiezen(true)} accessibilityRole="button" style={styles.tekstKnop}>
-              <Text style={styles.tekstKnopTekst}>{t('agenda.andere')}</Text>
+              <Tekst style={styles.tekstKnopTekst}>{t('agenda.andere')}</Tekst>
             </Pressable>
           </Card>
         )}
 
         <View style={styles.privacy}>
           <Lock color={kleuren.paarsAccent} size={18} />
-          <Text style={styles.privacyTekst}>{t('agenda.privacy')}</Text>
+          <Tekst style={styles.privacyTekst}>{t('agenda.privacy')}</Tekst>
         </View>
 
         {agenda ? (
           <Pressable onPress={stop} accessibilityRole="button" style={styles.stop}>
-            <Text style={styles.stopTekst}>{t('agenda.stoppen')}</Text>
+            <Tekst style={styles.stopTekst}>{t('agenda.stoppen')}</Tekst>
           </Pressable>
         ) : null}
         {gestopt ? <Bevestiging tekst={t('agenda.gestopt')} /> : null}

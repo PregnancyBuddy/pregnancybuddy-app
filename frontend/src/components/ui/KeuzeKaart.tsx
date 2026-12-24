@@ -1,7 +1,9 @@
 /** Keuzekaart met een rondje (radio) links, een titel en optioneel een uitleg: kies één kaart uit een groep. */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { kleuren, lettertypen } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 type KeuzeKaartProps = {
   titel: string;
@@ -27,8 +29,8 @@ export function KeuzeKaart({ titel, uitleg, gekozen, onPress }: KeuzeKaartProps)
       ]}>
       <View style={[styles.rondje, gekozen && styles.rondjeGekozen]} />
       <View style={styles.tekstBlok}>
-        <Text style={styles.titel}>{titel}</Text>
-        {uitleg ? <Text style={styles.uitleg}>{uitleg}</Text> : null}
+        <Tekst style={styles.titel}>{titel}</Tekst>
+        {uitleg ? <Tekst style={styles.uitleg}>{uitleg}</Tekst> : null}
       </View>
     </Pressable>
   );
