@@ -230,6 +230,8 @@
     "vragenKlaar_other": "{{count}} questions prêtes à emporter",
     "alarm": "Des symptômes ? Signaux d’alerte",
     "alarmUitleg": "Quand appeler tout de suite",
+    "nood": "112 et mes contacts",
+    "noodUitleg": "Appelle vite le bon numéro",
     "chatbot": "Chatbot : demande à PregnancyBuddy",
     "tabs": {
       "buddy": "Buddy",
@@ -631,6 +633,7 @@
   "contacten": {
     "titel": "Mes contacts",
     "ondertitel": "Ces numéros sont prêts dans tes signaux d'alarme",
+    "ondertitelGeboren": "Ces numéros sont prêts à côté du 112",
     "soort": {
       "vroedvrouw": "Sage-femme",
       "materniteit": "Maternité",
@@ -811,6 +814,8 @@
     "uitlegVan": "Tu es hors ligne. Tu vois ta dernière chronologie enregistrée le {{moment}}.",
     "bewaard": "Tu vois ta dernière chronologie enregistrée le {{moment}}.",
     "terugOnline": "Tu es de nouveau en ligne.",
+    "nood": "Numéro d'urgence 112",
+    "noodUitleg": "Appeler fonctionne aussi sans internet",
     "niet": "Indisponible hors ligne",
     "wacht": "En attente d'internet",
     "vraag": "Demander à PregnancyBuddy",

@@ -230,6 +230,8 @@
     "vragenKlaar_other": "{{count}} questions ready to bring",
     "alarm": "Symptoms? Warning signs",
     "alarmUitleg": "When to call right away",
+    "nood": "112 and my contacts",
+    "noodUitleg": "Quickly call the right number",
     "chatbot": "Chatbot: ask PregnancyBuddy",
     "tabs": {
       "buddy": "Buddy",
@@ -631,6 +633,7 @@
   "contacten": {
     "titel": "My contacts",
     "ondertitel": "These numbers are ready with your warning signs",
+    "ondertitelGeboren": "These numbers are ready next to 112",
     "soort": {
       "vroedvrouw": "Midwife",
       "materniteit": "Maternity ward",
@@ -811,6 +814,8 @@
     "uitlegVan": "You are offline. You see your last saved timeline from {{moment}}.",
     "bewaard": "You see your last saved timeline from {{moment}}.",
     "terugOnline": "You are back online.",
+    "nood": "Emergency number 112",
+    "noodUitleg": "Calling also works without internet",
     "niet": "Not available offline",
     "wacht": "Waiting for internet",
     "vraag": "Ask PregnancyBuddy",
