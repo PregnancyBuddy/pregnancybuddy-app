@@ -52,11 +52,10 @@
     "email": "Adresse e-mail",
     "wachtwoord": "Mot de passe",
     "vergeten": "Mot de passe oublié ?",
-    "vergetenVerstuurd": "Nous t'avons envoyé un e-mail pour réinitialiser ton mot de passe.",
-    "blokkering": "Après 5 tentatives incorrectes, tu attends 15 minutes.",
     "knop": "Se connecter",
     "geenAccount": "Pas encore de compte ?",
-    "accountMaken": "Créer un compte"
+    "accountMaken": "Créer un compte",
+    "vergetenUitleg": "Réinitialiser ton mot de passe n'est pas encore possible dans l'app."
   },
   "toestemming": {
     "titel": "Ta vie privée",
@@ -73,7 +72,7 @@
     "gegevens": "J'accepte que mes données de grossesse soient utilisées pour ma chronologie. Révocable à tout moment.",
     "herinneringen": "Envoie-moi des rappels par e-mail.",
     "verplicht": "Obligatoire",
-    "optioneel": "Facultatif · modifiable plus tard",
+    "optioneel": "Facultatif · modifiable plus tard. L'app n'envoie pas encore d'e-mails.",
     "knopUit": "Coche les cases obligatoires",
     "knop": "D'accord, continuer",
     "stoppenTitel": "Tu veux arrêter ?",
@@ -251,6 +250,11 @@
       "dagboek": "Mon journal",
       "info": "Infos & blogs",
       "luisteren": "Écouter"
+    },
+    "hulp": {
+      "titel": "Besoin d'aide ?",
+      "uitleg": "Choisis ton buddy : aide pratique ou une sage-femme pour tes questions. Gratuit.",
+      "knop": "Demander"
     }
   },
   "tijdlijn": {
@@ -290,17 +294,20 @@
     "klaarTeller": "{{klaar}} sur {{totaal}} faites",
     "pdf": "PDF",
     "pdfLabel": "Imprimer en PDF",
-    "pdfKlaar": "Ton PDF est prêt à imprimer.",
+    "pdfKlaar": "Ton PDF est créé.",
     "afvinken": "Cocher",
     "verborgen": "Masquée",
     "terugzetten": "Remettre",
     "eigenToevoegen": "Ajouter ma propre tâche",
     "eigenTaak": "Ma tâche",
     "eigenVoorbeeld": "Préparer la chambre de bébé",
-    "eigenHulp": "Apparaît aussi dans ton agenda",
+    "eigenHulp": "Uniquement sur ce gsm, pas dans ton agenda",
     "eigenKnop": "Ajouter",
     "eigenToegevoegd": "Tâche ajoutée à ta checklist.",
-    "afvinkenFout": "La tâche n'a pas pu être cochée"
+    "afvinkenFout": "La tâche n'a pas pu être cochée",
+    "pdfFout": "Impossible de créer ou partager le PDF. Réessaie.",
+    "pdfTitel": "Ma checklist",
+    "pdfGemaakt": "Créé avec PregnancyBuddy le {{datum}}"
   },
   "taak": {
     "watDoen": "Que dois-tu faire ?",
@@ -312,10 +319,8 @@
     "minutenLabel": "Prend environ {{aantal}} minutes",
     "tussenWeken": "entre la semaine {{van}} et {{tot}}",
     "inWeek": "à la semaine {{week}}",
-    "herinnering": "Rappel le {{datum}}. Aussi dans ton agenda.",
-    "gevalideerd": "Info validée",
+    "herinnering": "Prévu le {{datum}}.",
     "bron": "Source :",
-    "nagekeken": "vérifiée par une sage-femme",
     "melden": "Cette info est incorrecte ? Signale-le",
     "watKlopt": "Qu'est-ce qui ne va pas ?",
     "reden": {
@@ -330,10 +335,15 @@
     "andereDatum": "Autre date",
     "later": "Plus tard",
     "nietVoorMij": "Pas pour moi",
-    "nieuweDeadline": "Nouvelle échéance : {{datum}}. Ton agenda s'adapte.",
-    "laterBevestiging": "On te le rappelle dans 3 jours.",
+    "nieuweDeadline": "Nouvelle date : {{datum}}.",
+    "laterBevestiging": "Cette tâche revient sur l'accueil dans 3 jours.",
     "verborgenBevestiging": "Masquée. Tu peux la remettre via la checklist.",
-    "nietGevonden": "Cette tâche n'existe pas (plus)."
+    "nietGevonden": "Cette tâche n'existe pas (plus).",
+    "inAgenda": "Aussi dans ton agenda.",
+    "bronTitel": "D'où vient cette info ?",
+    "kiesDatum": "Choisis une nouvelle date",
+    "kiesDeze": "Choisir cette date",
+    "datumFout": "Choisis une date à partir d'aujourd'hui."
   },
   "agenda": {
     "titel": "Connecter ton agenda",
@@ -366,7 +376,7 @@
   },
   "afspraak": {
     "titel": "Mes rendez-vous",
-    "ondertitel": "Ils apparaissent aussi dans ton agenda, avec un rappel",
+    "ondertitel": "Emporte aussi tes questions",
     "geen": "Pas encore de rendez-vous.",
     "nieuw": "Nouveau rendez-vous",
     "soort": "Type de rendez-vous",
@@ -391,7 +401,7 @@
     "waarVoorbeeld": "Hôpital, maternité",
     "vragenGaanMee": "Tes questions suivent automatiquement.",
     "opslaan": "Enregistrer le rendez-vous",
-    "opgeslagen": "Rendez-vous enregistré et ajouté à ton agenda.",
+    "opgeslagen": "Rendez-vous enregistré sur ce gsm.",
     "fout": {
       "datum": "Indique une date valide.",
       "verleden": "Cette date est déjà passée.",
@@ -690,9 +700,9 @@
     "titel": "Vie privée et tes données",
     "ondertitel": "Court et clair : ce que nous faisons de tes données",
     "wat": "Ce que nous gardons",
-    "watUitleg": "Ton nom et ton e-mail, date prévue, commune, tâches et demandes d'aide",
+    "watUitleg": "Ton nom et ton e-mail, la date prévue, la commune, les tâches, les demandes d'aide et ce que tu remplis dans Informations de base",
     "opGsm": "Uniquement sur ton gsm",
-    "opGsmUitleg": "Rendez-vous, questions, contacts, messages et journal. Effacés à la déconnexion",
+    "opGsmUitleg": "Rendez-vous, questions, tâches personnelles, contacts, messages et journal. Effacés à la déconnexion",
     "waarom": "Pourquoi",
     "waaromUitleg": "Pour créer ta chronologie et tes rappels",
     "wie": "Qui le voit",
@@ -799,5 +809,88 @@
     "pauzeren": "Mettre en pause",
     "alle": "Tous les épisodes",
     "uitleg": "Il n'y a pas encore de vrais épisodes. Cet écran montre à quoi cela ressemblera."
+  },
+  "offline": {
+    "banner": "Tu es hors ligne. Vois ce qui fonctionne",
+    "titel": "Hors ligne",
+    "uitleg": "Tu es hors ligne. Tu vois ta dernière chronologie enregistrée.",
+    "uitlegVan": "Tu es hors ligne. Tu vois ta dernière chronologie enregistrée le {{moment}}.",
+    "bewaard": "Tu vois ta dernière chronologie enregistrée le {{moment}}.",
+    "terugOnline": "Tu es de nouveau en ligne.",
+    "nood": "Numéro d'urgence 112",
+    "noodUitleg": "Appeler fonctionne aussi sans internet",
+    "niet": "Indisponible hors ligne",
+    "wacht": "En attente d'internet",
+    "vraag": "Demander à PregnancyBuddy",
+    "afvinken": "Tu peux cocher. Nous l'envoyons dès que tu es en ligne.",
+    "wachtend_one": "{{count}} tâche cochée attend la connexion.",
+    "wachtend_other": "{{count}} tâches cochées attendent la connexion."
+  },
+  "geboren": {
+    "rij": "Mon bébé est né",
+    "titel": "Ton bébé est né !",
+    "proficiat": "Félicitations !",
+    "uitleg": "Confirme la naissance et nous clôturons tes tâches de grossesse.",
+    "datum": "Date de naissance",
+    "datumFout": "Indique une date valable, au plus tard aujourd'hui.",
+    "verandert": "Ce qui change",
+    "stap1": "Les rappels et les infos de grossesse par semaine s'arrêtent",
+    "stap2": "Les tâches de grossesse ouvertes sont clôturées, aussi dans ton agenda",
+    "stap3": "Les demandes d'aide continuent",
+    "teRegelen": "À organiser après la naissance",
+    "taak": {
+      "aangifte": "Déclaration de naissance",
+      "kraamzorg": "Démarrer les soins postnatals",
+      "kennismaking": "Rencontre avec Kind en Gezin ou l'ONE"
+    },
+    "taakUitleg": {
+      "aangifte": "Dans les 15 jours, à la commune où ton enfant est né",
+      "kraamzorg": "Si tu les as demandés",
+      "kennismaking": "À Bruxelles, tu choisis : néerlandophone ou francophone"
+    },
+    "opvolging": "Suivi après la naissance : bientôt.",
+    "knop": "Confirmer la naissance",
+    "klaar": "Félicitations ! Tes tâches de grossesse sont clôturées.",
+    "ongedaan": "Pas encore né ? Annuler",
+    "ongedaanTitel": "Revenir à ta grossesse ?",
+    "ongedaanUitleg": "Ta chronologie revient. Reconnecte ton agenda dans les paramètres.",
+    "ongedaanKnop": "Annuler",
+    "homeUitleg": "Profite de ton petit bout. Les infos par semaine sont arrêtées."
+  },
+  "basis": {
+    "titel": "Informations de base",
+    "rij": "Informations de base (facultatif)",
+    "ondertitel": "Facultatif. Destiné à ta sage-femme buddy.",
+    "heb": "As-tu l'un de ces éléments ?",
+    "aandoening": {
+      "allergie": "Allergie",
+      "zwangerschapsdiabetes": "Diabète gestationnel",
+      "diabetes": "Diabète de type 1 ou 2",
+      "bloeddruk": "Hypertension",
+      "schildklier": "Problème de thyroïde",
+      "tweeling": "Jumeaux"
+    },
+    "welke": "Quelle allergie ?",
+    "welkeHulp": "P. ex. noix, gluten, lactose, pénicilline",
+    "welkeFout": "Indique ton allergie.",
+    "eten": "Comment manges-tu ?",
+    "voeding": {
+      "vegetarisch": "Végétarien",
+      "veganistisch": "Végan",
+      "halal": "Halal",
+      "lactosevrij": "Sans lactose"
+    },
+    "nietVerplicht": "Pas obligatoire. Le chatbot et les buddies n'utilisent pas ces infos.",
+    "akkoordVoor": "J'accepte les",
+    "akkoordLink": "paramètres de confidentialité",
+    "akkoordNa": "pour ces données. Je peux toujours les modifier ou les effacer.",
+    "akkoordFout": "Coche d'abord que tu es d'accord.",
+    "privacy": "Conservé de manière chiffrée. Jamais visible pour les buddies ou les personnes qui suivent via un lien. Aucun lien avec eHealth.",
+    "opslaan": "Enregistrer",
+    "opgeslagen": "Enregistré. Pour l'instant, toi seule vois ces infos.",
+    "wissen": "Tout effacer",
+    "wissenTitel": "Effacer les informations de base ?",
+    "wissenUitleg": "Nous effaçons tes réponses immédiatement.",
+    "gewist": "Tes réponses sont effacées."
   }
 }
