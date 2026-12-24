@@ -1,17 +1,14 @@
-/** Waar de login-token bewaard wordt. Nu enkel in het geheugen: na herladen ben je afgemeld. */
-// TODO: expo-secure-store installeren (npx expo install expo-secure-store) en de token daarin bewaren,
-// nooit in AsyncStorage of als gewone tekst. Dan blijft ze 7 dagen ingelogd, zoals de backend toelaat.
-
-let token: string | null = null;
+/** De login-token: in de sleutelhanger van de gsm (zie opslag.ts), nooit als gewone tekst. */
+import { lees, zet } from './opslag';
 
 export async function laadToken(): Promise<string | null> {
-  return token;
+  return lees('token');
 }
 
 export async function bewaarToken(nieuw: string): Promise<void> {
-  token = nieuw;
+  await zet('token', nieuw);
 }
 
 export async function wisToken(): Promise<void> {
-  token = null;
+  await zet('token', null);
 }
