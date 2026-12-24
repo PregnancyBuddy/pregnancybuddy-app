@@ -15,6 +15,9 @@ const TABS: { route: string; label: 'buddy' | 'home' | 'tijdlijn'; icoon: Lucide
   { route: 'tijdlijn', label: 'tijdlijn', icoon: List },
 ];
 
+/** De labels groeien maar een beetje mee met grote systeemtekst: anders past "Chronologie" niet in zijn tab. */
+const MAX_TEKST = 1.3;
+
 export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -60,7 +63,9 @@ export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
                     </LinearGradient>
                   </View>
                 </View>
-                <Text style={[styles.label, gekozen && styles.labelGekozen]}>{label}</Text>
+                <Text style={[styles.label, gekozen && styles.labelGekozen]} maxFontSizeMultiplier={MAX_TEKST}>
+                  {label}
+                </Text>
               </Pressable>
             );
           }
@@ -76,7 +81,9 @@ export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
               <View style={[styles.icoonPil, gekozen && styles.icoonPilGekozen]}>
                 <Icoon color={gekozen ? kleuren.paarsAccent : kleuren.tekstGrijs} size={21} />
               </View>
-              <Text style={[styles.label, gekozen && styles.labelGekozen]}>{label}</Text>
+              <Text style={[styles.label, gekozen && styles.labelGekozen]} maxFontSizeMultiplier={MAX_TEKST}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}
