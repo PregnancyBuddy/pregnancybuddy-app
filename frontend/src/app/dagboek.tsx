@@ -23,7 +23,7 @@ export default function DagboekScherm() {
   const taal = i18n.language as Taal;
   const terug = useTerug('/home');
   const groot = useGroteTekst();
-  const { uitgerekend } = useAuth();
+  const { uitgerekend, fase } = useAuth();
   const [dagboek, zetDagboek] = useLokaal('dagboek');
   const [, zetVragen] = useLokaal('vragen');
   // De dag van openen: blijft het scherm open na middernacht, dan hoort de invoer nog bij die dag.
@@ -58,7 +58,7 @@ export default function DagboekScherm() {
     setStand(gelukt ? 'opgeslagen' : 'mislukt');
   }
 
-  const week = uitgerekend ? berekenVoortgang(uitgerekend).week : null;
+  const week = uitgerekend && !fase ? berekenVoortgang(uitgerekend).week : null;
   const ondertitel = [dagTekst(dag, taal), week ? t('dagboek.week', { week }) : null].filter(Boolean).join(' · ');
 
   return (
@@ -150,7 +150,8 @@ export default function DagboekScherm() {
         </View>
       ) : null}
 
-      {merk.some((m) => MET_ALARM.includes(m)) ? (
+      {/* Alarmsignalen (V07) gaat over de zwangerschap. */}
+      {!fase && merk.some((m) => MET_ALARM.includes(m)) ? (
         <Pressable
           onPress={() => router.push('/alarmsignalen')}
           accessibilityRole="button"
