@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkTekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekst,
     fontSize: 14,
     color: kleuren.tekstGrijs,

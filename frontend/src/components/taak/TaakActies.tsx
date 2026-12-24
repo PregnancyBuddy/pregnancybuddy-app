@@ -106,6 +106,8 @@ const styles = StyleSheet.create({
   },
   afvinken: {
     minHeight: 54,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -115,12 +117,16 @@ const styles = StyleSheet.create({
     ...schaduwen.kaart,
   },
   afvinkenTekst: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 16,
     color: kleuren.kaart,
   },
   afgevinkt: {
     minHeight: 54,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
@@ -129,18 +135,24 @@ const styles = StyleSheet.create({
     backgroundColor: zwangerKleuren.groenblauwHalo,
   },
   afgevinktTekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 15,
     color: zwangerKleuren.groenblauwDonker,
   },
+  // Naast elkaar; past een tekst niet, dan gaat de knop naar de volgende regel.
   rij: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   kleineKnop: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: '30%',
+    maxWidth: '100%',
     minHeight: 44,
-    paddingHorizontal: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,

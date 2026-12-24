@@ -68,6 +68,7 @@ const styles = StyleSheet.create({
   knop: {
     minHeight: knopHoogte,
     borderRadius: afronding.pil,
+    paddingVertical: afstanden.sm,
     paddingHorizontal: afstanden.xl,
     alignItems: 'center',
     justifyContent: 'center',
@@ -105,6 +106,7 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   tekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstHalfvet,
   },
 });

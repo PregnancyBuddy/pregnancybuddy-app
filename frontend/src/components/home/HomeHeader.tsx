@@ -8,6 +8,7 @@ import { Logo } from '@/components/Logo';
 import { IcoonKnop } from '@/components/ui';
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
 import { talen, type Taal } from '@/i18n';
+import { eersteNaam } from '@/utils/naam';
 import { dagdeel } from '@/utils/zwangerschapsweek';
 
 type HomeHeaderProps = {
@@ -31,8 +32,9 @@ export function HomeHeader({ voornaam, nieuweMeldingen }: HomeHeaderProps) {
         <Logo size={44} />
         <View style={styles.groet}>
           <Text style={styles.groetTekst}>{t(`home.groet.${dagdeel()}`)}</Text>
-          <Text style={styles.naam} numberOfLines={1}>
-            {voornaam}
+          {/* Hoogstens 1,5x zo groot, zodat een lange naam niet midden in het woord afbreekt. */}
+          <Text style={styles.naam} maxFontSizeMultiplier={1.5}>
+            {eersteNaam(voornaam)}
           </Text>
         </View>
       </View>
@@ -59,8 +61,12 @@ export function HomeHeader({ voornaam, nieuweMeldingen }: HomeHeaderProps) {
 }
 
 const styles = StyleSheet.create({
+  // Past een lange voornaam niet naast de knoppen, dan gaan de knoppen naar een tweede regel (wrap).
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 10,
+    columnGap: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingTop: 22,
@@ -68,13 +74,14 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   links: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   groet: {
-    flex: 1,
+    flexShrink: 1,
     gap: 2,
   },
   groetTekst: {
@@ -89,13 +96,14 @@ const styles = StyleSheet.create({
     color: kleuren.aubergine,
   },
   knoppen: {
+    marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
   taalKnop: {
     minWidth: 48,
-    height: 44,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
