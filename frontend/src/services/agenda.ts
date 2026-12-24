@@ -1,7 +1,7 @@
 /** Agenda koppelen (V08): de geheime iCal-link ophalen of stopzetten, en de link die elke agenda-app opent. */
 // GDPR: de feed-link is geheim (wie hem heeft, ziet de taken). Nooit loggen of tonen.
 
-import { api, GEBRUIK_NEP } from './api';
+import { api, ApiFout, GEBRUIK_NEP } from './api';
 import type { Resultaat } from './auth';
 import { laadToken } from './tokenOpslag';
 
@@ -43,7 +43,9 @@ const echt = {
     try {
       await api(`/users/${gebruikerId}/calendar-feed`, { methode: 'DELETE', token: await laadToken() });
       return { ok: true, data: null };
-    } catch {
+    } catch (e) {
+      // 404: er was geen feed (meer). Dan is er ook niets te stoppen.
+      if (e instanceof ApiFout && e.status === 404) return { ok: true, data: null };
       return { ok: false, fout: 'geenVerbinding' };
     }
   },
