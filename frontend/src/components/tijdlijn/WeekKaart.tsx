@@ -1,8 +1,9 @@
 /** Paarse kaart bovenaan de tijdlijn (V03): "Week 20", weken te gaan en een balk met de drie trimesters. */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Tekst } from '@/components/ui';
 import { kleuren, lettertypen, weekKaartVerloop } from '@/constants/theme';
 import { TRIMESTER_EINDE, type Voortgang } from '@/utils/zwangerschapsweek';
 
@@ -26,8 +27,8 @@ export function WeekKaart({ voortgang }: { voortgang: Voortgang }) {
       accessibilityRole="image"
       accessibilityLabel={label}>
       <View style={styles.kop}>
-        <Text style={styles.week}>{t('tijdlijn.week', { week })}</Text>
-        <Text style={styles.teGaan}>{t('tijdlijn.wekenTeGaan', { count: wekenTeGaan })}</Text>
+        <Tekst style={styles.week}>{t('tijdlijn.week', { week })}</Tekst>
+        <Tekst style={styles.teGaan}>{t('tijdlijn.wekenTeGaan', { count: wekenTeGaan })}</Tekst>
       </View>
 
       <View style={styles.balk}>
@@ -47,9 +48,9 @@ export function WeekKaart({ voortgang }: { voortgang: Voortgang }) {
 
       <View style={styles.labels}>
         {TRIMESTER_WEKEN.map((aantal, i) => (
-          <Text key={i} style={[styles.trimLabel, { flex: aantal }, i + 1 === trimester && styles.trimLabelNu]}>
+          <Tekst key={i} style={[styles.trimLabel, { flex: aantal }, i + 1 === trimester && styles.trimLabelNu]}>
             {t(`tijdlijn.trimKort.t${i + 1}` as 'tijdlijn.trimKort.t1')}
-          </Text>
+          </Tekst>
         ))}
       </View>
     </LinearGradient>
@@ -65,6 +66,9 @@ const styles = StyleSheet.create({
   },
   kop: {
     flexDirection: 'row',
+    // Bij grote tekst gaat "nog 20 weken" naar een tweede regel.
+    flexWrap: 'wrap',
+    columnGap: 12,
     alignItems: 'baseline',
     justifyContent: 'space-between',
   },

@@ -15,6 +15,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { Bewaker } from '@/components/Bewaker';
+import { Vergrendeling } from '@/components/Vergrendeling';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { TijdlijnProvider } from '@/hooks/useTijdlijn';
 
@@ -59,6 +60,7 @@ function Schermen() {
     <>
       <Stack screenOptions={{ headerShown: false }} />
       <Bewaker />
+      <Vergrendeling />
     </>
   );
 }

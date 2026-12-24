@@ -1,14 +1,16 @@
 /** Vinkvakje met label (volledig aanklikbaar) en optioneel onderschrift, zoals "Verplicht". */
 import { Check } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { kleuren, lettertypen } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 type VinkvakProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /** Labeltekst; mag een link bevatten (een <Text onPress>). */
+  /** Labeltekst; mag een link bevatten (een <Tekst onPress>). */
   label: ReactNode;
   onderschrift?: string;
   onderschriftKleur?: string;
@@ -25,11 +27,11 @@ export function Vinkvak({ checked, onChange, label, onderschrift, onderschriftKl
         {checked ? <Check color={kleuren.kaart} size={16} strokeWidth={3} /> : null}
       </View>
       <View style={styles.tekstBlok}>
-        <Text style={styles.label}>{label}</Text>
+        <Tekst style={styles.label}>{label}</Tekst>
         {onderschrift ? (
-          <Text style={[styles.onderschrift, onderschriftKleur ? { color: onderschriftKleur } : null]}>
+          <Tekst style={[styles.onderschrift, onderschriftKleur ? { color: onderschriftKleur } : null]}>
             {onderschrift}
-          </Text>
+          </Tekst>
         ) : null}
       </View>
     </Pressable>

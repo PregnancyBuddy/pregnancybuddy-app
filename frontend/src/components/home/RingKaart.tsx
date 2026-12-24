@@ -3,9 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ChevronRight, Flag } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { VruchtRing } from '@/components/ui';
+import { Tekst, useGroteTekst, VruchtRing } from '@/components/ui';
 import { kleuren, lettertypen, ringKaartVerloop, zwangerKleuren } from '@/constants/theme';
 import { korteDatum } from '@/utils/datum';
 import { berekenVoortgang } from '@/utils/zwangerschapsweek';
@@ -17,6 +17,7 @@ type RingKaartProps = {
 
 export function RingKaart({ uitgerekend }: RingKaartProps) {
   const { t, i18n } = useTranslation();
+  const groot = useGroteTekst();
   const v = berekenVoortgang(uitgerekend);
   const trimesterNaam = t(`home.trimesterNaam.t${v.trimester}`);
   const grootte = t('home.grootte', { fruit: t(`home.fruit.${v.fruit}`) });
@@ -42,15 +43,15 @@ export function RingKaart({ uitgerekend }: RingKaartProps) {
       {/* Eén voorleesblok: "Week 20 van 40, 2de trimester. Jouw kindje is nu ..." */}
       <View style={styles.weekBlok} accessible accessibilityLabel={`${t('home.ringLabel', { week: v.week, trimester: trimesterNaam })}. ${grootte}`}>
         <View style={styles.weekRij}>
-          <Text style={styles.week}>
+          <Tekst style={styles.week}>
             {t('home.week')} {v.week}
-          </Text>
-          <Text style={styles.van40}>{t('home.van40')}</Text>
+          </Tekst>
+          <Tekst style={styles.van40}>{t('home.van40')}</Tekst>
         </View>
-        <Text style={styles.grootte}>{grootte}</Text>
+        <Tekst style={styles.grootte}>{grootte}</Tekst>
       </View>
 
-      <View style={styles.vakjes}>
+      <View style={[styles.vakjes, groot && styles.onderElkaar]}>
         <Vakje label={t('home.trimester')} waarde={`${v.trimester}/3`} />
         <Vakje label={t('home.nogWeken')} waarde={String(v.wekenTeGaan)} />
         <Vakje label={t('home.uitgerekend')} waarde={korteDatum(uitgerekend, i18n.language)} />
@@ -65,9 +66,9 @@ export function RingKaart({ uitgerekend }: RingKaartProps) {
           <Flag color={kleuren.paarsAccent} size={20} />
         </View>
         <View style={styles.mijlpaalTekst}>
-          <Text style={styles.mijlpaalTitel}>{t('home.mijlpaalTitel')}</Text>
-          <Text style={styles.mijlpaalNaam}>{t(`home.mijlpaal.${v.volgendeMijlpaal.naam}`)}</Text>
-          <Text style={styles.mijlpaalWanneer}>{mijlpaalWanneer}</Text>
+          <Tekst style={styles.mijlpaalTitel}>{t('home.mijlpaalTitel')}</Tekst>
+          <Tekst style={styles.mijlpaalNaam}>{t(`home.mijlpaal.${v.volgendeMijlpaal.naam}`)}</Tekst>
+          <Tekst style={styles.mijlpaalWanneer}>{mijlpaalWanneer}</Tekst>
         </View>
         <ChevronRight color={kleuren.grijsLicht} size={18} />
       </Pressable>
@@ -77,12 +78,13 @@ export function RingKaart({ uitgerekend }: RingKaartProps) {
 
 /** Doorzichtig vakje met een klein label en een vette waarde. */
 function Vakje({ label, waarde }: { label: string; waarde: string }) {
+  const groot = useGroteTekst();
   return (
-    <View style={styles.vakje} accessible accessibilityLabel={`${label}: ${waarde}`}>
-      <Text style={styles.vakjeLabel}>{label}</Text>
-      <Text style={styles.vakjeWaarde} numberOfLines={1} adjustsFontSizeToFit>
+    <View style={[styles.vakje, groot && styles.vakjeBreed]} accessible accessibilityLabel={`${label}: ${waarde}`}>
+      <Tekst style={styles.vakjeLabel}>{label}</Tekst>
+      <Tekst style={styles.vakjeWaarde} numberOfLines={1} adjustsFontSizeToFit>
         {waarde}
-      </Text>
+      </Tekst>
     </View>
   );
 }
@@ -122,6 +124,8 @@ const styles = StyleSheet.create({
   },
   weekRij: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'baseline',
     gap: 8,
   },
@@ -149,14 +153,21 @@ const styles = StyleSheet.create({
     gap: 8,
     alignSelf: 'stretch',
   },
+  onderElkaar: {
+    flexDirection: 'column',
+  },
   vakje: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 0,
     alignItems: 'center',
     gap: 2,
     paddingVertical: 9,
     paddingHorizontal: 8,
     borderRadius: 16,
     backgroundColor: 'rgba(255,255,255,0.16)',
+  },
+  vakjeBreed: {
+    flexBasis: 'auto',
   },
   vakjeLabel: {
     fontFamily: lettertypen.tekst,

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { kleuren, lettertypen, tijdlijnKleuren } from '@/constants/theme';
 
-import { Tekst } from './Tekst';
+import { Tekst, useGroteTekst } from './Tekst';
 
 type LijstRijProps = {
   icoon: LucideIcon;
@@ -21,14 +21,18 @@ type LijstRijProps = {
 };
 
 export function LijstRij({ icoon: Icoon, titel, uitleg, onPress, rechts, laatste = false, link = false }: LijstRijProps) {
+  // Bij heel grote tekst krijgt de tekst de plaats van het icoon.
+  const groot = useGroteTekst();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole={link ? 'link' : 'button'}
       style={({ pressed }) => [styles.rij, !laatste && styles.lijn, pressed && styles.ingedrukt]}>
-      <View style={styles.vak}>
-        <Icoon color={kleuren.paarsAccent} size={18} />
-      </View>
+      {groot ? null : (
+        <View style={styles.vak}>
+          <Icoon color={kleuren.paarsAccent} size={18} />
+        </View>
+      )}
       <View style={styles.tekst}>
         <Tekst style={styles.titel}>{titel}</Tekst>
         {uitleg ? <Tekst style={styles.uitleg}>{uitleg}</Tekst> : null}

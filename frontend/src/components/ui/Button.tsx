@@ -1,11 +1,11 @@
-/** Pilvormige knop in vijf varianten en twee groottes, minstens 44 px hoog. */
+/** Pilvormige knop in zes varianten en twee groottes, minstens 44 px hoog. */
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { afronding, afstanden, kleuren, knopHoogte, lettertypen, schaduwen } from '@/constants/theme';
 
 import { AppText } from './AppText';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'dark' | 'light';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'dark' | 'light' | 'gevaar';
 export type ButtonSize = 'normal' | 'large';
 
 type ButtonProps = {
@@ -62,6 +62,7 @@ const tekstKleur: Record<ButtonVariant, string> = {
   ghost: kleuren.paarsAccent,
   dark: kleuren.kaart,
   light: kleuren.paarsDonker,
+  gevaar: '#B42318',
 };
 
 const styles = StyleSheet.create({
@@ -93,6 +94,12 @@ const styles = StyleSheet.create({
     backgroundColor: kleuren.kaart,
     borderWidth: 1,
     borderColor: '#E6DDF3',
+  },
+  // Iets dat je niet ongedaan kan maken, bv. account verwijderen.
+  gevaar: {
+    backgroundColor: kleuren.kaart,
+    borderWidth: 1,
+    borderColor: '#F3C7C1',
   },
   ingedrukt: {
     opacity: 0.8,

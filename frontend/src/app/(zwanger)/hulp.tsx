@@ -8,7 +8,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 
 import { ChatbotKnop } from '@/components/ChatbotKnop';
 import { AanvraagKaart } from '@/components/hulp/AanvraagKaart';
-import { Button, Card, GradientHeader, IcoonKnop, Laadfout, Tekst, useGroteTekst } from '@/components/ui';
+import { Button, Card, GradientHeader, IcoonKnop, Laadfout, Segment, Tekst } from '@/components/ui';
 import { homeVerloop, kleuren, knopVerloop, lettertypen } from '@/constants/theme';
 import { useAanvragen } from '@/hooks/useAanvragen';
 import type { Aanvraag } from '@/services/hulp';
@@ -24,7 +24,6 @@ function isLopend(a: Aanvraag): boolean {
 export default function AanvragenScherm() {
   const { t } = useTranslation();
   const { aanvragen, fout, herlaad } = useAanvragen();
-  const groot = useGroteTekst();
   const [tab, setTab] = useState<(typeof TABS)[number]>('lopend');
   const lijst = (aanvragen ?? []).filter((a) => isLopend(a) === (tab === 'lopend'));
 
@@ -52,18 +51,12 @@ export default function AanvragenScherm() {
       <ScrollView contentContainerStyle={styles.vul}>
         <GradientHeader compact title={t('hulp.titel')} subtitle={t('hulp.ondertitel')} rechts={knoppen} />
         <View style={styles.inhoud}>
-          <View style={[styles.tabs, groot && styles.onderElkaar]}>
-            {TABS.map((naam) => (
-              <Pressable
-                key={naam}
-                onPress={() => setTab(naam)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: naam === tab }}
-                style={[styles.tab, groot && styles.volleBreedte, naam === tab && styles.tabGekozen]}>
-                <Tekst style={[styles.tabTekst, naam === tab && styles.tabTekstGekozen]}>{t(`hulp.${naam}`)}</Tekst>
-              </Pressable>
-            ))}
-          </View>
+          <Segment
+            label={t('hulp.titel')}
+            keuzes={TABS.map((naam) => ({ waarde: naam, label: t(`hulp.${naam}`) }))}
+            gekozen={tab}
+            onKies={setTab}
+          />
 
           {fout ? <Laadfout fout={fout} onOpnieuw={herlaad} /> : null}
           {!aanvragen && !fout ? <ActivityIndicator color={kleuren.paarsAccent} /> : null}
@@ -113,38 +106,6 @@ const styles = StyleSheet.create({
     fontFamily: lettertypen.tekstVet,
     fontSize: 15,
     color: kleuren.kaart,
-  },
-  tabs: {
-    flexDirection: 'row',
-    gap: 4,
-    padding: 4,
-    borderRadius: 14,
-    backgroundColor: '#F7E3EC',
-  },
-  tab: {
-    flex: 1,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-  },
-  onderElkaar: {
-    flexDirection: 'column',
-  },
-  volleBreedte: {
-    flex: 0,
-    flexBasis: 'auto',
-  },
-  tabGekozen: {
-    backgroundColor: kleuren.kaart,
-  },
-  tabTekst: {
-    fontFamily: lettertypen.tekstVet,
-    fontSize: 14,
-    color: kleuren.tekstGrijs,
-  },
-  tabTekstGekozen: {
-    color: kleuren.aubergine,
   },
   leeg: {
     gap: 14,
