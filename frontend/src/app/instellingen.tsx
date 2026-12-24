@@ -1,9 +1,11 @@
 /** Scherm V16 Instellingen: profiel, zwangerschap, contacten, taal, beveiliging, tekstgrootte en privacy. */
 import { router } from 'expo-router';
 import {
+  Baby,
   Bell,
   Calendar,
   CalendarDays,
+  ClipboardList,
   Contact,
   EyeOff,
   HandHeart,
@@ -49,6 +51,7 @@ export default function InstellingenScherm() {
   const [slotFout, setSlotFout] = useState<'slotGeenCode' | 'slotMislukt' | null>(null);
   // Na afsluiten (V21) blijft enkel over wat niets met de zwangerschap te maken heeft.
   const gesloten = fase?.soort === 'afgesloten';
+  const geboren = fase?.soort === 'geboren';
 
   /** Het slot gaat pas aan (of uit) nadat ze zich één keer kon aanmelden: zo sluit ze zichzelf niet buiten. */
   async function wisselSlot(aan: boolean) {
@@ -82,7 +85,9 @@ export default function InstellingenScherm() {
           <Kop>{t('instellingen.zwangerschap')}</Kop>
           <Card style={styles.lijst}>
             {/* De backend laat de datum niet wijzigen: daarom enkel tonen, geen knop. */}
-            {zwangerschap ? (
+            {geboren ? (
+              <LijstRij icoon={Baby} titel={t('geboren.titel')} uitleg={korteDatum(fase.datum, taal)} onPress={() => router.push('/geboren')} />
+            ) : zwangerschap ? (
               <View style={styles.datum} accessible>
                 <View style={styles.vak}>
                   <Calendar color={kleuren.paarsAccent} size={18} />
@@ -91,7 +96,9 @@ export default function InstellingenScherm() {
                 <Tekst style={styles.datumWaarde}>{korteDatum(zwangerschap.uitgerekend, taal)}</Tekst>
               </View>
             ) : null}
-            <LijstRij icoon={HeartOff} titel={t('afsluiten.titel')} onPress={() => router.push('/afsluiten')} laatste />
+            {geboren ? null : <LijstRij icoon={Baby} titel={t('geboren.rij')} onPress={() => router.push('/geboren')} />}
+            <LijstRij icoon={ClipboardList} titel={t('basis.rij')} onPress={() => router.push('/basisinstellingen')} laatste={geboren} />
+            {geboren ? null : <LijstRij icoon={HeartOff} titel={t('afsluiten.titel')} onPress={() => router.push('/afsluiten')} laatste />}
           </Card>
         </>
       )}
@@ -107,7 +114,7 @@ export default function InstellingenScherm() {
       {gesloten ? null : (
         <Card style={styles.lijst}>
           <LijstRij icoon={Bell} titel={t('meldingen.titel')} onPress={() => router.push('/meldingen')} />
-          <LijstRij icoon={CalendarDays} titel={t('agenda.titel')} onPress={() => router.push('/agenda')} />
+          {geboren ? null : <LijstRij icoon={CalendarDays} titel={t('agenda.titel')} onPress={() => router.push('/agenda')} />}
           <LijstRij icoon={Users} titel={t('instellingen.familie')} onPress={() => router.push('/delen')} laatste />
         </Card>
       )}
