@@ -15,6 +15,7 @@ import { Platform } from 'react-native';
 
 import type { Afspraak } from '@/data/afspraken';
 import type { Contact, ContactSoort } from '@/data/contacten';
+import type { DagboekDag } from '@/data/dagboek';
 import type { Taak } from '@/data/taken';
 import type { Vraag } from '@/data/vragen';
 import type { Taal } from '@/i18n';
@@ -50,6 +51,10 @@ export type Opslag = {
   /** null = nog nooit geladen. */
   afspraken: Afspraak[] | null;
   vragen: Vraag[] | null;
+  /** Dagboek (V18), per dag: { "2026-12-24": … }. */
+  dagboek: Record<string, DagboekDag>;
+  /** Wat ze meldde als fout in een taak of artikel (V04, V19, V26). */
+  foutmeldingen: { over: string; reden: string; datum: string }[];
   taakWijzigingen: Record<string, Partial<Taak>>;
   eigenTaken: Taak[];
   nepAanvragen: Aanvraag[] | null;
@@ -92,6 +97,10 @@ const SLEUTELS: { [K in keyof Opslag]: Instelling<Opslag[K]> } = {
   afspraken: { begin: null, veilig: true },
   // TODO backend: geen endpoint voor vragen voor de afspraak (V06).
   vragen: { begin: null, veilig: true },
+  // TODO backend: geen endpoint voor het dagboek (V18).
+  dagboek: { begin: {}, veilig: true },
+  // TODO backend: geen endpoint om foute info te melden.
+  foutmeldingen: { begin: [], veilig: true },
   // TODO backend: PATCH /tasks/{id} kent enkel "done", niet "later", "andere datum" en "niet voor mij".
   taakWijzigingen: { begin: {}, veilig: true },
   // TODO backend: geen endpoint voor eigen taken (V05).

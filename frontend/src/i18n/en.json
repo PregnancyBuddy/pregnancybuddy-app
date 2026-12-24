@@ -245,7 +245,13 @@
       "meldingen": "Notifications"
     },
     "geenDatum": "Enter your due date to see your week here.",
-    "datumKnop": "Enter date"
+    "datumKnop": "Enter date",
+    "snel": {
+      "checklist": "Checklist",
+      "dagboek": "My diary",
+      "info": "Info & blogs",
+      "luisteren": "Listen"
+    }
   },
   "tijdlijn": {
     "titel": "Timeline",
@@ -709,5 +715,89 @@
     "verwijderen": "Delete account",
     "verwijderenTitel": "Delete your account?",
     "verwijderenUitleg": "We erase your account and all your data right away, also from this phone. You can't undo this."
+  },
+  "vragen": {
+    "titel": "My questions",
+    "ondertitel": "Bring them to your next appointment",
+    "geenAfspraak": "No appointment planned yet",
+    "afspraakToevoegen": "Add an appointment",
+    "leeg": "No questions yet. Write down below what you want to know.",
+    "gesteld": "Asked",
+    "nieuw": "New question…",
+    "nieuwLabel": "New question",
+    "toevoegen": "Add question",
+    "slogan": "No question is too small."
+  },
+  "dagboek": {
+    "titel": "My diary",
+    "week": "week {{week}}",
+    "vandaag": "Today",
+    "nietIngevuld": "not filled in",
+    "hoe": "How do you feel today?",
+    "stemming": {
+      "goed": "Good",
+      "oke": "OK",
+      "moe": "Tired",
+      "nietGoed": "Not good"
+    },
+    "wat": "What do you notice?",
+    "magLeeg": "(optional)",
+    "merk": {
+      "misselijk": "Nauseous",
+      "moe": "Tired",
+      "rugpijn": "Back pain",
+      "slechtGeslapen": "Slept badly",
+      "krampen": "Cramps",
+      "hoofdpijn": "Headache",
+      "gespannen": "Tense"
+    },
+    "antwoord": {
+      "goed": "Good to hear! Enjoy this day.",
+      "oke": "An ordinary day is good too. You're doing fine.",
+      "moe": "Your body is working hard. Resting counts as getting something done.",
+      "nietGoed": "Sorry you're not feeling well. You're not alone."
+    },
+    "alarm": "Cramps or headache not going away? See when to call.",
+    "bespreken": "Discuss at my next appointment",
+    "besprekenUitleg": "Is added to My questions",
+    "vraag": "Diary {{datum}}: {{wat}}",
+    "privacy": "Only you can see your diary. It's on this phone and disappears when you log out.",
+    "opslaan": "Save",
+    "opgeslagen": "Saved in your diary.",
+    "kies": "First choose how you feel."
+  },
+  "info": {
+    "titel": "Info & blogs",
+    "ondertitel": "Always with the source",
+    "zoek": "Search a topic…",
+    "zoekLabel": "Search",
+    "soort": {
+      "alles": "All",
+      "gezondheid": "Health",
+      "administratie": "Admin",
+      "verhalen": "Stories"
+    },
+    "week": "Week {{week}}",
+    "lezen": "{{count}} min read",
+    "binnenkort": "Coming soon",
+    "ervaring": "Personal story",
+    "ervaringUitleg": "Personal stories are personal and not medical advice.",
+    "niets": "No articles found.",
+    "bron": "Source:",
+    "nieuwsbrief": "Sign up for the newsletter",
+    "betrouwbaar": "Where does this info come from?",
+    "regelen": "What can you already arrange?",
+    "nietGevonden": "This article doesn't exist (anymore)."
+  },
+  "luisteren": {
+    "titel": "Listen",
+    "ondertitel": "Short talks with midwives and mums",
+    "voorbeeld": "Example, without sound",
+    "pastBij": "For week {{week}}",
+    "aflevering": "Episode {{nr}} · {{count}} min",
+    "afspelen": "Play",
+    "pauzeren": "Pause",
+    "alle": "All episodes",
+    "uitleg": "There are no real episodes yet. This screen shows what it will look like."
   }
 }
