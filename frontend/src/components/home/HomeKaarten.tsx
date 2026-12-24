@@ -111,11 +111,13 @@ const styles = StyleSheet.create({
   },
   kop: {
     flexDirection: 'row',
+    gap: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 8,
   },
   kopTitel: {
+    flexShrink: 1,
     fontFamily: lettertypen.tekstVet,
     fontSize: 17,
     color: kleuren.aubergine,

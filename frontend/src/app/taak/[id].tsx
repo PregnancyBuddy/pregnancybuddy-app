@@ -45,7 +45,7 @@ export default function TaakScherm() {
     : t('tijdlijn.week', { week: taak.weekVan });
 
   function voegVragenToeAanLijst() {
-    voegVragenToe(taak?.vragen.length ?? 0);
+    voegVragenToe(taak?.vragen ?? []);
     setVragenToegevoegd(true);
   }
 
@@ -262,6 +262,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   linkTekst: {
+    flexShrink: 1,
     fontFamily: lettertypen.tekstHalfvet,
     fontSize: 14,
     color: kleuren.paarsAccent,

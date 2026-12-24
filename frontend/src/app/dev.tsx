@@ -6,6 +6,7 @@ import { AppText, Button, Card, GradientHeader, Screen } from '@/components/ui';
 import { afstanden } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTerug } from '@/hooks/useTerug';
+import { wisAlles } from '@/services/opslag';
 import type nl from '@/i18n/nl.json';
 
 const links: { scherm: keyof typeof nl.schermen; href: Href }[] = [
@@ -49,6 +50,8 @@ export default function DevScherm() {
       <Card style={{ gap: afstanden.sm }}>
         <AppText variant="caption">{status === 'aangemeld' ? `Aangemeld: ${voornaam} (${rol})` : 'Niet aangemeld'}</AppText>
         {status === 'aangemeld' ? <Button variant="ghost" title="Afmelden" onPress={meldAf} /> : null}
+        {/* Ook de testaccounts en een afgesloten zwangerschap weg: zo kan je V21 opnieuw testen. */}
+        <Button variant="ghost" title="Alle testgegevens wissen" onPress={() => meldAf().then(wisAlles)} />
       </Card>
     </Screen>
   );

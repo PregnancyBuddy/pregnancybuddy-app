@@ -9,39 +9,57 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { kleuren, knopVerloop, lettertypen, zwangerKleuren } from '@/constants/theme';
 
 /** De drie tabs, in volgorde. "hulp" is de route van de Buddy-tab (ook de buddy-knop in de chatbot gaat daarheen). */
-const TABS: { route: string; label: 'buddy' | 'home' | 'tijdlijn'; icoon: LucideIcon }[] = [
+type TabNaam = 'hulp' | 'home' | 'tijdlijn';
+const TABS: { route: TabNaam; label: 'buddy' | 'home' | 'tijdlijn'; icoon: LucideIcon }[] = [
   { route: 'hulp', label: 'buddy', icoon: Heart },
   { route: 'home', label: 'home', icoon: House },
   { route: 'tijdlijn', label: 'tijdlijn', icoon: List },
 ];
 
+/** De labels groeien maar een beetje mee met grote systeemtekst: anders past "Chronologie" niet in zijn tab. */
+const MAX_TEKST = 1.3;
+
+type BalkProps = {
+  /** Welke tab gekozen is; geen bij een scherm buiten de tabs. */
+  actief?: string;
+  onKies: (route: TabNaam) => void;
+  achtergrond?: string;
+};
+
+/** De tabbalk van Expo Router: geeft een tik door aan de navigatie. */
 export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
+  const actief = state.routes[state.index]?.name;
+
+  // Zoals de standaard tabbalk: eerst het tabPress-event, dan naar de tab.
+  function kies(naam: TabNaam) {
+    const route = state.routes.find((r) => r.name === naam);
+    if (!route) return;
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (actief !== naam && !event.defaultPrevented) navigateToTab(route.key);
+  }
+
+  return <Balk actief={actief} onKies={kies} />;
+}
+
+/** Hoe de balk eruitziet. Ook onder schermen buiten de tabs, zoals Hulp vragen (zie SchermMetBalk). */
+export function Balk({ actief, onKies, achtergrond = kleuren.kaart }: BalkProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const actief = state.routes[state.index]?.name;
 
   return (
     // De balk staat onder het scherm (niet erover), zodat hij niets bedekt, ook niet het invoerveld van de chatbot.
-    // De kleur rond de balk is die van het scherm erboven: wit onder Home en Tijdlijn, de lichte achtergrond onder Buddy.
     <View
       style={[
         styles.wrapper,
-        { paddingBottom: Math.max(14, insets.bottom), backgroundColor: actief === 'hulp' ? kleuren.achtergrond : kleuren.kaart },
+        { paddingBottom: Math.max(14, insets.bottom), backgroundColor: achtergrond },
       ]}>
       <View style={styles.balk} accessibilityRole="tablist">
         {TABS.map((tab) => {
-          const route = state.routes.find((r) => r.name === tab.route);
-          if (!route) return null;
           const gekozen = actief === tab.route;
           const label = t(`home.tabs.${tab.label}`);
           const Icoon = tab.icoon;
 
-          // Zoals de standaard tabbalk van Expo Router: eerst het tabPress-event, dan naar de tab.
-          const routeKey = route.key;
-          function kies() {
-            const event = emitter.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
-            if (!gekozen && !event.defaultPrevented) navigateToTab(routeKey);
-          }
+          const kies = () => onKies(tab.route);
 
           if (tab.route === 'home') {
             return (
@@ -60,7 +78,9 @@ export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
                     </LinearGradient>
                   </View>
                 </View>
-                <Text style={[styles.label, gekozen && styles.labelGekozen]}>{label}</Text>
+                <Text style={[styles.label, gekozen && styles.labelGekozen]} maxFontSizeMultiplier={MAX_TEKST}>
+                  {label}
+                </Text>
               </Pressable>
             );
           }
@@ -76,7 +96,9 @@ export function TabBalk({ state, emitter, navigateToTab }: BottomTabBarProps) {
               <View style={[styles.icoonPil, gekozen && styles.icoonPilGekozen]}>
                 <Icoon color={gekozen ? kleuren.paarsAccent : kleuren.tekstGrijs} size={21} />
               </View>
-              <Text style={[styles.label, gekozen && styles.labelGekozen]}>{label}</Text>
+              <Text style={[styles.label, gekozen && styles.labelGekozen]} maxFontSizeMultiplier={MAX_TEKST}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}
