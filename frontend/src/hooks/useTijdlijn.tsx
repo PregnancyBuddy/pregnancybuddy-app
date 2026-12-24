@@ -8,6 +8,7 @@ import { Alert } from 'react-native';
 import type { Afspraak } from '@/data/afspraken';
 import type { Taak } from '@/data/taken';
 import { overal, type Vertaald } from '@/data/vertaald';
+import type { Vraag } from '@/data/vragen';
 import { useAuth } from '@/hooks/useAuth';
 import { useLokaal } from '@/hooks/useLokaal';
 import type { AgendaApp } from '@/services/agenda';
@@ -33,6 +34,10 @@ type TijdlijnWaarde = {
   voegAfspraakToe: (afspraak: Omit<Afspraak, 'id' | 'aantalVragen'>) => void;
   /** "Toevoegen aan mijn vragenlijst": de vragen gaan mee naar de volgende afspraak. */
   voegVragenToe: (teksten: Vertaald[]) => void;
+  /** Mijn vragen (V06). */
+  vragen: Vraag[];
+  /** Een vraag op "gesteld" zetten, of terug open. */
+  wisselGesteld: (id: string) => void;
   zetAgenda: (app: AgendaApp | null) => void;
 };
 
@@ -140,6 +145,10 @@ export function TijdlijnProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  function wisselGesteld(id: string) {
+    zetVragen((oud) => (oud ?? []).map((x) => (x.id === id ? { ...x, gesteld: !x.gesteld } : x)));
+  }
+
   const waarde: TijdlijnWaarde = {
     // Zonder zwangerschap is er niets om op te wachten.
     laden: zwangerschapId !== null && !geladen,
@@ -153,6 +162,8 @@ export function TijdlijnProvider({ children }: { children: ReactNode }) {
     voegTaakToe,
     voegAfspraakToe,
     voegVragenToe,
+    vragen: geladen ? (vragen ?? []) : [],
+    wisselGesteld,
     zetAgenda,
   };
 

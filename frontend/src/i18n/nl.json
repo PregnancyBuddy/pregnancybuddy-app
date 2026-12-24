@@ -245,7 +245,13 @@
       "meldingen": "Meldingen"
     },
     "geenDatum": "Vul je uitgerekende datum in, dan zie je hier je week.",
-    "datumKnop": "Datum invullen"
+    "datumKnop": "Datum invullen",
+    "snel": {
+      "checklist": "Checklist",
+      "dagboek": "Mijn dagboek",
+      "info": "Info & blogs",
+      "luisteren": "Luisteren"
+    }
   },
   "tijdlijn": {
     "titel": "Tijdlijn",
@@ -709,5 +715,89 @@
     "verwijderen": "Account verwijderen",
     "verwijderenTitel": "Account verwijderen?",
     "verwijderenUitleg": "We wissen je account en al je gegevens meteen, ook van deze gsm. Dit kan je niet ongedaan maken."
+  },
+  "vragen": {
+    "titel": "Mijn vragen",
+    "ondertitel": "Neem ze mee naar je volgende afspraak",
+    "geenAfspraak": "Nog geen afspraak gepland",
+    "afspraakToevoegen": "Afspraak toevoegen",
+    "leeg": "Nog geen vragen. Schrijf hieronder op wat je wil weten.",
+    "gesteld": "Gesteld",
+    "nieuw": "Nieuwe vraag…",
+    "nieuwLabel": "Nieuwe vraag",
+    "toevoegen": "Vraag toevoegen",
+    "slogan": "Geen vraag is te klein."
+  },
+  "dagboek": {
+    "titel": "Mijn dagboek",
+    "week": "week {{week}}",
+    "vandaag": "Vandaag",
+    "nietIngevuld": "niet ingevuld",
+    "hoe": "Hoe voel je je vandaag?",
+    "stemming": {
+      "goed": "Goed",
+      "oke": "Oké",
+      "moe": "Moe",
+      "nietGoed": "Niet goed"
+    },
+    "wat": "Wat merk je?",
+    "magLeeg": "(mag leeg)",
+    "merk": {
+      "misselijk": "Misselijk",
+      "moe": "Moe",
+      "rugpijn": "Rugpijn",
+      "slechtGeslapen": "Slecht geslapen",
+      "krampen": "Krampen",
+      "hoofdpijn": "Hoofdpijn",
+      "gespannen": "Gespannen"
+    },
+    "antwoord": {
+      "goed": "Fijn om te horen! Geniet van deze dag.",
+      "oke": "Een gewone dag is ook goed. Je doet het prima.",
+      "moe": "Je lichaam werkt hard. Rust nemen is ook iets regelen.",
+      "nietGoed": "Wat jammer dat je je niet goed voelt. Je staat er niet alleen voor."
+    },
+    "alarm": "Gaan krampen of hoofdpijn niet over? Bekijk wanneer je moet bellen.",
+    "bespreken": "Bespreken op mijn volgende afspraak",
+    "besprekenUitleg": "Komt bij Mijn vragen te staan",
+    "vraag": "Dagboek {{datum}}: {{wat}}",
+    "privacy": "Enkel jij ziet je dagboek. Het staat op deze gsm en verdwijnt als je afmeldt.",
+    "opslaan": "Opslaan",
+    "opgeslagen": "Opgeslagen in je dagboek.",
+    "kies": "Kies eerst hoe je je voelt."
+  },
+  "info": {
+    "titel": "Info & blogs",
+    "ondertitel": "Altijd met de bron erbij",
+    "zoek": "Zoek een onderwerp…",
+    "zoekLabel": "Zoeken",
+    "soort": {
+      "alles": "Alles",
+      "gezondheid": "Gezondheid",
+      "administratie": "Administratie",
+      "verhalen": "Verhalen"
+    },
+    "week": "Week {{week}}",
+    "lezen": "{{count}} min lezen",
+    "binnenkort": "Binnenkort",
+    "ervaring": "Ervaringsverhaal",
+    "ervaringUitleg": "Ervaringsverhalen zijn persoonlijk en geen medisch advies.",
+    "niets": "Geen artikels gevonden.",
+    "bron": "Bron:",
+    "nieuwsbrief": "Schrijf je in op de nieuwsbrief",
+    "betrouwbaar": "Waar komt deze info vandaan?",
+    "regelen": "Wat kan je nu al regelen?",
+    "nietGevonden": "Dit artikel bestaat niet (meer)."
+  },
+  "luisteren": {
+    "titel": "Luisteren",
+    "ondertitel": "Korte gesprekken met vroedvrouwen en mama’s",
+    "voorbeeld": "Voorbeeld, zonder geluid",
+    "pastBij": "Past bij week {{week}}",
+    "aflevering": "Aflevering {{nr}} · {{count}} min",
+    "afspelen": "Afspelen",
+    "pauzeren": "Pauzeren",
+    "alle": "Alle afleveringen",
+    "uitleg": "Er zijn nog geen echte afleveringen. Dit scherm toont hoe het er zal uitzien."
   }
 }
