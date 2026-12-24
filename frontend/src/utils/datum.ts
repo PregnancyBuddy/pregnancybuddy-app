@@ -81,3 +81,11 @@ export function korteWeekdag(iso: string, taal: string): string {
   const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'short' }).replace('.', '');
   return dag.charAt(0).toUpperCase() + dag.slice(1);
 }
+
+/** "Do 10 dec · 14:00 – 16:00" uit twee tijdstippen van de API, op de klok van de gsm. */
+export function momentTekst(start: string, einde: string, taal: string): string {
+  const van = new Date(start);
+  const uur = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const dag = van.toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
+  return `${korteWeekdag(naarIso(van), taal)} ${dag} · ${uur(van)} – ${uur(new Date(einde))}`;
+}

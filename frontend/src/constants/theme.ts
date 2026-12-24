@@ -89,6 +89,9 @@ export const zwangerKleuren = {
   alarmRand: '#F6CDB5',
   alarmTekst: '#B4410C',
   alarmUitleg: '#8A3208',
+  // Geel: opgelet of nog niet klaar (bv. een open aanvraag).
+  geelAchtergrond: '#FEF6E7',
+  geelTekst: '#6B4500',
 } as const;
 
 /** Achtergrond van Home: lichtroze bovenaan naar wit onderaan. */
