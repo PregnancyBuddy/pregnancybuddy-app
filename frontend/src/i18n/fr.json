@@ -3,7 +3,8 @@
     "terug": "Retour",
     "binnenkort": "Cet écran sera bientôt disponible.",
     "stap": "Étape {{stap}} sur {{totaal}}",
-    "afmelden": "Se déconnecter"
+    "afmelden": "Se déconnecter",
+    "opnieuw": "Réessayer"
   },
   "welkom": {
     "titel": "Bienvenue sur",
@@ -122,7 +123,8 @@
     "nietActief": "Ce compte n'est pas actif. Contacte-nous.",
     "ongeldig": "Vérifie les champs ci-dessus.",
     "geenVerbinding": "Pas de connexion avec le serveur. Vérifie ton internet et réessaie.",
-    "onbekend": "Un problème est survenu. Réessaie."
+    "onbekend": "Un problème est survenu. Réessaie.",
+    "zwangerschapBestaat": "Une grossesse avec une autre date est déjà enregistrée. Déconnecte-toi et reconnecte-toi pour la voir."
   },
   "onboarding": {
     "label": "4 petites questions · ± 1 minute",
@@ -284,7 +286,8 @@
     "eigenVoorbeeld": "Préparer la chambre de bébé",
     "eigenHulp": "Apparaît aussi dans ton agenda",
     "eigenKnop": "Ajouter",
-    "eigenToegevoegd": "Tâche ajoutée à ta checklist."
+    "eigenToegevoegd": "Tâche ajoutée à ta checklist.",
+    "afvinkenFout": "La tâche n'a pas pu être cochée"
   },
   "taak": {
     "watDoen": "Que dois-tu faire ?",
