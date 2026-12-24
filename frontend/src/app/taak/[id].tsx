@@ -148,7 +148,7 @@ export default function TaakScherm() {
           </View>
         ) : null}
 
-        <MeldFout />
+        <MeldFout over={taak.id} />
       </ScrollView>
 
       <TaakActies taak={taak} herinnering={herinnering} />

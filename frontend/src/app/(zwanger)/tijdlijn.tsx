@@ -1,6 +1,6 @@
 /** Scherm V03 Tijdlijn (per week) en V05 Checklist: alles wat de zwangere vrouw moet regelen. Opent op de huidige week. */
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Download, Settings } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,9 @@ export default function TijdlijnScherm() {
   const { t } = useTranslation();
   const { uitgerekend } = useAuth();
   const { taken, laden, fout, herlaad } = useTijdlijn();
-  const [weergave, setWeergave] = useState<Weergave>('perWeek');
+  // De snelkoppeling op Home opent meteen de checklist (V05). De keuze staat in de link, want de tab blijft open.
+  const { weergave = 'perWeek' } = useLocalSearchParams<{ weergave?: Weergave }>();
+  const setWeergave = (keuze: Weergave) => router.setParams({ weergave: keuze });
   const [pdfKlaar, setPdfKlaar] = useState(false);
 
   // Zonder datum (onboarding overgeslagen via het dev-scherm) rekenen we met week 1.

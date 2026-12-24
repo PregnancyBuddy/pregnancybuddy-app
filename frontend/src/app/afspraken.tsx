@@ -1,10 +1,11 @@
 /** Scherm V23 Mijn afspraken: de lijst van komende afspraken en een formulier om er een toe te voegen. */
-import { Calendar, Clock, MapPin } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Calendar, CircleHelp, Clock, MapPin } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Bevestiging, BottomBar, Card, FormulierScherm, GradientHeader, Keuzechip, Tekst, TextField } from '@/components/ui';
+import { Bevestiging, BottomBar, Card, FormulierScherm, GradientHeader, Keuzechip, LijstRij, Tekst, TextField } from '@/components/ui';
 import { kleuren, lettertypen, tijdlijnKleuren } from '@/constants/theme';
 import { SOORTEN, type Afspraak, type Soort } from '@/data/afspraken';
 import { useTerug } from '@/hooks/useTerug';
@@ -75,6 +76,10 @@ export default function AfsprakenScherm() {
         {komend.map((a, i) => (
           <AfspraakRij key={a.id} afspraak={a} laatste={i === komend.length - 1} />
         ))}
+      </Card>
+
+      <Card style={styles.lijst}>
+        <LijstRij icoon={CircleHelp} titel={t('vragen.titel')} uitleg={t('vragen.ondertitel')} onPress={() => router.push('/vragen')} laatste />
       </Card>
 
       <Tekst style={styles.kop} accessibilityRole="header">

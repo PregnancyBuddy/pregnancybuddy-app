@@ -169,9 +169,9 @@ export function nepTaken(): Taak[] {
         'Your baby gets antibodies from you and is protected for the first months. Needed in every pregnancy.',
       ),
       vragen: [
-        v('Kan ik het vaccin hier krijgen?', 'Puis-je recevoir le vaccin ici ?', 'Can I get the vaccine here?'),
-        v('Moet ik ook een RSV-vaccin nemen?', 'Dois-je aussi prendre un vaccin RSV ?', 'Should I also get an RSV vaccine?'),
-        v('Moet mijn partner zich laten vaccineren?', 'Mon partenaire doit-il se faire vacciner ?', 'Should my partner get vaccinated?'),
+        v('Kan ik het vaccin hier krijgen?', 'Puis-je recevoir le vaccin ici ?', 'Can I get the vaccine here?'),
+        v('Moet ik ook een RSV-vaccin nemen?', 'Dois-je aussi prendre un vaccin RSV ?', 'Should I also get an RSV vaccine?'),
+        v('Moet mijn partner zich laten vaccineren?', 'Mon partenaire doit-il se faire vacciner ?', 'Should my partner get vaccinated?'),
       ],
       bron: { naam: 'Gezondheid en Wetenschap', url: 'https://www.gezondheidenwetenschap.be/richtlijnen/kinkhoest' },
     }),
