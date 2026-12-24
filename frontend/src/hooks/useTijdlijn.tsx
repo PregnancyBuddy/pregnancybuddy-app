@@ -2,16 +2,22 @@
 // GDPR: taken en afspraken zijn gezondheidsdata. Nooit loggen.
 
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert } from 'react-native';
 
 import type { Afspraak } from '@/data/afspraken';
 import type { Taak } from '@/data/taken';
 import { overal } from '@/data/vertaald';
 import { useAuth } from '@/hooks/useAuth';
 import type { AgendaApp } from '@/services/agenda';
+import type { AuthFout } from '@/services/auth';
 import { haalAfspraken, haalTaken, zetTaakKlaar } from '@/services/tijdlijn';
 
 type TijdlijnWaarde = {
   laden: boolean;
+  /** Waarom de taken niet geladen zijn, of null. Toon dan <Laadfout> met `herlaad`. */
+  fout: AuthFout | null;
+  herlaad: () => void;
   taken: Taak[];
   afspraken: Afspraak[];
   /** Met welke agenda-app gekoppeld (V08), of null. */
@@ -32,33 +38,43 @@ const TijdlijnContext = createContext<TijdlijnWaarde | null>(null);
 const opDatum = (a: Afspraak, b: Afspraak) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`);
 
 export function TijdlijnProvider({ children }: { children: ReactNode }) {
-  const { gebruiker } = useAuth();
-  const gebruikerId = gebruiker?.id ?? null;
-  const zwanger = gebruiker?.rol === 'zwanger';
-  /** Voor welke gebruiker de lijsten geladen zijn: na afmelden of bij een ander account tonen we ze niet. */
+  const { t } = useTranslation();
+  const { zwangerschap } = useAuth();
+  // De taken horen bij de zwangerschap. Bij een nieuw account bestaat die pas na de onboarding.
+  const zwangerschapId = zwangerschap?.id ?? null;
+  /** Voor welke zwangerschap de lijsten geladen zijn: na afmelden of bij een ander account tonen we ze niet. */
   const [geladenVoor, setGeladenVoor] = useState<string | null>(null);
   const [taken, setTaken] = useState<Taak[]>([]);
   const [afspraken, setAfspraken] = useState<Afspraak[]>([]);
   const [agenda, setAgenda] = useState<AgendaApp | null>(null);
+  const [fout, setFout] = useState<AuthFout | null>(null);
+  /** Verhogen = opnieuw ophalen (knop "Opnieuw proberen"). */
+  const [poging, setPoging] = useState(0);
 
-  // Ophalen zodra een zwangere vrouw aangemeld is.
+  // Ophalen zodra er een zwangerschap is: na het aanmelden, of na de onboarding van een nieuw account.
   useEffect(() => {
-    if (!gebruikerId || !zwanger) return;
+    if (!zwangerschapId) return;
     let actief = true;
-    Promise.all([haalTaken(), haalAfspraken()]).then(([t, a]) => {
+    Promise.all([haalTaken(zwangerschapId), haalAfspraken()]).then(([tk, a]) => {
       // Intussen afgemeld of van account gewisseld? Dan niets bewaren.
       if (!actief) return;
-      setTaken(t.ok ? t.data : []);
+      setFout(tk.ok ? null : tk.fout);
+      setTaken(tk.ok ? tk.data : []);
       setAfspraken(a.ok ? [...a.data].sort(opDatum) : []);
       setAgenda(null);
-      setGeladenVoor(gebruikerId);
+      setGeladenVoor(zwangerschapId);
     });
     return () => {
       actief = false;
     };
-  }, [gebruikerId, zwanger]);
+  }, [zwangerschapId, poging]);
 
-  const geladen = gebruikerId !== null && geladenVoor === gebruikerId;
+  const geladen = zwangerschapId !== null && geladenVoor === zwangerschapId;
+
+  function herlaad() {
+    setGeladenVoor(null);
+    setPoging((p) => p + 1);
+  }
 
   function wijzigTaak(id: string, wijziging: Partial<Taak>) {
     setTaken((oud) => oud.map((t) => (t.id === id ? { ...t, ...wijziging } : t)));
@@ -66,10 +82,12 @@ export function TijdlijnProvider({ children }: { children: ReactNode }) {
   }
 
   function zetKlaar(id: string, klaar: boolean) {
-    // Meteen tonen; daarna bewaren. Lukt dat niet, dan zetten we het terug.
+    // Meteen tonen; daarna bewaren. Lukt dat niet, dan zetten we het terug en zeggen we waarom.
     wijzigTaak(id, { klaar });
     zetTaakKlaar(id, klaar).then((r) => {
-      if (!r.ok) wijzigTaak(id, { klaar: !klaar });
+      if (r.ok) return;
+      wijzigTaak(id, { klaar: !klaar });
+      Alert.alert(t('tijdlijn.afvinkenFout'), t(`authFout.${r.fout}`));
     });
   }
 
@@ -100,7 +118,10 @@ export function TijdlijnProvider({ children }: { children: ReactNode }) {
   }
 
   const waarde: TijdlijnWaarde = {
-    laden: !geladen,
+    // Zonder zwangerschap is er niets om op te wachten.
+    laden: zwangerschapId !== null && !geladen,
+    fout: geladen ? fout : null,
+    herlaad,
     taken: geladen ? taken : [],
     afspraken: geladen ? afspraken : [],
     agenda: geladen ? agenda : null,

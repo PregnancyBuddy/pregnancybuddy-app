@@ -3,7 +3,8 @@
     "terug": "Back",
     "binnenkort": "This screen is coming soon.",
     "stap": "Step {{stap}} of {{totaal}}",
-    "afmelden": "Log out"
+    "afmelden": "Log out",
+    "opnieuw": "Try again"
   },
   "welkom": {
     "titel": "Welcome to",
@@ -122,7 +123,8 @@
     "nietActief": "This account is not active. Please contact us.",
     "ongeldig": "Check the fields above.",
     "geenVerbinding": "No connection to the server. Check your internet and try again.",
-    "onbekend": "Something went wrong. Please try again."
+    "onbekend": "Something went wrong. Please try again.",
+    "zwangerschapBestaat": "A pregnancy with another date is already saved. Log out and log in again to see it."
   },
   "onboarding": {
     "label": "4 short questions · ± 1 minute",
@@ -284,7 +286,8 @@
     "eigenVoorbeeld": "Get the nursery ready",
     "eigenHulp": "Also appears in your calendar",
     "eigenKnop": "Add",
-    "eigenToegevoegd": "Task added to your checklist."
+    "eigenToegevoegd": "Task added to your checklist.",
+    "afvinkenFout": "Could not update the task"
   },
   "taak": {
     "watDoen": "What do you need to do?",
