@@ -1,6 +1,6 @@
 /** Scherm V28 Privacy en je gegevens. Ook de link vanuit A04; de rechten zie je enkel als je aangemeld bent. */
 import { router } from 'expo-router';
-import { Check, CircleHelp, Clock, Eye, Globe, Smartphone, type LucideIcon } from 'lucide-react-native';
+import { Check, CircleHelp, Eye, Smartphone, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -12,13 +12,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { downloadGegevens } from '@/services/gegevens';
 import { bevestig } from '@/utils/bevestig';
 
-const UITLEG: { sleutel: 'wat' | 'opGsm' | 'waarom' | 'wie' | 'hoeLang' | 'waar'; icoon: LucideIcon }[] = [
+// Waar en hoe lang we bewaren staat er nog niet bij: het backendteam moet dat eerst bevestigen.
+const UITLEG: { sleutel: 'wat' | 'opGsm' | 'waarom' | 'wie'; icoon: LucideIcon }[] = [
   { sleutel: 'wat', icoon: Check },
   { sleutel: 'opGsm', icoon: Smartphone },
   { sleutel: 'waarom', icoon: CircleHelp },
   { sleutel: 'wie', icoon: Eye },
-  { sleutel: 'hoeLang', icoon: Clock },
-  { sleutel: 'waar', icoon: Globe },
 ];
 
 export default function PrivacyScherm() {

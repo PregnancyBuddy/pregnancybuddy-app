@@ -7,6 +7,7 @@ import { StyleSheet } from 'react-native';
 import { Bevestiging, BottomBar, Card, FormulierScherm, GradientHeader, Melding, Tekst, TextField } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
 import { CONTACT_SOORTEN, type Contact, type ContactSoort } from '@/data/contacten';
+import { useAuth } from '@/hooks/useAuth';
 import { useLokaal } from '@/hooks/useLokaal';
 import { useTerug } from '@/hooks/useTerug';
 
@@ -20,6 +21,9 @@ function geldigNummer(telefoon: string): boolean {
 export default function ContactenScherm() {
   const { t } = useTranslation();
   const terug = useTerug('/home');
+  const { fase } = useAuth();
+  // Na afsluiten (V21) verwijzen we nergens meer naar de zwangerschap.
+  const ondertitel = fase ? (fase.soort === 'geboren' ? t('contacten.ondertitelGeboren') : undefined) : t('contacten.ondertitel');
   const [bewaard, bewaar] = useLokaal('contacten');
   const [velden, setVelden] = useState<Velden>(
     () => Object.fromEntries(CONTACT_SOORTEN.map((s) => [s, bewaard[s] ?? { naam: '', telefoon: '' }])) as Velden,
@@ -45,7 +49,7 @@ export default function ContactenScherm() {
 
   return (
     <FormulierScherm
-      header={<GradientHeader compact title={t('contacten.titel')} subtitle={t('contacten.ondertitel')} onBack={terug} />}
+      header={<GradientHeader compact title={t('contacten.titel')} subtitle={ondertitel} onBack={terug} />}
       bottomBar={
         <BottomBar
           knopTitel={t('contacten.opslaan')}

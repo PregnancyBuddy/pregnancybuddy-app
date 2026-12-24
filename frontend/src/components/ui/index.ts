@@ -4,6 +4,7 @@ export { Bevestiging } from './Bevestiging';
 export { BottomBar } from './BottomBar';
 export { Button } from './Button';
 export { Card } from './Card';
+export { DatumKiezer } from './DatumKiezer';
 export { FormulierScherm } from './FormulierScherm';
 export { GradientHeader } from './GradientHeader';
 export { IcoonKnop } from './IcoonKnop';

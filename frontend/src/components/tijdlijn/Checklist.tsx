@@ -1,11 +1,11 @@
 /** Tijdlijn als checklist (V05): voortgang, filters per soort, afvinken, verborgen taken terugzetten en een eigen taak. */
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Bevestiging, Button, Keuzechip, Tekst, TextField, Vinkje } from '@/components/ui';
+import { Bevestiging, Button, Keuzechip, Melding, Tekst, TextField, Vinkje } from '@/components/ui';
 import { kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
 import { CATEGORIEEN, type Categorie, type Taak } from '@/data/taken';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
@@ -13,11 +13,11 @@ import type { Taal } from '@/i18n';
 
 type ChecklistProps = {
   huidigeWeek: number;
-  /** "Je PDF is klaar om te printen." na een tik op de PDF-knop in de header. */
-  pdfKlaar: boolean;
+  /** Hoe het maken van de PDF (knop in de header) afliep. */
+  pdf: 'klaar' | 'fout' | null;
 };
 
-export function Checklist({ huidigeWeek, pdfKlaar }: ChecklistProps) {
+export function Checklist({ huidigeWeek, pdf }: ChecklistProps) {
   const { t } = useTranslation();
   const { taken, voegTaakToe } = useTijdlijn();
   const [filter, setFilter] = useState<Categorie | 'alles'>('alles');
@@ -44,7 +44,12 @@ export function Checklist({ huidigeWeek, pdfKlaar }: ChecklistProps) {
     <View style={styles.lijst}>
       <View style={styles.voortgang}>
         <Tekst style={styles.teller}>{t('tijdlijn.klaarTeller', { klaar: aantalKlaar, totaal: zichtbaar.length })}</Tekst>
-        {pdfKlaar ? <Bevestiging tekst={t('tijdlijn.pdfKlaar')} /> : null}
+        {pdf === 'klaar' ? <Bevestiging tekst={t('tijdlijn.pdfKlaar')} /> : null}
+        {pdf === 'fout' ? (
+          <Melding soort="alarm" icoon={TriangleAlert} voorlezen>
+            {t('tijdlijn.pdfFout')}
+          </Melding>
+        ) : null}
         <View
           style={styles.balk}
           accessibilityRole="progressbar"

@@ -1,7 +1,7 @@
 /** Scherm V04 Taak: wat je moet doen (stappen + tijd), waarom, vragen om mee te nemen, bron en afvinken. */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
-import { Bell, CircleHelp, Clock, Plus, ShieldCheck } from 'lucide-react-native';
+import { BookOpen, Calendar, CircleHelp, Clock, Plus } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { TaakActies } from '@/components/taak/TaakActies';
 import { AppText, Bevestiging, Card, GradientHeader, Tekst } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import { useLokaal } from '@/hooks/useLokaal';
 import { useTerug } from '@/hooks/useTerug';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
 import type { Taal } from '@/i18n';
@@ -22,7 +23,8 @@ export default function TaakScherm() {
   const taal = i18n.language as Taal;
   const { id } = useLocalSearchParams<{ id: string }>();
   const { uitgerekend } = useAuth();
-  const { taken, laden, voegVragenToe } = useTijdlijn();
+  const { taken, laden, voegVragenToe, agenda } = useTijdlijn();
+  const [wijzigingen] = useLokaal('taakWijzigingen');
   const terug = useTerug('/tijdlijn');
   const [vragenToegevoegd, setVragenToegevoegd] = useState(false);
 
@@ -40,6 +42,8 @@ export default function TaakScherm() {
   }
 
   const herinnering = herinneringVoor(taak, uitgerekend);
+  // De agenda kent enkel de datums van de server: geen eigen taken en geen zelf gekozen datum.
+  const inAgenda = agenda !== null && taak.categorie !== 'eigen' && !wijzigingen[taak.id]?.deadline;
   const week = taak.weekTot
     ? t('tijdlijn.weekVanTot', { van: taak.weekVan, tot: taak.weekTot })
     : t('tijdlijn.week', { week: taak.weekVan });
@@ -124,16 +128,18 @@ export default function TaakScherm() {
 
         {herinnering ? (
           <View style={styles.herinnering}>
-            <Bell color={kleuren.paarsAccent} size={18} />
-            <Tekst style={styles.herinneringTekst}>{t('taak.herinnering', { datum: langeDatum(herinnering, taal) })}</Tekst>
+            <Calendar color={kleuren.paarsAccent} size={18} />
+            <Tekst style={styles.herinneringTekst}>
+              {[t('taak.herinnering', { datum: langeDatum(herinnering, taal) }), inAgenda ? t('taak.inAgenda') : null].filter(Boolean).join(' ')}
+            </Tekst>
           </View>
         ) : null}
 
         {taak.bron ? (
-          <View style={styles.gevalideerd}>
-            <ShieldCheck color={zwangerKleuren.groenblauwDonker} size={20} />
-            <View style={styles.gevalideerdTekst}>
-              <Tekst style={styles.gevalideerdTitel}>{t('taak.gevalideerd')}</Tekst>
+          <View style={styles.bronKaart}>
+            <BookOpen color={zwangerKleuren.groenblauwDonker} size={20} />
+            <View style={styles.bronTekst}>
+              <Tekst style={styles.bronTitel}>{t('taak.bronTitel')}</Tekst>
               <Tekst style={styles.bron}>
                 {`${t('taak.bron')} `}
                 <Tekst
@@ -142,7 +148,6 @@ export default function TaakScherm() {
                   onPress={() => taak.bron && Linking.openURL(taak.bron.url)}>
                   {taak.bron.naam}
                 </Tekst>
-                {` · ${t('taak.nagekeken')}`}
               </Tekst>
             </View>
           </View>
@@ -286,7 +291,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     color: kleuren.paarsDonker,
   },
-  gevalideerd: {
+  bronKaart: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
@@ -295,11 +300,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: zwangerKleuren.groenblauwLicht,
   },
-  gevalideerdTekst: {
+  bronTekst: {
     flex: 1,
     gap: 2,
   },
-  gevalideerdTitel: {
+  bronTitel: {
     fontFamily: lettertypen.tekstExtraVet,
     fontSize: 14,
     color: zwangerKleuren.groenblauwDonker,

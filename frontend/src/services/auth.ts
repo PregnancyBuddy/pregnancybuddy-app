@@ -236,9 +236,3 @@ export const haalMij = bron.haalMij;
 export const geefToestemming = bron.geefToestemming;
 /** DELETE /auth/me: wist het account en alles wat erbij hoort, meteen. */
 export const verwijderAccount = bron.verwijderAccount;
-
-/** Wachtwoord vergeten: altijd nep. TODO backend: er is nog geen endpoint (bv. POST /auth/forgot-password). */
-export async function wachtwoordVergeten(_email: string): Promise<Resultaat<null>> {
-  await wachtEven();
-  return { ok: true, data: null };
-}
