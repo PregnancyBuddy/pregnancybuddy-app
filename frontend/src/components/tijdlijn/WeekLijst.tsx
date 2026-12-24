@@ -108,13 +108,18 @@ const styles = StyleSheet.create({
   lijst: {
     gap: 14,
   },
+  // Naast elkaar; past een tekst niet, dan gaat de tab naar de volgende regel.
   tabs: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
   },
   tab: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: '30%',
+    maxWidth: '100%',
     minHeight: 44,
+    paddingVertical: 6,
     paddingHorizontal: 6,
     borderRadius: 10,
     alignItems: 'center',

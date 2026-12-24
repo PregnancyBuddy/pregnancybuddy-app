@@ -262,6 +262,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   linkTekst: {
+    flexShrink: 1,
     fontFamily: lettertypen.tekstHalfvet,
     fontSize: 14,
     color: kleuren.paarsAccent,
