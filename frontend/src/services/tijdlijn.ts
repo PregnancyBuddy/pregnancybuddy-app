@@ -6,7 +6,7 @@ import { nepTaken, type Categorie, type Taak } from '@/data/taken';
 import { overal } from '@/data/vertaald';
 
 import { api, GEBRUIK_NEP } from './api';
-import type { Resultaat } from './auth';
+import { naarFout, type Resultaat } from './auth';
 import { laadToken } from './tokenOpslag';
 
 /** Een taak zoals GET /pregnancies/{id}/tasks ze stuurt. */
@@ -45,14 +45,12 @@ function vanApi(t: ApiTaak): Taak {
 }
 
 const echt = {
-  async haalTaken(): Promise<Resultaat<Taak[]>> {
+  async haalTaken(zwangerschapId: string): Promise<Resultaat<Taak[]>> {
     try {
-      const token = await laadToken();
-      const zwangerschap = await api<{ id: string }>('/me/pregnancy', { token });
-      const taken = await api<ApiTaak[]>(`/pregnancies/${zwangerschap.id}/tasks`, { token });
+      const taken = await api<ApiTaak[]>(`/pregnancies/${zwangerschapId}/tasks`, { token: await laadToken() });
       return { ok: true, data: taken.map(vanApi) };
-    } catch {
-      return { ok: false, fout: 'geenVerbinding' };
+    } catch (e) {
+      return naarFout(e);
     }
   },
 
@@ -61,21 +59,21 @@ const echt = {
     try {
       await api(`/tasks/${id}`, { methode: 'PATCH', body: { done: klaar }, token: await laadToken() });
       return { ok: true, data: null };
-    } catch {
-      return { ok: false, fout: 'geenVerbinding' };
+    } catch (e) {
+      return naarFout(e);
     }
   },
 
-  // TODO backend: nog geen endpoint voor afspraken; tot dan de nepdata.
+  // TODO backend: nog geen endpoint voor afspraken. Leeg beginnen: voorbeelddata hoort enkel in de mock.
   async haalAfspraken(): Promise<Resultaat<Afspraak[]>> {
-    return { ok: true, data: nepAfspraken() };
+    return { ok: true, data: [] };
   },
 };
 
 const wachtEven = () => new Promise((resolve) => setTimeout(resolve, 300));
 
 const nep = {
-  async haalTaken(): Promise<Resultaat<Taak[]>> {
+  async haalTaken(_zwangerschapId: string): Promise<Resultaat<Taak[]>> {
     await wachtEven();
     return { ok: true, data: nepTaken() };
   },

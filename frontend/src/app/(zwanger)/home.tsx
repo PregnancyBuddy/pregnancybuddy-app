@@ -10,7 +10,7 @@ import { ChatbotKnop } from '@/components/ChatbotKnop';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { AfspraakKaart, AlarmKaart, SectieKop, TaakKaart } from '@/components/home/HomeKaarten';
 import { RingKaart } from '@/components/home/RingKaart';
-import { AppText, Button, Card } from '@/components/ui';
+import { AppText, Button, Card, Laadfout } from '@/components/ui';
 import { homeVerloop } from '@/constants/theme';
 import type { HomeData } from '@/data/home';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,7 +25,7 @@ export default function HomeScherm() {
   const { gebruiker, voornaam, uitgerekend } = useAuth();
   const [data, setData] = useState<HomeData | null>(null);
   // Taken en afspraken komen uit de gedeelde state: wat je in V04 afvinkt, verandert hier meteen.
-  const { taken, afspraken } = useTijdlijn();
+  const { taken, afspraken, fout, herlaad } = useTijdlijn();
   const week = uitgerekend ? berekenVoortgang(uitgerekend).week : 1;
   const taak = volgendeTaak(taken, week);
   const vandaagIso = naarIso(vandaag());
@@ -57,6 +57,8 @@ export default function HomeScherm() {
               <Button title={t('home.datumKnop')} onPress={() => router.push('/onboarding')} />
             </Card>
           )}
+
+          {fout ? <Laadfout fout={fout} onOpnieuw={herlaad} /> : null}
 
           {taak ? (
             <>
