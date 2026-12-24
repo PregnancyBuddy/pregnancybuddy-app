@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 const MET_LOGIN = [
   'home', 'hulp', 'tijdlijn', 'vraag', 'hulp-vragen', 'geen-buddy', 'review', 'bericht', 'afsluiten',
   'afspraken', 'agenda', 'alarmsignalen', 'contacten', 'instellingen', 'meldingen', 'taak', 'delen', 'doneren',
+  'vragen', 'dagboek', 'info', 'artikel', 'luisteren',
 ];
 /** Wat na "Zwangerschap afsluiten" nog open mag: niets over de baby. */
 const NA_AFSLUITEN = ['home', 'contacten', 'instellingen', 'afsluiten'];
