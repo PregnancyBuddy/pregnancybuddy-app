@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import { Calendar, Check, MapPin } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, Keyboard, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 
-import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, KeuzeKaart, TekstKnop, TextField } from '@/components/ui';
+import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, KeuzeKaart, Tekst, TekstKnop, TextField } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTerug } from '@/hooks/useTerug';
@@ -151,7 +151,7 @@ export default function OnboardingScherm() {
           knopTitel={isLaatste ? t('onboarding.maken') : t('onboarding.volgende')}
           onKnop={volgende}
           bezig={bezig}
-          boven={isLaatste ? <Text style={styles.klaar}>{t('onboarding.klaar')}</Text> : null}
+          boven={isLaatste ? <Tekst style={styles.klaar}>{t('onboarding.klaar')}</Tekst> : null}
           fout={
             serverFout
               ? t(`authFout.${serverFout}`)

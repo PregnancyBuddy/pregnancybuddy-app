@@ -2,10 +2,10 @@
 import { router } from 'expo-router';
 import { ChevronRight, TriangleAlert } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
-import { Vinkje } from '@/components/ui';
+import { Tekst, useGroteTekst, Vinkje } from '@/components/ui';
 import type { Afspraak } from '@/data/afspraken';
 import type { Taak } from '@/data/taken';
 import type { Taal } from '@/i18n';
@@ -15,14 +15,19 @@ import { korteMaand, vanIso } from '@/utils/datum';
 export function SectieKop({ titel, link, onLink }: { titel: string; link: string; onLink: () => void }) {
   return (
     <View style={styles.kop}>
-      <Text style={styles.kopTitel} accessibilityRole="header">
+      <Tekst style={styles.kopTitel} accessibilityRole="header">
         {titel}
-      </Text>
+      </Tekst>
       <Pressable onPress={onLink} accessibilityRole="link" accessibilityLabel={link} hitSlop={8} style={styles.kopLink}>
-        <Text style={styles.kopLinkTekst}>{link}</Text>
+        <Tekst style={styles.kopLinkTekst}>{link}</Tekst>
       </Pressable>
     </View>
   );
+}
+
+/** Pijltje rechts. Bij heel grote tekst krijgt de tekst die plaats. */
+function Pijl({ kleur }: { kleur: string }) {
+  return useGroteTekst() ? null : <ChevronRight color={kleur} size={18} />;
 }
 
 /** Witte kaart met een vinkvakje: de volgende taak. Opent de taak (V04). */
@@ -43,10 +48,10 @@ export function TaakKaart({ taak }: { taak: Taak }) {
       style={({ pressed }) => [styles.taak, pressed && styles.ingedrukt]}>
       <Vinkje klaar={taak.klaar} grootte={26} />
       <View style={styles.tekstBlok}>
-        <Text style={styles.taakTitel}>{taak.titel[taal]}</Text>
-        <Text style={styles.taakUitleg}>{uitleg}</Text>
+        <Tekst style={styles.taakTitel}>{taak.titel[taal]}</Tekst>
+        <Tekst style={styles.taakUitleg}>{uitleg}</Tekst>
       </View>
-      <ChevronRight color={kleuren.grijsLicht} size={18} />
+      <Pijl kleur={kleuren.grijsLicht} />
     </Pressable>
   );
 }
@@ -69,14 +74,14 @@ export function AfspraakKaart({ afspraak }: { afspraak: Afspraak }) {
       accessibilityLabel={`${dag} ${maand}. ${titel}. ${vragen}`}
       style={({ pressed }) => [styles.afspraak, pressed && styles.ingedrukt]}>
       <View style={styles.datumBlok}>
-        <Text style={styles.maand}>{maand}</Text>
-        <Text style={styles.dag}>{dag}</Text>
+        <Tekst style={styles.maand}>{maand}</Tekst>
+        <Tekst style={styles.dag}>{dag}</Tekst>
       </View>
       <View style={styles.tekstBlok}>
-        <Text style={styles.afspraakTitel}>{titel}</Text>
-        {vragen ? <Text style={styles.afspraakVragen}>{vragen}</Text> : null}
+        <Tekst style={styles.afspraakTitel}>{titel}</Tekst>
+        {vragen ? <Tekst style={styles.afspraakVragen}>{vragen}</Tekst> : null}
       </View>
-      <ChevronRight color={kleuren.kaart} size={18} />
+      <Pijl kleur={kleuren.kaart} />
     </Pressable>
   );
 }
@@ -93,10 +98,10 @@ export function AlarmKaart() {
       style={({ pressed }) => [styles.alarm, pressed && styles.ingedrukt]}>
       <TriangleAlert color={zwangerKleuren.alarmTekst} size={22} />
       <View style={styles.tekstBlok}>
-        <Text style={styles.alarmTitel}>{t('home.alarm')}</Text>
-        <Text style={styles.alarmUitleg}>{t('home.alarmUitleg')}</Text>
+        <Tekst style={styles.alarmTitel}>{t('home.alarm')}</Tekst>
+        <Tekst style={styles.alarmUitleg}>{t('home.alarmUitleg')}</Tekst>
       </View>
-      <ChevronRight color={zwangerKleuren.alarmTekst} size={18} />
+      <Pijl kleur={zwangerKleuren.alarmTekst} />
     </Pressable>
   );
 }
@@ -111,7 +116,8 @@ const styles = StyleSheet.create({
   },
   kop: {
     flexDirection: 'row',
-    gap: 12,
+    flexWrap: 'wrap',
+    columnGap: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 8,

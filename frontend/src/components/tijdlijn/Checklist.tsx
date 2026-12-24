@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Bevestiging, Button, Keuzechip, TextField, Vinkje } from '@/components/ui';
+import { Bevestiging, Button, Keuzechip, Tekst, TextField, Vinkje } from '@/components/ui';
 import { kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
 import { CATEGORIEEN, type Categorie, type Taak } from '@/data/taken';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
@@ -43,7 +43,7 @@ export function Checklist({ huidigeWeek, pdfKlaar }: ChecklistProps) {
   return (
     <View style={styles.lijst}>
       <View style={styles.voortgang}>
-        <Text style={styles.teller}>{t('tijdlijn.klaarTeller', { klaar: aantalKlaar, totaal: zichtbaar.length })}</Text>
+        <Tekst style={styles.teller}>{t('tijdlijn.klaarTeller', { klaar: aantalKlaar, totaal: zichtbaar.length })}</Tekst>
         {pdfKlaar ? <Bevestiging tekst={t('tijdlijn.pdfKlaar')} /> : null}
         <View
           style={styles.balk}
@@ -96,7 +96,7 @@ export function Checklist({ huidigeWeek, pdfKlaar }: ChecklistProps) {
           accessibilityRole="button"
           style={({ pressed }) => [styles.eigenKnop, pressed && styles.ingedrukt]}>
           <Plus color={kleuren.paarsAccent} size={18} />
-          <Text style={styles.eigenKnopTekst}>{t('tijdlijn.eigenToevoegen')}</Text>
+          <Tekst style={styles.eigenKnopTekst}>{t('tijdlijn.eigenToevoegen')}</Tekst>
         </Pressable>
       )}
     </View>
@@ -127,8 +127,8 @@ function ChecklistRij({ taak }: { taak: Taak }) {
         accessibilityRole="button"
         accessibilityLabel={`${titel}. ${categorie}`}
         style={styles.rijTekst}>
-        <Text style={[styles.titel, taak.klaar && styles.titelKlaar]}>{titel}</Text>
-        <Text style={styles.categorie}>{taak.verborgen ? `${categorie} · ${t('tijdlijn.verborgen')}` : categorie}</Text>
+        <Tekst style={[styles.titel, taak.klaar && styles.titelKlaar]}>{titel}</Tekst>
+        <Tekst style={styles.categorie}>{taak.verborgen ? `${categorie} · ${t('tijdlijn.verborgen')}` : categorie}</Tekst>
       </Pressable>
 
       {taak.verborgen ? (
@@ -137,7 +137,7 @@ function ChecklistRij({ taak }: { taak: Taak }) {
           accessibilityRole="button"
           accessibilityLabel={`${t('tijdlijn.terugzetten')}: ${titel}`}
           style={styles.terugzetten}>
-          <Text style={styles.terugzettenTekst}>{t('tijdlijn.terugzetten')}</Text>
+          <Tekst style={styles.terugzettenTekst}>{t('tijdlijn.terugzetten')}</Tekst>
         </Pressable>
       ) : null}
     </View>

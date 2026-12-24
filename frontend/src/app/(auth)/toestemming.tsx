@@ -3,13 +3,14 @@ import { router, Stack } from 'expo-router';
 import { Check, Globe, Lock, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, BackHandler, Keyboard, StyleSheet, Text, View } from 'react-native';
+import { Alert, BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 
-import { BottomBar, FormulierScherm, GradientHeader, Vinkvak } from '@/components/ui';
+import { BottomBar, FormulierScherm, GradientHeader, Tekst, Vinkvak } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTerug } from '@/hooks/useTerug';
 import type { AuthFout } from '@/services/auth';
+import { zet } from '@/services/opslag';
 
 /** Eén rij in de uitlegkaart: icoontegel, vette titel en grijze tekst. */
 function UitlegRij({ icon: Icoon, titel, tekst }: { icon: LucideIcon; titel: string; tekst: string }) {
@@ -19,8 +20,8 @@ function UitlegRij({ icon: Icoon, titel, tekst }: { icon: LucideIcon; titel: str
         <Icoon color={kleuren.paarsAccent} size={18} />
       </View>
       <View style={styles.rijTekst}>
-        <Text style={styles.rijTitel}>{titel}</Text>
-        <Text style={styles.rijUitleg}>{tekst}</Text>
+        <Tekst style={styles.rijTitel}>{titel}</Tekst>
+        <Tekst style={styles.rijUitleg}>{tekst}</Tekst>
       </View>
     </View>
   );
@@ -28,7 +29,7 @@ function UitlegRij({ icon: Icoon, titel, tekst }: { icon: LucideIcon; titel: str
 
 export default function ToestemmingScherm() {
   const { t } = useTranslation();
-  const { status, geefToestemming, meldAf } = useAuth();
+  const { status, zwangerschap, geefToestemming, meldAf } = useAuth();
   const gewoonTerug = useTerug('/welkom');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<AuthFout>();
@@ -77,12 +78,15 @@ export default function ToestemmingScherm() {
     setFout(undefined);
     try {
       // POST /auth/consent bewaart de datum van je toestemming.
-      // TODO backend: de keuze "herinneringen per e-mail" heeft nog geen veld; nu enkel lokaal.
       const resultaat = await geefToestemming();
       if (!resultaat.ok) {
         setFout(resultaat.fout);
         return;
       }
+      // De keuze over e-mails blijft op de gsm (zie services/opslag.ts) en is later aan te passen in V09.
+      await zet('meldingen', (oud) => ({ ...oud, email: herinneringen }));
+      // Gaf ze opnieuw toestemming na het intrekken (V28)? Dan is de onboarding al gebeurd.
+      if (zwangerschap) return router.replace('/home');
       // push: met terug kom je van vraag 1 van de onboarding weer hier.
       router.push('/onboarding');
     } catch {
@@ -127,9 +131,9 @@ export default function ToestemmingScherm() {
           label={
             <>
               {t('toestemming.voorwaardenVoor')}{' '}
-              <Text style={styles.link} accessibilityRole="link" onPress={() => router.push('/privacy')}>
+              <Tekst style={styles.link} accessibilityRole="link" onPress={() => router.push('/privacy')}>
                 {t('toestemming.voorwaardenLink')}
-              </Text>
+              </Tekst>
               {t('toestemming.voorwaardenNa')}
             </>
           }

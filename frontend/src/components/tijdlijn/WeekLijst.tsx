@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Vinkje } from '@/components/ui';
+import { Tekst, useGroteTekst, Vinkje } from '@/components/ui';
 import { kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
 import type { Taak } from '@/data/taken';
 import type { Taal } from '@/i18n';
@@ -37,7 +37,7 @@ export function WeekLijst({ taken, huidigeWeek, huidigTrimester, onNuPositie }: 
               accessibilityRole="tab"
               accessibilityState={{ selected: gekozen }}
               style={[styles.tab, gekozen && styles.tabGekozen]}>
-              <Text style={[styles.tabTekst, gekozen && styles.tabTekstGekozen]}>{t(`tijdlijn.trimester.t${nr}`)}</Text>
+              <Tekst style={[styles.tabTekst, gekozen && styles.tabTekstGekozen]}>{t(`tijdlijn.trimester.t${nr}`)}</Tekst>
             </Pressable>
           );
         })}
@@ -68,11 +68,11 @@ function Groep({ groep, laatste }: { groep: WeekGroep; laatste: boolean }) {
       </View>
 
       <View style={styles.rechts}>
-        <Text style={styles.weekLabel} accessibilityRole="header">
+        <Tekst style={styles.weekLabel} accessibilityRole="header">
           {week.toUpperCase()}
-          {groep.nu ? <Text style={styles.nu}>{` · ${t('tijdlijn.nu').toUpperCase()}`}</Text> : null}
-        </Text>
-        {groep.taken.length === 0 ? <Text style={styles.leeg}>{t('tijdlijn.geenTaken')}</Text> : null}
+          {groep.nu ? <Tekst style={styles.nu}>{` · ${t('tijdlijn.nu').toUpperCase()}`}</Tekst> : null}
+        </Tekst>
+        {groep.taken.length === 0 ? <Tekst style={styles.leeg}>{t('tijdlijn.geenTaken')}</Tekst> : null}
         {groep.taken.map((taak) => (
           <TaakRij key={taak.id} taak={taak} />
         ))}
@@ -84,6 +84,7 @@ function Groep({ groep, laatste }: { groep: WeekGroep; laatste: boolean }) {
 /** Witte kaart van een taak; een tik opent de taak (V04). */
 function TaakRij({ taak }: { taak: Taak }) {
   const { t, i18n } = useTranslation();
+  const groot = useGroteTekst();
   const titel = taak.titel[i18n.language as Taal];
   const categorie = t(`tijdlijn.categorie.${taak.categorie}`);
 
@@ -96,10 +97,10 @@ function TaakRij({ taak }: { taak: Taak }) {
       style={({ pressed }) => [styles.taak, pressed && styles.ingedrukt]}>
       <Vinkje klaar={taak.klaar} />
       <View style={styles.taakTekst}>
-        <Text style={[styles.taakTitel, taak.klaar && styles.taakTitelKlaar]}>{titel}</Text>
-        <Text style={styles.categorie}>{categorie}</Text>
+        <Tekst style={[styles.taakTitel, taak.klaar && styles.taakTitelKlaar]}>{titel}</Tekst>
+        <Tekst style={styles.categorie}>{categorie}</Tekst>
       </View>
-      <ChevronRight color={kleuren.grijsLicht} size={18} />
+      {groot ? null : <ChevronRight color={kleuren.grijsLicht} size={18} />}
     </Pressable>
   );
 }
@@ -192,10 +193,10 @@ const styles = StyleSheet.create({
   taak: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     minHeight: 44,
     paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: zwangerKleuren.randLicht,

@@ -2,9 +2,9 @@
 import { Flag } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { Bevestiging, Card } from '@/components/ui';
+import { Bevestiging, Card, Tekst } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
 
 const REDENEN = ['week', 'uitleg', 'bron'] as const;
@@ -26,16 +26,16 @@ export function MeldFout() {
     return (
       <Pressable onPress={() => setStap('open')} accessibilityRole="button" style={styles.link}>
         <Flag color={kleuren.tekstGrijs} size={16} />
-        <Text style={styles.linkTekst}>{t('taak.melden')}</Text>
+        <Tekst style={styles.linkTekst}>{t('taak.melden')}</Tekst>
       </Pressable>
     );
   }
 
   return (
     <Card style={styles.kaart}>
-      <Text style={styles.titel} accessibilityRole="header">
+      <Tekst style={styles.titel} accessibilityRole="header">
         {t('taak.watKlopt')}
-      </Text>
+      </Tekst>
       {REDENEN.map((r) => {
         const gekozen = reden === r;
         return (
@@ -45,7 +45,7 @@ export function MeldFout() {
             accessibilityRole="radio"
             accessibilityState={{ checked: gekozen }}
             style={[styles.reden, gekozen && styles.redenGekozen]}>
-            <Text style={styles.redenTekst}>{t(`taak.reden.${r}`)}</Text>
+            <Tekst style={styles.redenTekst}>{t(`taak.reden.${r}`)}</Tekst>
           </Pressable>
         );
       })}
@@ -55,7 +55,7 @@ export function MeldFout() {
         accessibilityRole="button"
         accessibilityState={{ disabled: !reden }}
         style={[styles.verstuur, !reden && styles.uit]}>
-        <Text style={styles.verstuurTekst}>{t('taak.versturen')}</Text>
+        <Tekst style={styles.verstuurTekst}>{t('taak.versturen')}</Tekst>
       </Pressable>
     </Card>
   );

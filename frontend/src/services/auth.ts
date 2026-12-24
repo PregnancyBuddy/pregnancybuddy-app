@@ -131,6 +131,14 @@ const echt = {
       return naarFout(e);
     }
   },
+  async verwijderAccount(token: string): Promise<Resultaat<null>> {
+    try {
+      await api('/auth/me', { methode: 'DELETE', token });
+      return { ok: true, data: null };
+    } catch (e) {
+      return naarFout(e);
+    }
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -197,6 +205,20 @@ const nep = {
     await bewaarNepAccount({ ...account, gebruiker });
     return { ok: true, data: gebruiker };
   },
+  async verwijderAccount(token: string): Promise<Resultaat<null>> {
+    await wachtEven();
+    const account = accountMetToken(token);
+    if (!account) return { ok: false, fout: 'nietAangemeld' };
+    const { id } = account.gebruiker;
+    // Van een testaccount onthouden we enkel dat het verwijderd is, anders komt het vanzelf terug.
+    const isTest = TEST_ACCOUNTS.some((a) => a.email === account.email);
+    await zet('nepAccounts', (oud) => [
+      ...oud.filter((a) => a.email !== account.email),
+      ...(isTest ? [{ ...account, wachtwoord: '', verwijderd: true }] : []),
+    ]);
+    await zet('nepZwangerschappen', ({ [id]: _weg, ...rest }) => rest);
+    return { ok: true, data: null };
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -212,6 +234,8 @@ export const aanmelden = bron.aanmelden;
 export const haalMij = bron.haalMij;
 /** POST /auth/consent: de gebruiker aanvaardt de privacyvoorwaarden (A04). */
 export const geefToestemming = bron.geefToestemming;
+/** DELETE /auth/me: wist het account en alles wat erbij hoort, meteen. */
+export const verwijderAccount = bron.verwijderAccount;
 
 /** Wachtwoord vergeten: altijd nep. TODO backend: er is nog geen endpoint (bv. POST /auth/forgot-password). */
 export async function wachtwoordVergeten(_email: string): Promise<Resultaat<null>> {

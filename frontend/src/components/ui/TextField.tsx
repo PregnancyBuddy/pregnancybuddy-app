@@ -1,9 +1,11 @@
 /** Invoerveld met label, optioneel icoon, hulptekst en foutmelding; secureTextEntry voor wachtwoorden. */
 import type { LucideIcon } from 'lucide-react-native';
 import type { Ref } from 'react';
-import { StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { afstanden, kleuren, lettertypen } from '@/constants/theme';
+
+import { Tekst, useTekstFactor } from './Tekst';
 
 type TextFieldProps = TextInputProps & {
   label: string;
@@ -17,9 +19,10 @@ type TextFieldProps = TextInputProps & {
 };
 
 export function TextField({ label, icon: Icoon, hint, error, style, ref, ...rest }: TextFieldProps) {
+  const factor = useTekstFactor();
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+      <Tekst style={styles.label}>{label}</Tekst>
       <View style={[styles.veld, error ? styles.veldFout : null]}>
         {Icoon ? <Icoon color="#8E7CC3" size={20} /> : null}
         <TextInput
@@ -27,16 +30,17 @@ export function TextField({ label, icon: Icoon, hint, error, style, ref, ...rest
           accessibilityLabel={label}
           accessibilityHint={error ?? hint}
           placeholderTextColor={kleuren.grijsLicht}
-          style={[styles.invoer, style]}
+          maxFontSizeMultiplier={2 / factor}
+          style={[styles.invoer, { fontSize: 16 * factor }, style]}
           {...rest}
         />
       </View>
       {error ? (
-        <Text style={[styles.onderschrift, styles.fout]} accessibilityLiveRegion="polite">
+        <Tekst style={[styles.onderschrift, styles.fout]} accessibilityLiveRegion="polite">
           {error}
-        </Text>
+        </Tekst>
       ) : hint ? (
-        <Text style={styles.onderschrift}>{hint}</Text>
+        <Tekst style={styles.onderschrift}>{hint}</Tekst>
       ) : null}
     </View>
   );

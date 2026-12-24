@@ -3,16 +3,9 @@ import { router } from 'expo-router';
 import { Lock, Send, User, Users } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { Keyboard, StyleSheet, View, type TextInputInstance } from 'react-native';
 
-import {
-  BottomBar,
-  FormulierScherm,
-  GradientHeader,
-  InfoKaart,
-  KeuzeKaart,
-  TextField,
-} from '@/components/ui';
+import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, KeuzeKaart, Tekst, TextField } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
@@ -123,7 +116,7 @@ export default function RegistrerenScherm() {
           }}
         />
       }>
-      <Text style={styles.vraag}>{t('registreren.wieBenJe')}</Text>
+      <Tekst style={styles.vraag}>{t('registreren.wieBenJe')}</Tekst>
       <View accessibilityRole="radiogroup" accessibilityLabel={t('registreren.wieBenJe')} style={styles.keuzes}>
         <KeuzeKaart
           titel={t('registreren.zwanger')}
