@@ -1,4 +1,7 @@
-/** Scherm V07 Alarmsignalen: bij welke klachten je meteen belt, met knoppen voor 112 en je zorgverleners. */
+/**
+ * Scherm V07 Alarmsignalen: bij welke klachten je meteen belt, met knoppen voor 112 en je zorgverleners.
+ * Na de geboorte (V29) blijven enkel die knoppen over: de klachten gaan over de zwangerschap.
+ */
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Phone, Plus, TriangleAlert, X } from 'lucide-react-native';
@@ -9,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Tekst, useGroteTekst } from '@/components/ui';
 import { alarmVerloop, kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
 import { CONTACT_SOORTEN, NOODNUMMER } from '@/data/contacten';
+import { useAuth } from '@/hooks/useAuth';
 import { useLokaal } from '@/hooks/useLokaal';
 import { useTerug } from '@/hooks/useTerug';
 
@@ -18,11 +22,12 @@ export default function AlarmScherm() {
   const { t } = useTranslation();
   const sluit = useTerug('/home');
   const [contacten] = useLokaal('contacten');
+  const geboren = useAuth().fase?.soort === 'geboren';
   // Klein scherm of grote systeemtekst: dan staat enkel 112 vast onderaan en scrollen de andere knoppen mee.
   // Anders neemt het paneel het hele scherm in en zie je de alarmsignalen niet meer.
   const { height } = useWindowDimensions();
   const groteTekst = useGroteTekst();
-  const contactenScrollen = height < 700 || groteTekst;
+  const contactenScrollen = geboren || height < 700 || groteTekst;
 
   /** Opent de telefoon-app met het nummer. Lukt dat niet (bv. op een tablet), dan tonen we het nummer. */
   function bel(nummer: string) {
@@ -63,7 +68,7 @@ export default function AlarmScherm() {
         <ScrollView contentContainerStyle={styles.inhoud}>
           <View style={styles.kop}>
             <View style={styles.icoon} accessible={false}>
-              <TriangleAlert color={zwangerKleuren.alarmTekst} size={28} />
+              {geboren ? <Phone color={zwangerKleuren.alarmTekst} size={28} /> : <TriangleAlert color={zwangerKleuren.alarmTekst} size={28} />}
             </View>
             {sluit ? (
               <Pressable onPress={sluit} accessibilityRole="button" accessibilityLabel={t('alarm.sluiten')} style={styles.sluit}>
@@ -73,19 +78,22 @@ export default function AlarmScherm() {
           </View>
 
           <Tekst style={styles.titel} accessibilityRole="header">
-            {t('alarm.titel')}
+            {t(geboren ? 'home.nood' : 'alarm.titel')}
           </Tekst>
 
-          <View>
-            {SIGNALEN.map((s) => (
-              <View key={s} style={styles.signaal}>
-                <TriangleAlert color={zwangerKleuren.alarmTekst} size={18} />
-                <Tekst style={styles.signaalTekst}>{t(`alarm.signalen.${s}`)}</Tekst>
+          {geboren ? null : (
+            <>
+              <View>
+                {SIGNALEN.map((s) => (
+                  <View key={s} style={styles.signaal}>
+                    <TriangleAlert color={zwangerKleuren.alarmTekst} size={18} />
+                    <Tekst style={styles.signaalTekst}>{t(`alarm.signalen.${s}`)}</Tekst>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-
-          <Tekst style={styles.twijfel}>{t('alarm.twijfel')}</Tekst>
+              <Tekst style={styles.twijfel}>{t('alarm.twijfel')}</Tekst>
+            </>
+          )}
           {contactenScrollen ? contactKnoppen : null}
         </ScrollView>
 

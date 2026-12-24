@@ -13,7 +13,7 @@ const MET_LOGIN = [
 /** Wat na "Zwangerschap afsluiten" nog open mag: niets over de baby. */
 const NA_AFSLUITEN = ['home', 'contacten', 'instellingen', 'afsluiten'];
 /** Wat na "Mijn baby is geboren" (V29) niet meer past. */
-const NIET_NA_GEBOORTE = ['agenda', 'afsluiten', 'alarmsignalen'];
+const NIET_NA_GEBOORTE = ['agenda', 'afsluiten'];
 
 export function Bewaker() {
   const { status, gebruiker, fase } = useAuth();

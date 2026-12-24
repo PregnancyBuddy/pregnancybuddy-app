@@ -230,6 +230,8 @@
     "vragenKlaar_other": "{{count}} vragen klaar om mee te nemen",
     "alarm": "Klachten? Alarmsignalen",
     "alarmUitleg": "Wanneer moet je meteen bellen",
+    "nood": "112 en mijn contacten",
+    "noodUitleg": "Bel snel het juiste nummer",
     "chatbot": "Chatbot: vraag het aan PregnancyBuddy",
     "tabs": {
       "buddy": "Buddy",
@@ -631,6 +633,7 @@
   "contacten": {
     "titel": "Mijn contacten",
     "ondertitel": "Deze nummers staan klaar bij je alarmsignalen",
+    "ondertitelGeboren": "Deze nummers staan klaar naast 112",
     "soort": {
       "vroedvrouw": "Vroedvrouw",
       "materniteit": "Materniteit",
@@ -811,6 +814,8 @@
     "uitlegVan": "Je bent offline. Je ziet je laatst bewaarde tijdlijn van {{moment}}.",
     "bewaard": "Je ziet je laatst bewaarde tijdlijn van {{moment}}.",
     "terugOnline": "Je bent weer online.",
+    "nood": "Noodnummer 112",
+    "noodUitleg": "Bellen werkt ook zonder internet",
     "niet": "Niet beschikbaar offline",
     "wacht": "Wacht op internet",
     "vraag": "Vraag PregnancyBuddy",

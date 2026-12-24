@@ -1,7 +1,6 @@
 /** Scherm V02 Home van de zwangere vrouw: groet, paarse kaart met de fruit-ring, volgende taak, afspraak en alarmsignalen. */
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Contact } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +15,7 @@ import { RustigeHome } from '@/components/home/RustigeHome';
 import { RingKaart } from '@/components/home/RingKaart';
 import { SnelKnoppen } from '@/components/home/SnelKnoppen';
 import { VerbindingBanner } from '@/components/home/VerbindingBanner';
-import { AppText, Button, Card, LijstRij } from '@/components/ui';
+import { AppText, Button, Card } from '@/components/ui';
 import { homeVerloop } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useMeldingen } from '@/hooks/useMeldingen';
@@ -78,14 +77,7 @@ function HomeZwanger({ geboren }: { geboren: boolean }) {
           {afspraak ? <AfspraakKaart afspraak={afspraak} /> : null}
 
           <SnelKnoppen geboren={geboren} />
-          {/* De alarmsignalen (V07) gaan over de zwangerschap: na de geboorte tonen we haar contacten. */}
-          {geboren ? (
-            <Card style={styles.contacten}>
-              <LijstRij icoon={Contact} titel={t('contacten.titel')} onPress={() => router.push('/contacten')} laatste />
-            </Card>
-          ) : (
-            <AlarmKaart />
-          )}
+          <AlarmKaart geboren={geboren} />
         </ScrollView>
       </SafeAreaView>
       <ChatbotKnop />
@@ -103,10 +95,6 @@ const styles = StyleSheet.create({
     // Ruimte onderaan, zodat de chatbotknop de laatste kaart niet bedekt.
     paddingBottom: 96,
     gap: 14,
-  },
-  contacten: {
-    paddingVertical: 4,
-    borderRadius: 20,
   },
   geenDatum: {
     gap: 12,
