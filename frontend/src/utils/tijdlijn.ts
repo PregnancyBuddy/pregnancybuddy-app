@@ -42,17 +42,23 @@ export function groepeerPerWeek(taken: Taak[], huidigeWeek: number): WeekGroep[]
   return groepen.sort((a, b) => a.weekVan - b.weekVan);
 }
 
-/**
- * De taak voor "Deze week" op Home: de eerste open taak die nog niet voorbij is.
- * Uitgestelde taken ("Later") slaan we over tot hun datum.
- */
-export function volgendeTaak(taken: Taak[], huidigeWeek: number): Taak | null {
+/** Taken die nu aan de beurt zijn, de vroegste eerst. Uitgestelde taken ("Later") slaan we over tot hun datum. */
+function aanDeBeurt(taken: Taak[], huidigeWeek: number): Taak[] {
   const vandaagIso = naarIso(vandaag());
-  const open = opTijdlijn(taken)
-    .filter((t) => !t.klaar && (t.weekTot ?? t.weekVan) >= huidigeWeek)
+  return opTijdlijn(taken)
+    .filter((t) => (t.weekTot ?? t.weekVan) >= huidigeWeek)
     .filter((t) => !t.uitgesteldTot || t.uitgesteldTot <= vandaagIso)
     .sort((a, b) => a.weekVan - b.weekVan);
-  return open[0] ?? null;
+}
+
+/** De taak voor "Deze week" op Home: de eerste open taak die nog niet voorbij is. */
+export function volgendeTaak(taken: Taak[], huidigeWeek: number): Taak | null {
+  return aanDeBeurt(taken, huidigeWeek).find((t) => !t.klaar) ?? null;
+}
+
+/** De eerste drie taken voor Offline (V22). Ook wat klaar is, zodat een afgevinkte taak blijft staan. */
+export function dezeWeek(taken: Taak[], huidigeWeek: number): Taak[] {
+  return aanDeBeurt(taken, huidigeWeek).slice(0, 3);
 }
 
 /** De dag waarop een zwangerschapsweek begint, uit de uitgerekende datum. */

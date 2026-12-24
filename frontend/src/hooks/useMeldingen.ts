@@ -16,12 +16,13 @@ export type Melding = { id: string; soort: 'taak' | 'aanvaard' | 'geweigerd'; ti
 export function useMeldingen() {
   const { t, i18n } = useTranslation();
   const taal = i18n.language as Taal;
-  const { uitgerekend } = useAuth();
+  const { uitgerekend, fase } = useAuth();
   const { taken } = useTijdlijn();
   const { aanvragen } = useAanvragen();
   const [gezien, zetGezien] = useLokaal('meldingenGezien');
 
-  const taak = uitgerekend ? volgendeTaak(taken, berekenVoortgang(uitgerekend).week) : null;
+  // Na de geboorte (V29) zijn er geen weekmeldingen meer.
+  const taak = uitgerekend && fase?.soort !== 'geboren' ? volgendeTaak(taken, berekenVoortgang(uitgerekend).week) : null;
   const meldingen: Melding[] = [];
   if (taak) {
     meldingen.push({

@@ -16,6 +16,7 @@ import { Platform } from 'react-native';
 import type { Afspraak } from '@/data/afspraken';
 import type { Contact, ContactSoort } from '@/data/contacten';
 import type { DagboekDag } from '@/data/dagboek';
+import type { NaGeboorteTaak } from '@/data/naGeboorte';
 import type { Taak } from '@/data/taken';
 import type { Vraag } from '@/data/vragen';
 import type { Taal } from '@/i18n';
@@ -23,6 +24,7 @@ import type { AgendaApp } from '@/services/agenda';
 import type { Gebruiker } from '@/services/auth';
 import type { Bericht } from '@/services/berichten';
 import type { Volglink } from '@/services/delen';
+import type { Gezondheid } from '@/services/gezondheid';
 import type { Aanvraag, AanvraagDetail } from '@/services/hulp';
 import type { Zwangerschap } from '@/services/zwangerschap';
 
@@ -57,6 +59,13 @@ export type Opslag = {
   foutmeldingen: { over: string; reden: string; datum: string }[];
   taakWijzigingen: Record<string, Partial<Taak>>;
   eigenTaken: Taak[];
+  /** Laatste lijst van de server, om zonder internet te tonen (V22). `voor` = id van de zwangerschap. */
+  bewaardeTaken: { voor: string; tijd: string; lijst: Taak[] } | null;
+  /** Afgevinkt (of terug open) maar nog niet door de server bevestigd: { taakId: klaar }. */
+  tikken: Record<string, boolean>;
+  /** Afgevinkt na de geboorte (V29). */
+  naGeboorte: NaGeboorteTaak[];
+  nepGezondheid: Gezondheid | null;
   nepAanvragen: Aanvraag[] | null;
   aanvraagDetails: Record<string, AanvraagDetail>;
   reviews: Record<string, Review>;
@@ -105,6 +114,12 @@ const SLEUTELS: { [K in keyof Opslag]: Instelling<Opslag[K]> } = {
   taakWijzigingen: { begin: {}, veilig: true },
   // TODO backend: geen endpoint voor eigen taken (V05).
   eigenTaken: { begin: [], veilig: true },
+  bewaardeTaken: { begin: null, veilig: true },
+  tikken: { begin: {}, veilig: true },
+  // TODO backend: geen taken voor na de geboorte.
+  naGeboorte: { begin: [], veilig: true },
+  // Enkel voor de mock: in API-modus staat dit op de server (GET /me/health-settings).
+  nepGezondheid: { begin: null, veilig: true },
   // Enkel voor de mock: in API-modus komen de aanvragen van GET /me/help-requests.
   nepAanvragen: { begin: null, veilig: true },
   // TODO backend: GET /me/help-requests geeft enkel slot_id, dus het gekozen uur onthouden we zelf.
