@@ -37,7 +37,7 @@ export async function deelPdf(html: string): Promise<boolean> {
     // Een leesbare naam in het deelmenu.
     const doel = new File(Paths.cache, 'pregnancybuddy-checklist.pdf');
     if (doel.exists) doel.delete();
-    bestand.copy(doel);
+    await bestand.copy(doel);
     bestand.delete();
     bestand = doel;
     await Sharing.shareAsync(doel.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
