@@ -3,7 +3,8 @@
     "terug": "Terug",
     "binnenkort": "Dit scherm wordt binnenkort gebouwd.",
     "stap": "Stap {{stap}} van {{totaal}}",
-    "afmelden": "Afmelden"
+    "afmelden": "Afmelden",
+    "opnieuw": "Opnieuw proberen"
   },
   "welkom": {
     "titel": "Welkom bij",
@@ -122,7 +123,8 @@
     "nietActief": "Dit account is niet actief. Neem contact met ons op.",
     "ongeldig": "Controleer de velden hierboven.",
     "geenVerbinding": "Geen verbinding met de server. Controleer je internet en probeer opnieuw.",
-    "onbekend": "Er ging iets mis. Probeer het opnieuw."
+    "onbekend": "Er ging iets mis. Probeer het opnieuw.",
+    "zwangerschapBestaat": "Er is al een zwangerschap bewaard met een andere datum. Meld je af en opnieuw aan om die te zien."
   },
   "onboarding": {
     "label": "4 korte vragen · ± 1 minuut",
@@ -284,7 +286,8 @@
     "eigenVoorbeeld": "Babykamer klaarzetten",
     "eigenHulp": "Verschijnt ook in je agenda",
     "eigenKnop": "Toevoegen",
-    "eigenToegevoegd": "Taak toegevoegd aan je checklist."
+    "eigenToegevoegd": "Taak toegevoegd aan je checklist.",
+    "afvinkenFout": "Afvinken is niet gelukt"
   },
   "taak": {
     "watDoen": "Wat moet je doen?",

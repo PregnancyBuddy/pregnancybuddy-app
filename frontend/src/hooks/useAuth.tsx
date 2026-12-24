@@ -7,7 +7,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import * as auth from '@/services/auth';
 import type { Gebruiker, RegistreerGegevens, Resultaat, Rol } from '@/services/auth';
 import { bewaarToken, laadToken, wisToken } from '@/services/tokenOpslag';
-import { bewaarZwangerschap, haalZwangerschap, type Zwangerschap } from '@/services/zwangerschap';
+import { bewaarZwangerschap, haalZwangerschap, type OnboardingAntwoorden, type Zwangerschap } from '@/services/zwangerschap';
 
 type AuthWaarde = {
   /** 'laden' = bij het opstarten kijken we nog of er een geldige token is. */
@@ -21,7 +21,7 @@ type AuthWaarde = {
   registreer: (g: RegistreerGegevens) => Promise<Resultaat<Gebruiker>>;
   meldAan: (email: string, wachtwoord: string) => Promise<Resultaat<Gebruiker>>;
   geefToestemming: () => Promise<Resultaat<Gebruiker>>;
-  rondOnboardingAf: (z: Zwangerschap) => Promise<Resultaat<Zwangerschap>>;
+  rondOnboardingAf: (z: OnboardingAntwoorden) => Promise<Resultaat<Zwangerschap>>;
   meldAf: () => Promise<void>;
 };
 
@@ -43,14 +43,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [gebruiker, setGebruiker] = useState<Gebruiker | null>(null);
   const [zwangerschap, setZwangerschap] = useState<Zwangerschap | null>(null);
 
-  /** Na een geslaagde login of registratie: alles bewaren en de zwangerschap ophalen. */
-  async function startSessie(nieuweToken: string, nieuweGebruiker: Gebruiker) {
+  /**
+   * Na een geslaagde login of registratie: alles bewaren en de zwangerschap ophalen.
+   * Lukt dat ophalen niet, dan starten we niet: anders lijkt het of ze de onboarding nog moet doen.
+   */
+  async function startSessie(nieuweToken: string, nieuweGebruiker: Gebruiker): Promise<Resultaat<Gebruiker>> {
     await bewaarToken(nieuweToken);
-    const z = nieuweGebruiker.rol === 'zwanger' ? await haalZwangerschap(nieuweGebruiker.id) : null;
+    let nieuweZwangerschap: Zwangerschap | null = null;
+    if (nieuweGebruiker.rol === 'zwanger') {
+      const z = await haalZwangerschap(nieuweGebruiker.id);
+      if (!z.ok) {
+        await wisToken();
+        return z;
+      }
+      nieuweZwangerschap = z.data;
+    }
     setToken(nieuweToken);
     setGebruiker(nieuweGebruiker);
-    setZwangerschap(z?.ok ? z.data : null);
+    setZwangerschap(nieuweZwangerschap);
     setStatus('aangemeld');
+    return { ok: true, data: nieuweGebruiker };
   }
 
   async function meldAf() {
@@ -66,11 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       const bewaard = await laadToken();
       const mij = bewaard ? await auth.haalMij(bewaard) : null;
-      if (bewaard && mij?.ok) {
-        await startSessie(bewaard, mij.data);
-      } else {
-        await meldAf();
-      }
+      const sessie = bewaard && mij?.ok ? await startSessie(bewaard, mij.data) : null;
+      if (!sessie?.ok) await meldAf();
     })();
     // Lege lijst: enkel één keer bij het opstarten.
   }, []);
@@ -78,15 +87,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function registreer(g: RegistreerGegevens): Promise<Resultaat<Gebruiker>> {
     const r = await auth.registreer(g);
     if (!r.ok) return r;
-    await startSessie(r.data.token, r.data.gebruiker);
-    return { ok: true, data: r.data.gebruiker };
+    return startSessie(r.data.token, r.data.gebruiker);
   }
 
   async function meldAan(email: string, wachtwoord: string): Promise<Resultaat<Gebruiker>> {
     const r = await auth.aanmelden(email, wachtwoord);
     if (!r.ok) return r;
-    await startSessie(r.data.token, r.data.gebruiker);
-    return { ok: true, data: r.data.gebruiker };
+    return startSessie(r.data.token, r.data.gebruiker);
   }
 
   async function geefToestemming(): Promise<Resultaat<Gebruiker>> {
@@ -96,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return r;
   }
 
-  async function rondOnboardingAf(z: Zwangerschap): Promise<Resultaat<Zwangerschap>> {
+  async function rondOnboardingAf(z: OnboardingAntwoorden): Promise<Resultaat<Zwangerschap>> {
     if (!gebruiker) return { ok: false, fout: 'nietAangemeld' };
     const r = await bewaarZwangerschap(gebruiker.id, z);
     if (r.ok) setZwangerschap(r.data);
