@@ -55,7 +55,7 @@ export async function downloadGegevens(): Promise<Resultaat<null>> {
 
   const bestand = new File(Paths.cache, naam);
   try {
-    bestand.write(json);
+    await bestand.write(json);
     await Sharing.shareAsync(bestand.uri, { mimeType: 'application/json', UTI: 'public.json' });
     return { ok: true, data: null };
   } catch {
