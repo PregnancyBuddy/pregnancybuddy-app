@@ -57,6 +57,9 @@ NOTIFICATION_KINDS = ("task_reminder", "booking_request")
 # --- Onboarding (screen V01, task 18) ---
 # Work situation of the pregnant woman. The app maps werknemer/zelfstandige/student/werkzoekend/andere to these.
 WORK_SITUATIONS = ("employee", "self_employed", "student", "job_seeker", "other")
+# --- Own medical appointments (screen V23) ---
+# The app maps vroedvrouw/gynaecoloog/echo/bloedafname/andere to these.
+MEDICAL_APPOINTMENT_KINDS = ("midwife", "gynaecologist", "ultrasound", "blood_test", "other")
 
 
 def _in_list(column: str, values: tuple) -> str:
@@ -162,10 +165,64 @@ class UserTask(Base):
     deadline: Mapped[date] = mapped_column(Date)
     done: Mapped[bool] = mapped_column(Boolean, default=False)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # "Not for me": no reminders, not in the calendar feed or the follow link. She can put it back.
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # "Later": no reminders before this day. Empty = not postponed. ("Other date" changes deadline.)
+    snoozed_until: Mapped[date | None] = mapped_column(Date)
 
     user: Mapped["User"] = relationship(back_populates="tasks")
     pregnancy: Mapped["Pregnancy"] = relationship(back_populates="tasks")
     task_rule: Mapped["TaskRule"] = relationship()
+
+
+class MedicalAppointment(Base):
+    """An appointment the woman adds herself (screen V23), e.g. an ultrasound or a blood test.
+
+    Not an appointment with a buddy or midwife of the app: that is a HelpRequest.
+    Title and location are encrypted. starts_at is not: the database must sort on it.
+    Deleted together with the pregnancy (ON DELETE CASCADE).
+    """
+
+    __tablename__ = "medical_appointments"
+    __table_args__ = (
+        CheckConstraint(_in_list("kind", MEDICAL_APPOINTMENT_KINDS), name="ck_medical_appointments_kind"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    pregnancy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pregnancies.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20))  # one of MEDICAL_APPOINTMENT_KINDS
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    title: Mapped[str | None] = mapped_column(EncryptedText())  # empty = the app shows the kind
+    location: Mapped[str | None] = mapped_column(EncryptedText())  # as typed, e.g. "Praktijk De Wieg"
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Set again by SQLAlchemy every time the row is changed.
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class AppointmentQuestion(Base):
+    """A question the woman wants to ask at her next appointment (screen V06).
+
+    Belongs to the pregnancy, not to one appointment: the app shows the open questions
+    with the next appointment. The text is encrypted. Deleted together with the pregnancy.
+    """
+
+    __tablename__ = "appointment_questions"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    pregnancy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pregnancies.id", ondelete="CASCADE"), index=True
+    )
+    text: Mapped[str] = mapped_column(EncryptedText())
+    asked: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())  # crossed out in the app
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class CalendarFeed(Base):
@@ -263,6 +320,7 @@ class Notification(Base):
     kind: Mapped[str] = mapped_column(String(30), default="task_reminder")
     send_on: Mapped[date] = mapped_column(Date, index=True)  # the day the reminder must be sent
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not sent yet
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not read in the app yet
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

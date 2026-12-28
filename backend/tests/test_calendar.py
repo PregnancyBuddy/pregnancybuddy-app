@@ -143,3 +143,12 @@ def test_unknown_user_gives_404():
 
 def test_unknown_token_gives_404():
     assert client.get("/calendar/does-not-exist.ics").status_code == 404
+
+
+def test_feed_does_not_show_hidden_tasks(user_with_tasks):
+    url = client.post(f"/users/{user_with_tasks}/calendar-feed").json()["url"]
+    with SessionLocal() as db:
+        db.query(UserTask).filter_by(user_id=user_with_tasks).update({"hidden": True})
+        db.commit()
+
+    assert "BEGIN:VEVENT" not in client.get(feed_path(url)).text
