@@ -167,12 +167,25 @@
     "geplandTitel": "{{soort}} voor {{naam}}",
     "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
     "geenGepland": "Je hebt nog geen geplande hulp. Aanvaarde aanvragen komen hier.",
-    "berichtenVolgen": "Berichten met de zwangere vrouw volgen in een volgende stap.",
     "nieuwsTitel": "Nieuws van je vzw",
     "nieuwsUitleg": "Oproepen en opleidingen · in de app, geen nummers zichtbaar",
     "nieuwsVolgt": "Het nieuws van je vzw volgt in een volgende stap.",
     "reviews": "Reviews",
     "geenReviews": "Je hebt nog geen reviews."
+  },
+  "buddyBericht": {
+    "ondertitel": "{{soort}} · {{datum}} · {{van}}",
+    "privacy": "Jullie zien elkaars telefoonnummer niet. Berichten verdwijnen 30 dagen na de hulp.",
+    "vandaag": "Vandaag",
+    "geenBerichten": "Nog geen berichten. Stuur als eerste een bericht.",
+    "placeholder": "Schrijf een bericht…",
+    "invoerLabel": "Bericht aan {{naam}}",
+    "versturen": "Bericht versturen",
+    "jij": "Jij: {{tekst}}",
+    "zij": "{{naam}}: {{tekst}}",
+    "fout": "Je bericht is niet verstuurd. Probeer het opnieuw.",
+    "nietGevonden": "We vinden dit gesprek niet meer.",
+    "terug": "Terug naar Mijn hulp"
   },
   "registreren": {
     "titel": "Account maken",

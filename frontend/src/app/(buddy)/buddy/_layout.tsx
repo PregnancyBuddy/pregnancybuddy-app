@@ -1,4 +1,4 @@
-/** Stack voor buddyregistratie, activatie, de tabbladen na activatie en het aanvraagdetail (zonder tabbalk). */
+/** Stack voor buddyregistratie, activatie, de tabbladen na activatie, en aanvraagdetail en berichten (zonder tabbalk). */
 import { Stack } from 'expo-router';
 
 export const unstable_settings = { initialRouteName: 'index' };
@@ -10,6 +10,7 @@ export default function BuddyLayout() {
       <Stack.Screen name="controle" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="aanvraag/[id]" />
+      <Stack.Screen name="bericht/[id]" />
     </Stack>
   );
 }

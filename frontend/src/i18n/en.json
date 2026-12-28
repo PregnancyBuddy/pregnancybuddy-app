@@ -167,12 +167,25 @@
     "geplandTitel": "{{soort}} for {{naam}}",
     "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
     "geenGepland": "You don't have any planned help yet. Accepted requests appear here.",
-    "berichtenVolgen": "Messages with the pregnant woman will be added in a later step.",
     "nieuwsTitel": "News from your organisation",
     "nieuwsUitleg": "Calls and training · in the app, no phone numbers shown",
     "nieuwsVolgt": "News from your organisation will be added in a later step.",
     "reviews": "Reviews",
     "geenReviews": "You don't have any reviews yet."
+  },
+  "buddyBericht": {
+    "ondertitel": "{{soort}} · {{datum}} · {{van}}",
+    "privacy": "You can't see each other's phone numbers. Messages disappear 30 days after the help.",
+    "vandaag": "Today",
+    "geenBerichten": "No messages yet. Send the first message.",
+    "placeholder": "Write a message…",
+    "invoerLabel": "Message to {{naam}}",
+    "versturen": "Send message",
+    "jij": "You: {{tekst}}",
+    "zij": "{{naam}}: {{tekst}}",
+    "fout": "Your message wasn't sent. Please try again.",
+    "nietGevonden": "We can't find this conversation any more.",
+    "terug": "Back to My help"
   },
   "registreren": {
     "titel": "Create an account",

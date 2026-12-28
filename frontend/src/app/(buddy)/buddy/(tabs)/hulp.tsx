@@ -1,5 +1,5 @@
 /** Buddy-05: Mijn hulp. Tegels met hulpbeurten en score, geplande hulp, nieuws van de vzw en reviews. */
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { CalendarDays, ChevronRight, MessageSquare, Star } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +85,7 @@ export default function BuddyHulpTab() {
             gepland.map((aanvraag) => (
               <Pressable
                 key={aanvraag.id}
-                onPress={() => Alert.alert(geplandTitel(aanvraag), t('buddyHulp.berichtenVolgen'))}
+                onPress={() => router.push({ pathname: '/buddy/bericht/[id]', params: { id: aanvraag.id } })}
                 accessibilityRole="button">
                 <Card style={[styles.kaart, styles.rij]}>
                   <CalendarDays size={24} color={kleuren.paarsAccent} />
