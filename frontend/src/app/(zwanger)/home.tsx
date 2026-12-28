@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatbotKnop } from '@/components/ChatbotKnop';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { AfspraakKaart, AlarmKaart, SectieKop, TaakKaart } from '@/components/home/HomeKaarten';
+import { RustigeHome } from '@/components/home/RustigeHome';
 import { RingKaart } from '@/components/home/RingKaart';
 import { AppText, Button, Card, Laadfout } from '@/components/ui';
 import { homeVerloop } from '@/constants/theme';
@@ -20,7 +21,13 @@ import { naarIso, vandaag } from '@/utils/datum';
 import { volgendeTaak } from '@/utils/tijdlijn';
 import { berekenVoortgang } from '@/utils/zwangerschapsweek';
 
+/** Na afsluiten (V21) toont Home niets meer over de zwangerschap. */
 export default function HomeScherm() {
+  const { fase } = useAuth();
+  return fase?.soort === 'afgesloten' ? <RustigeHome /> : <HomeZwanger />;
+}
+
+function HomeZwanger() {
   const { t } = useTranslation();
   const { gebruiker, voornaam, uitgerekend } = useAuth();
   const [data, setData] = useState<HomeData | null>(null);

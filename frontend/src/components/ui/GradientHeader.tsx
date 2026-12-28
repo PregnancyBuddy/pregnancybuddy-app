@@ -94,7 +94,11 @@ export function GradientHeader({
         </View>
       ) : null}
 
-      <Text style={[styles.titel, compact && styles.titelCompact]} accessibilityRole="header">
+      <Text
+        style={[styles.titel, compact && styles.titelCompact]}
+        accessibilityRole="header"
+        // De titel is al groot: zo breekt een lang woord als "Zwangerschap" niet midden in.
+        maxFontSizeMultiplier={1.3}>
         {title}
       </Text>
       {subtitle ? <Text style={[styles.ondertitel, compact && styles.ondertitelCompact]}>{subtitle}</Text> : null}

@@ -45,7 +45,7 @@ export default function TaakScherm() {
     : t('tijdlijn.week', { week: taak.weekVan });
 
   function voegVragenToeAanLijst() {
-    voegVragenToe(taak?.vragen.length ?? 0);
+    voegVragenToe(taak?.vragen ?? []);
     setVragenToegevoegd(true);
   }
 

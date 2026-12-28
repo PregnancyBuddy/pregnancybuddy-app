@@ -5,6 +5,7 @@ import { naarIso, plusDagen, uitgerekendVanMenstruatie, vandaag, vanIso } from '
 
 import { api, ApiFout, GEBRUIK_NEP } from './api';
 import { naarFout, type Resultaat } from './auth';
+import { lees, zet } from './opslag';
 import { laadToken } from './tokenOpslag';
 
 export const WERKSITUATIES = ['werknemer', 'zelfstandige', 'student', 'werkzoekend', 'andere'] as const;
@@ -112,33 +113,28 @@ const echt = {
 };
 
 // ---------------------------------------------------------------------------
-// Nepfuncties: in het geheugen, per gebruiker-id. Testaccount Sarah is 20 weken zwanger (nog 140 dagen).
+// Nepfuncties: bewaard op de gsm, per gebruiker-id. Testaccount Sarah is altijd 20 weken zwanger (nog 140 dagen).
 
-const nepZwangerschappen = new Map<string, Zwangerschap>([
-  [
-    'nep-sarah',
-    {
-      id: 'nep-zwangerschap-sarah',
-      uitgerekend: naarIso(plusDagen(vandaag(), 140)),
-      eersteKind: true,
-      werk: 'werknemer',
-      gemeente: 'Anderlecht',
-      brussel: true,
-    },
-  ],
-]);
+const nepSarah = (): Zwangerschap => ({
+  id: 'nep-zwangerschap-sarah',
+  uitgerekend: naarIso(plusDagen(vandaag(), 140)),
+  eersteKind: true,
+  werk: 'werknemer',
+  gemeente: 'Anderlecht',
+  brussel: true,
+});
 
 const wachtEven = () => new Promise((resolve) => setTimeout(resolve, 300));
 
 const nep = {
   async haal(gebruikerId: string): Promise<Resultaat<Zwangerschap | null>> {
     await wachtEven();
-    return { ok: true, data: nepZwangerschappen.get(gebruikerId) ?? null };
+    return { ok: true, data: lees('nepZwangerschappen')[gebruikerId] ?? (gebruikerId === 'nep-sarah' ? nepSarah() : null) };
   },
   async bewaar(gebruikerId: string, z: OnboardingAntwoorden): Promise<Resultaat<Zwangerschap>> {
     await wachtEven();
     const zwangerschap: Zwangerschap = { ...z, id: `nep-zwangerschap-${gebruikerId}` };
-    nepZwangerschappen.set(gebruikerId, zwangerschap);
+    await zet('nepZwangerschappen', (oud) => ({ ...oud, [gebruikerId]: zwangerschap }));
     return { ok: true, data: zwangerschap };
   },
 };
