@@ -1,8 +1,9 @@
 /** Buddy-03: open aanvragen tonen als lijst of als schematische kaart. */
 import { LinearGradient } from 'expo-linear-gradient';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import { ChevronRight, Clock3, MapPin } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -40,25 +41,28 @@ export default function BuddyAanvragenScherm() {
   const [gekozenId, setGekozenId] = useState<string>();
   const [laden, setLaden] = useState(true);
 
-  useEffect(() => {
-    let gemonteerd = true;
-    Promise.all([haalOpenAanvragen(), haalProfiel()])
-      .then(([open, buddyProfiel]) => {
-        if (!gemonteerd) return;
-        setAanvragen(open);
-        setProfiel(buddyProfiel);
-        setGekozenId(open[0]?.id);
-      })
-      .finally(() => {
-        if (gemonteerd) setLaden(false);
-      });
-    return () => {
-      gemonteerd = false;
-    };
-  }, []);
+  // Opnieuw laden telkens het scherm in beeld komt: een aanvaarde aanvraag is dan niet meer open.
+  useFocusEffect(
+    useCallback(() => {
+      let gemonteerd = true;
+      Promise.all([haalOpenAanvragen(), haalProfiel()])
+        .then(([open, buddyProfiel]) => {
+          if (!gemonteerd) return;
+          setAanvragen(open);
+          setProfiel(buddyProfiel);
+          setGekozenId((huidig) => (open.some((aanvraag) => aanvraag.id === huidig) ? huidig : open[0]?.id));
+        })
+        .finally(() => {
+          if (gemonteerd) setLaden(false);
+        });
+      return () => {
+        gemonteerd = false;
+      };
+    }, []),
+  );
 
-  function toonDetailMelding(aanvraag: Aanvraag) {
-    Alert.alert(t(SOORT_TITELS[aanvraag.soort]), t('buddyAanvragen.detailVolgt'));
+  function openDetail(aanvraag: Aanvraag) {
+    router.push({ pathname: '/buddy/aanvraag/[id]', params: { id: aanvraag.id } });
   }
 
   const gemeente = profiel?.gemeente ?? '';
@@ -116,7 +120,7 @@ export default function BuddyAanvragenScherm() {
                   key={aanvraag.id}
                   aanvraag={aanvraag}
                   taal={i18n.language}
-                  onBekijk={() => toonDetailMelding(aanvraag)}
+                  onBekijk={() => openDetail(aanvraag)}
                 />
               ))}
             </View>
@@ -133,7 +137,7 @@ export default function BuddyAanvragenScherm() {
                   aanvraag={geselecteerdeAanvraag}
                   taal={i18n.language}
                   nummer={geselecteerdeIndex + 1}
-                  onBekijk={() => toonDetailMelding(geselecteerdeAanvraag)}
+                  onBekijk={() => openDetail(geselecteerdeAanvraag)}
                 />
               ) : null}
             </>

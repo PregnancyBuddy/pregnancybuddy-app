@@ -127,7 +127,6 @@
     "lijst": "Lijst",
     "kaart": "Kaart",
     "geenAanvragen": "Er zijn nu geen open aanvragen in je buurt.",
-    "detailVolgt": "Het detail van deze aanvraag volgt in de volgende stap.",
     "bekijken": "Bekijken",
     "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
     "kaartDatum": "{{dag}} {{datum}} · ca. {{afstand}}",
@@ -143,6 +142,21 @@
       "twee": "2de trimester",
       "drie": "3de trimester"
     }
+  },
+  "buddyAanvraag": {
+    "ondertitel": "Aanvraag van een zwangere vrouw · {{trimester}}",
+    "moment": "{{datum}} · {{van}} – {{tot}}",
+    "privacy": "Naam en adres zie je pas als je aanvaardt.",
+    "aanvaarden": "Aanvraag aanvaarden",
+    "bevestigTitel": "Deze aanvraag aanvaarden?",
+    "bevestigUitleg": "Je belooft om op dit moment te helpen. Daarna zie je haar gegevens.",
+    "bevestigKnop": "Aanvaarden",
+    "aanvaard": "Aanvaard. Je helpt {{naam}}. Je vindt deze aanvraag terug bij Mijn hulp.",
+    "aanvaardZonderNaam": "Aanvaard. Je vindt deze aanvraag terug bij Mijn hulp.",
+    "nietBeschikbaar": "Deze aanvraag is niet meer beschikbaar. Misschien heeft een andere buddy ze al aanvaard.",
+    "nietGevonden": "We vinden deze aanvraag niet meer.",
+    "fout": "Er ging iets mis. Probeer het opnieuw.",
+    "terugNaarAanvragen": "Terug naar aanvragen"
   },
   "registreren": {
     "titel": "Account maken",

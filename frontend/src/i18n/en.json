@@ -127,7 +127,6 @@
     "lijst": "List",
     "kaart": "Map",
     "geenAanvragen": "There are no open requests in your neighbourhood right now.",
-    "detailVolgt": "Request details will be added in the next step.",
     "bekijken": "View",
     "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
     "kaartDatum": "{{dag}} {{datum}} · approx. {{afstand}}",
@@ -143,6 +142,21 @@
       "twee": "2nd trimester",
       "drie": "3rd trimester"
     }
+  },
+  "buddyAanvraag": {
+    "ondertitel": "Request from a pregnant woman · {{trimester}}",
+    "moment": "{{datum}} · {{van}} – {{tot}}",
+    "privacy": "You’ll only see her name and address once you accept.",
+    "aanvaarden": "Accept request",
+    "bevestigTitel": "Accept this request?",
+    "bevestigUitleg": "You promise to help at this time. After that, you'll see her details.",
+    "bevestigKnop": "Accept",
+    "aanvaard": "Accepted. You're helping {{naam}}. You'll find this request under My help.",
+    "aanvaardZonderNaam": "Accepted. You'll find this request under My help.",
+    "nietBeschikbaar": "This request is no longer available. Another buddy may already have accepted it.",
+    "nietGevonden": "We can't find this request any more.",
+    "fout": "Something went wrong. Please try again.",
+    "terugNaarAanvragen": "Back to requests"
   },
   "registreren": {
     "titel": "Create an account",

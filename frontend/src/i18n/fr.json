@@ -127,7 +127,6 @@
     "lijst": "Liste",
     "kaart": "Carte",
     "geenAanvragen": "Il n'y a pas de demande ouverte dans ton quartier pour le moment.",
-    "detailVolgt": "Le détail de cette demande sera ajouté à l'étape suivante.",
     "bekijken": "Voir",
     "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
     "kaartDatum": "{{dag}} {{datum}} · env. {{afstand}}",
@@ -143,6 +142,21 @@
       "twee": "2e trimestre",
       "drie": "3e trimestre"
     }
+  },
+  "buddyAanvraag": {
+    "ondertitel": "Demande d’une femme enceinte · {{trimester}}",
+    "moment": "{{datum}} · {{van}} – {{tot}}",
+    "privacy": "Tu verras son nom et son adresse seulement après avoir accepté.",
+    "aanvaarden": "Accepter la demande",
+    "bevestigTitel": "Accepter cette demande ?",
+    "bevestigUitleg": "Tu t'engages à aider à ce moment-là. Ensuite, tu verras ses coordonnées.",
+    "bevestigKnop": "Accepter",
+    "aanvaard": "Acceptée. Tu aides {{naam}}. Tu retrouveras cette demande dans Mon aide.",
+    "aanvaardZonderNaam": "Acceptée. Tu retrouveras cette demande dans Mon aide.",
+    "nietBeschikbaar": "Cette demande n'est plus disponible. Un autre buddy l'a peut-être déjà acceptée.",
+    "nietGevonden": "Nous ne trouvons plus cette demande.",
+    "fout": "Un problème est survenu. Réessaie.",
+    "terugNaarAanvragen": "Retour aux demandes"
   },
   "registreren": {
     "titel": "Créer un compte",
