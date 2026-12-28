@@ -7,24 +7,34 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { ChatbotKnop } from '@/components/ChatbotKnop';
+import { NaGeboorteLijst } from '@/components/home/NaGeboorteLijst';
+import { VerbindingBanner } from '@/components/home/VerbindingBanner';
 import { Checklist } from '@/components/tijdlijn/Checklist';
 import { WeekKaart } from '@/components/tijdlijn/WeekKaart';
 import { WeekLijst } from '@/components/tijdlijn/WeekLijst';
 import { WeergaveKeuze, type Weergave } from '@/components/tijdlijn/WeergaveKeuze';
-import { GradientHeader, IcoonKnop, Laadfout, Tekst } from '@/components/ui';
+import { GradientHeader, IcoonKnop, Tekst } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen, tijdlijnKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import { CATEGORIEEN } from '@/data/taken';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
+import type { Taal } from '@/i18n';
+import { checklistHtml, deelPdf } from '@/services/pdf';
+import { korteDatum, naarIso, vandaag } from '@/utils/datum';
 import { berekenVoortgang } from '@/utils/zwangerschapsweek';
 
 export default function TijdlijnScherm() {
-  const { t } = useTranslation();
-  const { uitgerekend } = useAuth();
-  const { taken, laden, fout, herlaad } = useTijdlijn();
+  const { t, i18n } = useTranslation();
+  const taal = i18n.language as Taal;
+  const { uitgerekend, fase } = useAuth();
+  const { taken, laden } = useTijdlijn();
+  const geboren = fase?.soort === 'geboren';
   // De snelkoppeling op Home opent meteen de checklist (V05). De keuze staat in de link, want de tab blijft open.
-  const { weergave = 'perWeek' } = useLocalSearchParams<{ weergave?: Weergave }>();
+  const { weergave: gevraagd = 'perWeek' } = useLocalSearchParams<{ weergave?: Weergave }>();
+  // Na de geboorte (V29) is er geen weekoverzicht of checklist meer.
+  const weergave = geboren ? 'perWeek' : gevraagd;
   const setWeergave = (keuze: Weergave) => router.setParams({ weergave: keuze });
-  const [pdfKlaar, setPdfKlaar] = useState(false);
+  const [pdf, setPdf] = useState<'klaar' | 'fout' | null>(null);
 
   // Zonder datum (onboarding overgeslagen via het dev-scherm) rekenen we met week 1.
   const voortgang = uitgerekend ? berekenVoortgang(uitgerekend) : null;
@@ -40,9 +50,23 @@ export default function TijdlijnScherm() {
     scrollRef.current?.scrollTo({ y: Math.max(0, lijstY.current + groepY - 12), animated: false });
   }
 
-  // TODO: echte PDF met expo-print (eerst vragen om het te installeren). Nu tonen we enkel de bevestiging.
-  function maakPdf() {
-    setPdfKlaar(true);
+  /** PDF van de checklist, per soort, zonder de verborgen taken. */
+  async function maakPdf() {
+    setPdf(null);
+    const groepen = [...CATEGORIEEN, 'eigen' as const].map((c) => ({
+      naam: t(`tijdlijn.categorie.${c}`),
+      taken: taken
+        .filter((taak) => taak.categorie === c && !taak.verborgen)
+        .sort((a, b) => a.weekVan - b.weekVan)
+        .map((taak) => ({
+          titel: taak.titel[taal],
+          week: taak.weekTot ? t('tijdlijn.weekVanTot', { van: taak.weekVan, tot: taak.weekTot }) : t('tijdlijn.week', { week: taak.weekVan }),
+          klaar: taak.klaar,
+        })),
+    }));
+    const onderschrift = t('tijdlijn.pdfGemaakt', { datum: korteDatum(naarIso(vandaag()), taal) });
+    const gelukt = await deelPdf(checklistHtml(t('tijdlijn.pdfTitel'), onderschrift, groepen.filter((g) => g.taken.length > 0)));
+    setPdf(gelukt ? 'klaar' : 'fout');
   }
 
   const instellingenKnop = (
@@ -61,7 +85,7 @@ export default function TijdlijnScherm() {
       <GradientHeader
         compact
         title={t('tijdlijn.titel')}
-        subtitle={t(weergave === 'perWeek' ? 'tijdlijn.ondertitel' : 'tijdlijn.ondertitelChecklist')}
+        subtitle={geboren ? undefined : t(weergave === 'perWeek' ? 'tijdlijn.ondertitel' : 'tijdlijn.ondertitelChecklist')}
         rechts={
           weergave === 'alsChecklist' ? (
             <View style={styles.knoppen}>
@@ -76,15 +100,16 @@ export default function TijdlijnScherm() {
 
       <KeyboardAvoidingView style={styles.scherm} behavior="padding">
         <ScrollView ref={scrollRef} contentContainerStyle={styles.inhoud} keyboardShouldPersistTaps="handled">
-          <WeergaveKeuze weergave={weergave} onKies={setWeergave} />
+          {geboren ? null : <WeergaveKeuze weergave={weergave} onKies={setWeergave} />}
+          <VerbindingBanner />
 
-          {laden ? (
+          {geboren ? (
+            <NaGeboorteLijst />
+          ) : laden ? (
             <View style={styles.laden}>
               <ActivityIndicator color={kleuren.paarsAccent} />
               <Tekst style={styles.ladenTekst}>{t('tijdlijn.laden')}</Tekst>
             </View>
-          ) : fout ? (
-            <Laadfout fout={fout} onOpnieuw={herlaad} />
           ) : weergave === 'perWeek' ? (
             <>
               {voortgang ? <WeekKaart voortgang={voortgang} /> : null}
@@ -98,7 +123,7 @@ export default function TijdlijnScherm() {
               </View>
             </>
           ) : (
-            <Checklist huidigeWeek={week} pdfKlaar={pdfKlaar} />
+            <Checklist huidigeWeek={week} pdf={pdf} />
           )}
         </ScrollView>
       </KeyboardAvoidingView>

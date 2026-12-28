@@ -5,17 +5,18 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Bevestiging, Tekst } from '@/components/ui';
+import { Bevestiging, DatumKiezer, NietVerbonden, Tekst } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen, zwangerKleuren } from '@/constants/theme';
 import type { Taak } from '@/data/taken';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
-import { langeDatum, naarIso, plusDagen, vandaag, vanIso } from '@/utils/datum';
+import { GEBRUIK_NEP } from '@/services/api';
+import { langeDatum, naarIso, plusDagen, vandaag } from '@/utils/datum';
 
 type Actie = 'datum' | 'later' | 'verborgen';
 
 type TaakActiesProps = {
   taak: Taak;
-  /** De huidige herinnering ("2026-12-21"): "Andere datum" schuift die 2 weken op. */
+  /** Wanneer de taak nu gepland is ("2026-12-21"): daar opent de kalender. */
   herinnering: string | null;
 };
 
@@ -25,16 +26,19 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
   const { zetKlaar, wijzigTaak } = useTijdlijn();
   // Welke knoppen al gebruikt zijn: die tonen hun bevestiging in plaats van de knop.
   const [gedaan, setGedaan] = useState<Actie[]>([]);
+  const [kiest, setKiest] = useState(false);
 
   function doe(actie: Actie) {
-    if (actie === 'datum') {
-      // TODO: een datumkiezer (eerst vragen om @react-native-community/datetimepicker te installeren). Nu: 2 weken later.
-      const van = herinnering ? vanIso(herinnering) : vandaag();
-      wijzigTaak(taak.id, { deadline: naarIso(plusDagen(van, 14)) });
-    }
+    if (actie === 'datum') return setKiest(true);
     if (actie === 'later') wijzigTaak(taak.id, { uitgesteldTot: naarIso(plusDagen(vandaag(), 3)) });
     if (actie === 'verborgen') wijzigTaak(taak.id, { verborgen: true });
     setGedaan((oud) => [...oud, actie]);
+  }
+
+  function kiesDatum(deadline: string) {
+    wijzigTaak(taak.id, { deadline });
+    setKiest(false);
+    setGedaan((oud) => [...oud, 'datum']);
   }
 
   const bevestiging: Record<Actie, string> = {
@@ -73,7 +77,11 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
         <Bevestiging key={actie} tekst={bevestiging[actie]} />
       ))}
 
-      {open.length > 0 ? (
+      {/* De server kent deze keuzes nog niet: ze staan enkel op de gsm. */}
+      {gedaan.length > 0 && !GEBRUIK_NEP ? <NietVerbonden /> : null}
+      {kiest ? <DatumKiezer waarde={herinnering ?? naarIso(vandaag())} onKies={kiesDatum} onSluit={() => setKiest(false)} /> : null}
+
+      {open.length > 0 && !kiest ? (
         <View style={styles.rij}>
           {open.map((k) => (
             <Pressable

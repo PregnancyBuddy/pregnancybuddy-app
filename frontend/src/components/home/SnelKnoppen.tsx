@@ -14,13 +14,14 @@ const KNOPPEN: { id: 'checklist' | 'dagboek' | 'info' | 'luisteren'; icoon: Luci
   { id: 'luisteren', icoon: Headphones, vak: '#E3ECFA', kleur: '#2F5DA8', naar: '/luisteren' },
 ];
 
-export function SnelKnoppen() {
+/** Na de geboorte (V29) is er geen checklist meer. */
+export function SnelKnoppen({ geboren }: { geboren: boolean }) {
   const { t } = useTranslation();
   // Vier naast elkaar; bij grote tekst twee.
   const breedte = useGroteTekst() ? '46%' : '22%';
   return (
     <View style={styles.rij}>
-      {KNOPPEN.map(({ id, icoon: Icoon, vak, kleur, naar }) => (
+      {KNOPPEN.filter((k) => !geboren || k.id !== 'checklist').map(({ id, icoon: Icoon, vak, kleur, naar }) => (
         <Pressable
           key={id}
           // navigate en niet push: Tijdlijn is een tab.

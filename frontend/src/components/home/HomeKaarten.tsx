@@ -1,6 +1,6 @@
 /** Kaarten onder de ring op Home (V02): kop met link, volgende taak, volgende afspraak en alarmsignalen. */
 import { router } from 'expo-router';
-import { ChevronRight, TriangleAlert } from 'lucide-react-native';
+import { ChevronRight, Phone, TriangleAlert } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -86,20 +86,23 @@ export function AfspraakKaart({ afspraak }: { afspraak: Afspraak }) {
   );
 }
 
-/** Oranje kaart: wanneer moet je meteen bellen. Opent Alarmsignalen (V07). */
-export function AlarmKaart() {
+/** Oranje kaart: wanneer moet je meteen bellen. Opent V07; na de geboorte staan daar enkel 112 en haar contacten. */
+export function AlarmKaart({ geboren }: { geboren: boolean }) {
   const { t } = useTranslation();
+  const titel = t(geboren ? 'home.nood' : 'home.alarm');
+  const uitleg = t(geboren ? 'home.noodUitleg' : 'home.alarmUitleg');
+  const Icoon = geboren ? Phone : TriangleAlert;
 
   return (
     <Pressable
       onPress={() => router.push('/alarmsignalen')}
       accessibilityRole="button"
-      accessibilityLabel={`${t('home.alarm')}. ${t('home.alarmUitleg')}`}
+      accessibilityLabel={`${titel}. ${uitleg}`}
       style={({ pressed }) => [styles.alarm, pressed && styles.ingedrukt]}>
-      <TriangleAlert color={zwangerKleuren.alarmTekst} size={22} />
+      <Icoon color={zwangerKleuren.alarmTekst} size={22} />
       <View style={styles.tekstBlok}>
-        <Tekst style={styles.alarmTitel}>{t('home.alarm')}</Tekst>
-        <Tekst style={styles.alarmUitleg}>{t('home.alarmUitleg')}</Tekst>
+        <Tekst style={styles.alarmTitel}>{titel}</Tekst>
+        <Tekst style={styles.alarmUitleg}>{uitleg}</Tekst>
       </View>
       <Pijl kleur={zwangerKleuren.alarmTekst} />
     </Pressable>
