@@ -2,12 +2,14 @@
 import { router } from 'expo-router';
 import { Bell, Globe, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
-import { IcoonKnop } from '@/components/ui';
+import { IcoonKnop, Tekst } from '@/components/ui';
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
 import { talen, type Taal } from '@/i18n';
+import { kiesTaal } from '@/i18n/kiesTaal';
+import { eersteNaam } from '@/utils/naam';
 import { dagdeel } from '@/utils/zwangerschapsweek';
 
 type HomeHeaderProps = {
@@ -19,10 +21,10 @@ export function HomeHeader({ voornaam, nieuweMeldingen }: HomeHeaderProps) {
   const { t, i18n } = useTranslation();
   const taal = i18n.language as Taal;
 
-  /** NL → FR → EN → NL. TODO functie 5: de keuze bewaren (nu weg na herladen). */
+  /** NL → FR → EN → NL. De keuze blijft bewaard. */
   function volgendeTaal() {
     const volgende = talen[(talen.indexOf(taal) + 1) % talen.length];
-    i18n.changeLanguage(volgende);
+    kiesTaal(volgende);
   }
 
   return (
@@ -30,10 +32,11 @@ export function HomeHeader({ voornaam, nieuweMeldingen }: HomeHeaderProps) {
       <View style={styles.links}>
         <Logo size={44} />
         <View style={styles.groet}>
-          <Text style={styles.groetTekst}>{t(`home.groet.${dagdeel()}`)}</Text>
-          <Text style={styles.naam} numberOfLines={1}>
-            {voornaam}
-          </Text>
+          <Tekst style={styles.groetTekst}>{t(`home.groet.${dagdeel()}`)}</Tekst>
+          {/* Hoogstens 1,5x zo groot, zodat een lange naam niet midden in het woord afbreekt. */}
+          <Tekst style={styles.naam} maxFontSizeMultiplier={1.5}>
+            {eersteNaam(voornaam)}
+          </Tekst>
         </View>
       </View>
 
@@ -44,7 +47,7 @@ export function HomeHeader({ voornaam, nieuweMeldingen }: HomeHeaderProps) {
           accessibilityLabel={t('home.taalKnop', { taal: taal.toUpperCase() })}
           style={styles.taalKnop}>
           <Globe color={kleuren.paarsAccent} size={16} />
-          <Text style={styles.taalTekst}>{taal.toUpperCase()}</Text>
+          <Tekst style={styles.taalTekst}>{taal.toUpperCase()}</Tekst>
         </Pressable>
         <IcoonKnop
           icoon={Bell}
@@ -59,8 +62,12 @@ export function HomeHeader({ voornaam, nieuweMeldingen }: HomeHeaderProps) {
 }
 
 const styles = StyleSheet.create({
+  // Past een lange voornaam niet naast de knoppen, dan gaan de knoppen naar een tweede regel (wrap).
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 10,
+    columnGap: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingTop: 22,
@@ -68,13 +75,14 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   links: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   groet: {
-    flex: 1,
+    flexShrink: 1,
     gap: 2,
   },
   groetTekst: {
@@ -89,13 +97,14 @@ const styles = StyleSheet.create({
     color: kleuren.aubergine,
   },
   knoppen: {
+    marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
   taalKnop: {
     minWidth: 48,
-    height: 44,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

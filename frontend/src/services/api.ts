@@ -1,8 +1,13 @@
 /** Eén fetch-helper voor de FastAPI-backend: basis-URL uit .env, JSON, timeout van 10 s en nette fouten. */
+import Constants from 'expo-constants';
+
 // GDPR: log hier nooit de body, de token of het antwoord: daar zitten persoonsgegevens in.
 
-/** Staat in frontend/.env, bv. http://192.168.1.20:8000 (het wifi-IP van je Mac, niet localhost). */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
+/** De pc waar Expo draait (zelfde adres als in de QR-code). Op een gsm is "localhost" de gsm zelf, dus dat werkt daar niet. */
+const ontwikkelPc = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost';
+
+/** Adres van de backend: uit frontend/.env, of anders poort 8000 op de pc waar Expo draait. */
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${ontwikkelPc}:8000`;
 
 /** true (standaard): nepfuncties zonder netwerk. false: de echte backend via API_URL. */
 export const GEBRUIK_NEP = process.env.EXPO_PUBLIC_USE_MOCK !== 'false';

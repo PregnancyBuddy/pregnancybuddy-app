@@ -1,7 +1,8 @@
 /** Schakelaar bovenaan de tijdlijn: "Per week" (V03) of "Als checklist" (V05). */
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Tekst } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen } from '@/constants/theme';
 
 export type Weergave = 'perWeek' | 'alsChecklist';
@@ -25,7 +26,7 @@ export function WeergaveKeuze({ weergave, onKies }: WeergaveKeuzeProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: gekozen }}
             style={[styles.knop, gekozen && styles.knopGekozen]}>
-            <Text style={[styles.tekst, gekozen && styles.tekstGekozen]}>{t(`tijdlijn.${w}`)}</Text>
+            <Tekst style={[styles.tekst, gekozen && styles.tekstGekozen]}>{t(`tijdlijn.${w}`)}</Tekst>
           </Pressable>
         );
       })}
@@ -43,6 +44,8 @@ const styles = StyleSheet.create({
   knop: {
     flex: 1,
     minHeight: 44,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
@@ -52,6 +55,7 @@ const styles = StyleSheet.create({
     ...schaduwen.kaart,
   },
   tekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 14,
     color: kleuren.tekstGrijs,

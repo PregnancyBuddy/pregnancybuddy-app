@@ -76,8 +76,29 @@ export function langeDatum(iso: string, taal: string): string {
   return vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'long' });
 }
 
+/** "donderdag 26 november" → met een hoofdletter, bv. boven het dagboek. */
+export function dagTekst(iso: string, taal: string): string {
+  const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  return dag.charAt(0).toUpperCase() + dag.slice(1);
+}
+
 /** Korte weekdag met een hoofdletter, zoals in "Di 10:30". */
 export function korteWeekdag(iso: string, taal: string): string {
   const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'short' }).replace('.', '');
   return dag.charAt(0).toUpperCase() + dag.slice(1);
+}
+
+/** "24 dec · 08:12" uit een tijdstip, op de klok van de gsm. */
+export function tijdstipTekst(tijdstip: string, taal: string): string {
+  const d = new Date(tijdstip);
+  const dag = d.toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
+  return `${dag} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** "Do 10 dec · 14:00 – 16:00" uit twee tijdstippen van de API, op de klok van de gsm. */
+export function momentTekst(start: string, einde: string, taal: string): string {
+  const van = new Date(start);
+  const uur = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const dag = van.toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
+  return `${korteWeekdag(naarIso(van), taal)} ${dag} · ${uur(van)} – ${uur(new Date(einde))}`;
 }

@@ -2,20 +2,21 @@
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Bevestiging } from '@/components/ui';
+import { Bevestiging, DatumKiezer, NietVerbonden, Tekst } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen, zwangerKleuren } from '@/constants/theme';
 import type { Taak } from '@/data/taken';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
-import { langeDatum, naarIso, plusDagen, vandaag, vanIso } from '@/utils/datum';
+import { GEBRUIK_NEP } from '@/services/api';
+import { langeDatum, naarIso, plusDagen, vandaag } from '@/utils/datum';
 
 type Actie = 'datum' | 'later' | 'verborgen';
 
 type TaakActiesProps = {
   taak: Taak;
-  /** De huidige herinnering ("2026-12-21"): "Andere datum" schuift die 2 weken op. */
+  /** Wanneer de taak nu gepland is ("2026-12-21"): daar opent de kalender. */
   herinnering: string | null;
 };
 
@@ -25,16 +26,19 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
   const { zetKlaar, wijzigTaak } = useTijdlijn();
   // Welke knoppen al gebruikt zijn: die tonen hun bevestiging in plaats van de knop.
   const [gedaan, setGedaan] = useState<Actie[]>([]);
+  const [kiest, setKiest] = useState(false);
 
   function doe(actie: Actie) {
-    if (actie === 'datum') {
-      // TODO: een datumkiezer (eerst vragen om @react-native-community/datetimepicker te installeren). Nu: 2 weken later.
-      const van = herinnering ? vanIso(herinnering) : vandaag();
-      wijzigTaak(taak.id, { deadline: naarIso(plusDagen(van, 14)) });
-    }
+    if (actie === 'datum') return setKiest(true);
     if (actie === 'later') wijzigTaak(taak.id, { uitgesteldTot: naarIso(plusDagen(vandaag(), 3)) });
     if (actie === 'verborgen') wijzigTaak(taak.id, { verborgen: true });
     setGedaan((oud) => [...oud, actie]);
+  }
+
+  function kiesDatum(deadline: string) {
+    wijzigTaak(taak.id, { deadline });
+    setKiest(false);
+    setGedaan((oud) => [...oud, 'datum']);
   }
 
   const bevestiging: Record<Actie, string> = {
@@ -57,7 +61,7 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
           accessibilityRole="button"
           accessibilityState={{ checked: true }}
           style={styles.afgevinkt}>
-          <Text style={styles.afgevinktTekst}>{t('taak.afgevinkt')}</Text>
+          <Tekst style={styles.afgevinktTekst}>{t('taak.afgevinkt')}</Tekst>
         </Pressable>
       ) : (
         <Pressable
@@ -65,7 +69,7 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
           accessibilityRole="button"
           style={({ pressed }) => [styles.afvinken, pressed && styles.ingedrukt]}>
           <Check color={kleuren.kaart} size={20} strokeWidth={2.6} />
-          <Text style={styles.afvinkenTekst}>{t('taak.afvinken')}</Text>
+          <Tekst style={styles.afvinkenTekst}>{t('taak.afvinken')}</Tekst>
         </Pressable>
       )}
 
@@ -73,7 +77,11 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
         <Bevestiging key={actie} tekst={bevestiging[actie]} />
       ))}
 
-      {open.length > 0 ? (
+      {/* De server kent deze keuzes nog niet: ze staan enkel op de gsm. */}
+      {gedaan.length > 0 && !GEBRUIK_NEP ? <NietVerbonden /> : null}
+      {kiest ? <DatumKiezer waarde={herinnering ?? naarIso(vandaag())} onKies={kiesDatum} onSluit={() => setKiest(false)} /> : null}
+
+      {open.length > 0 && !kiest ? (
         <View style={styles.rij}>
           {open.map((k) => (
             <Pressable
@@ -81,7 +89,7 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
               onPress={() => doe(k.actie)}
               accessibilityRole="button"
               style={({ pressed }) => [styles.kleineKnop, pressed && styles.ingedrukt]}>
-              <Text style={styles.kleineKnopTekst}>{k.label}</Text>
+              <Tekst style={styles.kleineKnopTekst}>{k.label}</Tekst>
             </Pressable>
           ))}
         </View>
@@ -106,6 +114,8 @@ const styles = StyleSheet.create({
   },
   afvinken: {
     minHeight: 54,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -115,12 +125,16 @@ const styles = StyleSheet.create({
     ...schaduwen.kaart,
   },
   afvinkenTekst: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 16,
     color: kleuren.kaart,
   },
   afgevinkt: {
     minHeight: 54,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
@@ -129,18 +143,24 @@ const styles = StyleSheet.create({
     backgroundColor: zwangerKleuren.groenblauwHalo,
   },
   afgevinktTekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 15,
     color: zwangerKleuren.groenblauwDonker,
   },
+  // Naast elkaar; past een tekst niet, dan gaat de knop naar de volgende regel.
   rij: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   kleineKnop: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: '30%',
+    maxWidth: '100%',
     minHeight: 44,
-    paddingHorizontal: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,

@@ -1,7 +1,9 @@
 /** Tekst in de huisstijl: kies een variant en het juiste lettertype, de grootte en de kleur volgen vanzelf. */
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, type TextProps } from 'react-native';
 
 import { kleuren, lettertypen } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 export type AppTextVariant = 'title' | 'subtitle' | 'body' | 'caption' | 'handwritten';
 
@@ -11,7 +13,7 @@ type AppTextProps = TextProps & {
 };
 
 export function AppText({ variant = 'body', color, style, ...rest }: AppTextProps) {
-  return <Text style={[styles[variant], color ? { color } : null, style]} {...rest} />;
+  return <Tekst style={[styles[variant], color ? { color } : null, style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({

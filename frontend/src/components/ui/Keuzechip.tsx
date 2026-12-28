@@ -1,7 +1,9 @@
 /** Pilvormige keuzeknop, bv. de filters in de checklist (V05) of de soort afspraak (V23). */
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { kleuren, knopHoogte, lettertypen } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 type KeuzechipProps = {
   label: string;
@@ -21,7 +23,7 @@ export function Keuzechip({ label, gekozen, onPress, kleur = 'paars' }: Keuzechi
       accessibilityLabel={label}
       accessibilityState={{ selected: gekozen }}
       style={[styles.chip, gekozen && { backgroundColor: achtergrond, borderColor: achtergrond }]}>
-      <Text style={[styles.tekst, gekozen && styles.tekstGekozen]}>{label}</Text>
+      <Tekst style={[styles.tekst, gekozen && styles.tekstGekozen]}>{label}</Tekst>
     </Pressable>
   );
 }
@@ -29,6 +31,9 @@ export function Keuzechip({ label, gekozen, onPress, kleur = 'paars' }: Keuzechi
 const styles = StyleSheet.create({
   chip: {
     minHeight: knopHoogte,
+    // Nooit breder dan het scherm: lange tekst gaat naar een tweede regel.
+    maxWidth: '100%',
+    paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1,
@@ -38,6 +43,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tekst: {
+    maxWidth: '100%',
+    textAlign: 'center',
     fontFamily: lettertypen.tekstHalfvet,
     fontSize: 13,
     color: kleuren.aubergine,

@@ -5,6 +5,7 @@ import type { Taal } from '@/i18n';
 import type { FoutSleutel, RegistratieVeld } from '@/utils/validatie';
 
 import { api, ApiFout, GEBRUIK_NEP } from './api';
+import { lees, zet, type NepAccount } from './opslag';
 
 /** Rollen in de app. De backend gebruikt Engelse namen (zie ROL_NAAR_API). */
 export type Rol = 'zwanger' | 'buddy' | 'vroedvrouw';
@@ -12,6 +13,7 @@ export type Rol = 'zwanger' | 'buddy' | 'vroedvrouw';
 export type Gebruiker = {
   id: string;
   voornaam: string;
+  email: string;
   rol: Rol;
   taal: Taal;
   /** Heeft ze de privacyvoorwaarden (A04) al aanvaard? */
@@ -36,6 +38,10 @@ export type AuthFout =
   | 'nietAangemeld' // 401 met een token: verlopen of ongeldig
   | 'nietActief' // 403
   | 'ongeldig' // 422, met de fouten per veld
+  | 'zwangerschapBestaat' // onboarding: er is al een zwangerschap met een andere datum
+  | 'momentBezet' // 409 bij een hulpaanvraag: iemand anders nam dit moment
+  | 'aanvraagVeranderd' // 409: de aanvraag is intussen al geannuleerd, geweigerd of afgerond
+  | 'nietBewaard' // opslaan op de gsm lukte niet
   | 'geenVerbinding'
   | 'onbekend';
 
@@ -47,7 +53,7 @@ export type Resultaat<T> =
 // Vertalen tussen de app en de backend
 
 type ApiRol = 'pregnant' | 'buddy' | 'midwife';
-type ApiGebruiker = { id: string; first_name: string | null; role: string; language: string; consent_at: string | null };
+type ApiGebruiker = { id: string; email: string; first_name: string | null; role: string; language: string; consent_at: string | null };
 type ApiAuthAntwoord = { access_token: string; user: ApiGebruiker };
 
 const ROL_NAAR_API: Record<Rol, ApiRol> = { zwanger: 'pregnant', buddy: 'buddy', vroedvrouw: 'midwife' };
@@ -55,7 +61,7 @@ const ROL_NAAR_API: Record<Rol, ApiRol> = { zwanger: 'pregnant', buddy: 'buddy',
 function naarGebruiker(u: ApiGebruiker): Gebruiker {
   const rol = (Object.keys(ROL_NAAR_API) as Rol[]).find((r) => ROL_NAAR_API[r] === u.role) ?? 'zwanger';
   const taal: Taal = u.language === 'fr' || u.language === 'en' ? u.language : 'nl';
-  return { id: u.id, voornaam: u.first_name ?? '', rol, taal, toestemming: u.consent_at !== null };
+  return { id: u.id, voornaam: u.first_name ?? '', email: u.email, rol, taal, toestemming: u.consent_at !== null };
 }
 
 /** Veldnamen van de backend (422) naar ons veld en onze foutmelding. */
@@ -65,8 +71,8 @@ const VELD_VAN_API: Record<string, [RegistratieVeld, FoutSleutel]> = {
   password: ['wachtwoord', 'wachtwoordKort'],
 };
 
-/** Zet een ApiFout om naar een AuthFout. bij401 = wat een 401 hier betekent. */
-function naarFout(e: unknown, bij401: AuthFout = 'nietAangemeld'): Resultaat<never> {
+/** Zet een ApiFout om naar een AuthFout. bij401 = wat een 401 hier betekent. Ook gebruikt door de andere services. */
+export function naarFout(e: unknown, bij401: AuthFout = 'nietAangemeld'): Resultaat<never> {
   if (!(e instanceof ApiFout)) return { ok: false, fout: 'onbekend' };
   if (e.soort === 'geenVerbinding') return { ok: false, fout: 'geenVerbinding' };
   switch (e.status) {
@@ -125,41 +131,63 @@ const echt = {
       return naarFout(e);
     }
   },
+  async verwijderAccount(token: string): Promise<Resultaat<null>> {
+    try {
+      await api('/auth/me', { methode: 'DELETE', token });
+      return { ok: true, data: null };
+    } catch (e) {
+      return naarFout(e);
+    }
+  },
 };
 
 // ---------------------------------------------------------------------------
-// Nepfuncties: geen netwerk, accounts enkel in het geheugen (weg na herladen).
+// Nepfuncties: geen netwerk, de accounts blijven op de gsm bewaard.
 
-/** Testaccounts voor op de gsm. Wachtwoord van allemaal: Wachtwoord12 */
+/** Testaccounts voor op de gsm (fictief). Wachtwoord van allemaal: Wachtwoord12 */
 const NEP_WACHTWOORD = 'Wachtwoord12';
-type NepAccount = { wachtwoord: string; gebruiker: Gebruiker; actief: boolean };
-const nepAccounts = new Map<string, NepAccount>([
-  ['sarah@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-sarah', voornaam: 'Sarah', rol: 'zwanger', taal: 'nl', toestemming: true } }],
-  ['lien@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-lien', voornaam: 'Lien', rol: 'zwanger', taal: 'nl', toestemming: false } }],
-  ['buddy@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: true, gebruiker: { id: 'nep-buddy', voornaam: 'Youssef', rol: 'buddy', taal: 'nl', toestemming: true } }],
-  ['geblokkeerd@voorbeeld.be', { wachtwoord: NEP_WACHTWOORD, actief: false, gebruiker: { id: 'nep-blok', voornaam: 'Eva', rol: 'zwanger', taal: 'nl', toestemming: true } }],
-]);
+function testAccount(id: string, voornaam: string, rol: Rol, toestemming = true, actief = true): NepAccount {
+  const email = `${id}@voorbeeld.be`;
+  return { email, wachtwoord: NEP_WACHTWOORD, actief, gebruiker: { id: `nep-${id}`, voornaam, email, rol, taal: 'nl', toestemming } };
+}
+const TEST_ACCOUNTS = [
+  testAccount('sarah', 'Sarah', 'zwanger'),
+  testAccount('lien', 'Lien', 'zwanger', false),
+  testAccount('buddy', 'Youssef', 'buddy'),
+  testAccount('geblokkeerd', 'Eva', 'zwanger', true, false),
+];
+
+/** De mock-database: de bewaarde accounts gaan voor op de testaccounts hierboven. */
+function nepAccounts(): NepAccount[] {
+  const bewaard = lees('nepAccounts');
+  const nieuw = TEST_ACCOUNTS.filter((a) => !bewaard.some((b) => b.email === a.email));
+  return [...bewaard, ...nieuw].filter((a) => !a.verwijderd);
+}
+async function bewaarNepAccount(account: NepAccount): Promise<void> {
+  await zet('nepAccounts', (oud) => [...oud.filter((a) => a.email !== account.email), account]);
+}
 /** Met dit e-mailadres doet de nepserver alsof er geen verbinding is. */
 const NEP_GEEN_VERBINDING = 'offline@voorbeeld.be';
 
 /** Wacht een halve seconde, zodat het voelt als een echte server. */
 const wachtEven = () => new Promise((resolve) => setTimeout(resolve, 500));
 const nepToken = (g: Gebruiker) => `nep-token-${g.id}`;
-const accountMetToken = (token: string) => [...nepAccounts.values()].find((a) => nepToken(a.gebruiker) === token);
+const accountMetToken = (token: string) => nepAccounts().find((a) => nepToken(a.gebruiker) === token);
 
 const nep = {
   async registreer(g: RegistreerGegevens): Promise<Resultaat<Sessie>> {
     await wachtEven();
     if (g.email === NEP_GEEN_VERBINDING) return { ok: false, fout: 'geenVerbinding' };
-    if (nepAccounts.has(g.email)) return { ok: false, fout: 'emailBestaat' };
-    const gebruiker: Gebruiker = { id: `nep-${nepAccounts.size + 1}`, voornaam: g.voornaam, rol: g.rol, taal: g.taal, toestemming: false };
-    nepAccounts.set(g.email, { wachtwoord: g.wachtwoord, actief: true, gebruiker });
+    if (nepAccounts().some((a) => a.email === g.email)) return { ok: false, fout: 'emailBestaat' };
+    const { voornaam, email, rol, taal } = g;
+    const gebruiker: Gebruiker = { id: `nep-${Date.now()}`, voornaam, email, rol, taal, toestemming: false };
+    await bewaarNepAccount({ email, wachtwoord: g.wachtwoord, actief: true, gebruiker });
     return { ok: true, data: { token: nepToken(gebruiker), gebruiker } };
   },
   async aanmelden(email: string, wachtwoord: string): Promise<Resultaat<Sessie>> {
     await wachtEven();
     if (email === NEP_GEEN_VERBINDING) return { ok: false, fout: 'geenVerbinding' };
-    const account = nepAccounts.get(email);
+    const account = nepAccounts().find((a) => a.email === email);
     if (!account || account.wachtwoord !== wachtwoord) return { ok: false, fout: 'verkeerdeLogin' };
     if (!account.actief) return { ok: false, fout: 'nietActief' };
     return { ok: true, data: { token: nepToken(account.gebruiker), gebruiker: account.gebruiker } };
@@ -173,8 +201,23 @@ const nep = {
     await wachtEven();
     const account = accountMetToken(token);
     if (!account) return { ok: false, fout: 'nietAangemeld' };
-    account.gebruiker = { ...account.gebruiker, toestemming: true };
-    return { ok: true, data: account.gebruiker };
+    const gebruiker = { ...account.gebruiker, toestemming: true };
+    await bewaarNepAccount({ ...account, gebruiker });
+    return { ok: true, data: gebruiker };
+  },
+  async verwijderAccount(token: string): Promise<Resultaat<null>> {
+    await wachtEven();
+    const account = accountMetToken(token);
+    if (!account) return { ok: false, fout: 'nietAangemeld' };
+    const { id } = account.gebruiker;
+    // Van een testaccount onthouden we enkel dat het verwijderd is, anders komt het vanzelf terug.
+    const isTest = TEST_ACCOUNTS.some((a) => a.email === account.email);
+    await zet('nepAccounts', (oud) => [
+      ...oud.filter((a) => a.email !== account.email),
+      ...(isTest ? [{ ...account, wachtwoord: '', verwijderd: true }] : []),
+    ]);
+    await zet('nepZwangerschappen', ({ [id]: _weg, ...rest }) => rest);
+    return { ok: true, data: null };
   },
 };
 
@@ -191,9 +234,5 @@ export const aanmelden = bron.aanmelden;
 export const haalMij = bron.haalMij;
 /** POST /auth/consent: de gebruiker aanvaardt de privacyvoorwaarden (A04). */
 export const geefToestemming = bron.geefToestemming;
-
-/** Wachtwoord vergeten: altijd nep. TODO backend: er is nog geen endpoint (bv. POST /auth/forgot-password). */
-export async function wachtwoordVergeten(_email: string): Promise<Resultaat<null>> {
-  await wachtEven();
-  return { ok: true, data: null };
-}
+/** DELETE /auth/me: wist het account en alles wat erbij hoort, meteen. */
+export const verwijderAccount = bron.verwijderAccount;

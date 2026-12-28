@@ -14,7 +14,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
-import { AuthProvider } from '@/hooks/useAuth';
+import { Bewaker } from '@/components/Bewaker';
+import { Vergrendeling } from '@/components/Vergrendeling';
+import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { TijdlijnProvider } from '@/hooks/useTijdlijn';
 
 SplashScreen.preventAutoHideAsync();
@@ -44,8 +46,21 @@ export default function RootLayout() {
     <AuthProvider>
       {/* Taken en afspraken staan hier, zodat Home, de tijdlijn en V04 dezelfde lijst delen. */}
       <TijdlijnProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Schermen />
       </TijdlijnProvider>
     </AuthProvider>
+  );
+}
+
+/** Toont de schermen pas als we weten wie er aangemeld is: zo start geen enkel scherm zonder gebruiker. */
+function Schermen() {
+  const { status } = useAuth();
+  if (status === 'laden') return null;
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false }} />
+      <Bewaker />
+      <Vergrendeling />
+    </>
   );
 }
