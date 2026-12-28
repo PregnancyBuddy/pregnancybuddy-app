@@ -56,7 +56,7 @@ export function TaakKaart({ taak }: { taak: Taak }) {
   );
 }
 
-/** Paarse kaart met de datum links: de volgende afspraak. */
+/** Paarse kaart met de datum links: de volgende afspraak. Opent de vragen voor die afspraak (V06). */
 export function AfspraakKaart({ afspraak }: { afspraak: Afspraak }) {
   const { t, i18n } = useTranslation();
   const taal = i18n.language as Taal;
@@ -69,7 +69,7 @@ export function AfspraakKaart({ afspraak }: { afspraak: Afspraak }) {
 
   return (
     <Pressable
-      onPress={() => router.push('/afspraken')}
+      onPress={() => router.push('/vragen')}
       accessibilityRole="button"
       accessibilityLabel={`${dag} ${maand}. ${titel}. ${vragen}`}
       style={({ pressed }) => [styles.afspraak, pressed && styles.ingedrukt]}>

@@ -76,6 +76,12 @@ export function langeDatum(iso: string, taal: string): string {
   return vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'long' });
 }
 
+/** "donderdag 26 november" → met een hoofdletter, bv. boven het dagboek. */
+export function dagTekst(iso: string, taal: string): string {
+  const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  return dag.charAt(0).toUpperCase() + dag.slice(1);
+}
+
 /** Korte weekdag met een hoofdletter, zoals in "Di 10:30". */
 export function korteWeekdag(iso: string, taal: string): string {
   const dag = vanIso(iso).toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { weekday: 'short' }).replace('.', '');

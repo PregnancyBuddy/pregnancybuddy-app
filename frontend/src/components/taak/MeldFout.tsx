@@ -1,26 +1,34 @@
-/** "Klopt deze info niet? Meld het" (V04): kies wat er niet klopt en stuur het naar een beheerder. */
+/** "Klopt deze info niet? Meld het" (V04, V19, V26): kies wat er niet klopt. */
 import { Flag } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { Bevestiging, Card, Tekst } from '@/components/ui';
+import { Bevestiging, Card, NietVerbonden, Tekst } from '@/components/ui';
 import { kleuren, lettertypen } from '@/constants/theme';
+import { useLokaal } from '@/hooks/useLokaal';
+import { GEBRUIK_NEP } from '@/services/api';
+import { naarIso, vandaag } from '@/utils/datum';
 
 const REDENEN = ['week', 'uitleg', 'bron'] as const;
 type Reden = (typeof REDENEN)[number];
 
-export function MeldFout() {
+/** `over`: id van de taak of het artikel. */
+export function MeldFout({ over }: { over: string }) {
   const { t } = useTranslation();
   const [stap, setStap] = useState<'dicht' | 'open' | 'verstuurd'>('dicht');
   const [reden, setReden] = useState<Reden | null>(null);
 
-  // TODO backend: nog geen endpoint om een fout te melden; nu tonen we enkel de bevestiging.
+  const [, zetMeldingen] = useLokaal('foutmeldingen');
+
+  // TODO backend: nog geen endpoint om een fout te melden. We bewaren ze op de gsm en zeggen dat eerlijk.
   function verstuur() {
+    if (!reden) return;
+    zetMeldingen((oud) => [...oud, { over, reden, datum: naarIso(vandaag()) }]);
     setStap('verstuurd');
   }
 
-  if (stap === 'verstuurd') return <Bevestiging tekst={t('taak.bedankt')} />;
+  if (stap === 'verstuurd') return GEBRUIK_NEP ? <Bevestiging tekst={t('taak.bedankt')} /> : <NietVerbonden />;
 
   if (stap === 'dicht') {
     return (
