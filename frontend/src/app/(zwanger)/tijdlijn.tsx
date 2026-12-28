@@ -20,7 +20,7 @@ import { Checklist } from '@/components/tijdlijn/Checklist';
 import { WeekKaart } from '@/components/tijdlijn/WeekKaart';
 import { WeekLijst } from '@/components/tijdlijn/WeekLijst';
 import { WeergaveKeuze, type Weergave } from '@/components/tijdlijn/WeergaveKeuze';
-import { GradientHeader, IcoonKnop } from '@/components/ui';
+import { GradientHeader, IcoonKnop, Laadfout } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen, tijdlijnKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
@@ -29,7 +29,7 @@ import { berekenVoortgang } from '@/utils/zwangerschapsweek';
 export default function TijdlijnScherm() {
   const { t } = useTranslation();
   const { uitgerekend } = useAuth();
-  const { taken, laden } = useTijdlijn();
+  const { taken, laden, fout, herlaad } = useTijdlijn();
   const [weergave, setWeergave] = useState<Weergave>('perWeek');
   const [pdfKlaar, setPdfKlaar] = useState(false);
 
@@ -90,6 +90,8 @@ export default function TijdlijnScherm() {
               <ActivityIndicator color={kleuren.paarsAccent} />
               <Text style={styles.ladenTekst}>{t('tijdlijn.laden')}</Text>
             </View>
+          ) : fout ? (
+            <Laadfout fout={fout} onOpnieuw={herlaad} />
           ) : weergave === 'perWeek' ? (
             <>
               {voortgang ? <WeekKaart voortgang={voortgang} /> : null}
