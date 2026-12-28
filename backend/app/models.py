@@ -320,6 +320,7 @@ class Notification(Base):
     kind: Mapped[str] = mapped_column(String(30), default="task_reminder")
     send_on: Mapped[date] = mapped_column(Date, index=True)  # the day the reminder must be sent
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not sent yet
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # empty = not read in the app yet
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

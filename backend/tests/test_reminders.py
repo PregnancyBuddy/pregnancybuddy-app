@@ -143,3 +143,9 @@ def test_plan_waits_until_the_postponed_day(db):
 
     assert task.id not in planned_task_ids(plan_reminders(db, TODAY + timedelta(days=2)))
     assert task.id in planned_task_ids(plan_reminders(db, TODAY + timedelta(days=3)))
+
+
+def test_new_reminder_is_unread(db):
+    task = add_user_with_task(db, deadline=TODAY + timedelta(days=5))
+    plan_reminders(db, TODAY)
+    assert db.query(Notification).filter_by(user_task_id=task.id).one().read_at is None
