@@ -53,7 +53,7 @@ export default function AfsprakenScherm() {
     if (gelezen < vandaag()) return setFout('verleden');
     if (!geldigUur(uur)) return setFout('uur');
 
-    voegAfspraakToe({ datum: naarIso(gelezen), uur, soort, waar: waar.trim() || undefined, aantalVragen: 0 });
+    voegAfspraakToe({ datum: naarIso(gelezen), uur, soort, waar: waar.trim() || undefined });
     setDatum('');
     setUur('');
     setWaar('');
