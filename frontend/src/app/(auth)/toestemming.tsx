@@ -1,6 +1,6 @@
 /** Scherm A04 Toestemming: uitleg over je gegevens en drie vinkvakken (stap 2 van 3). */
 import { router, Stack } from 'expo-router';
-import { Check, Globe, Lock, type LucideIcon } from 'lucide-react-native';
+import { Check, Lock, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, Keyboard, StyleSheet, View } from 'react-native';
@@ -122,7 +122,6 @@ export default function ToestemmingScherm() {
         <View style={styles.kaart}>
           <UitlegRij icon={Check} titel={t('toestemming.bewarenTitel')} tekst={t('toestemming.bewarenTekst')} />
           <UitlegRij icon={Lock} titel={t('toestemming.nooitTitel')} tekst={t('toestemming.nooitTekst')} />
-          <UitlegRij icon={Globe} titel={t('toestemming.waarTitel')} tekst={t('toestemming.waarTekst')} />
         </View>
 
         <Vinkvak

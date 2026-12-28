@@ -52,11 +52,10 @@
     "email": "E-mailadres",
     "wachtwoord": "Wachtwoord",
     "vergeten": "Wachtwoord vergeten?",
-    "vergetenVerstuurd": "We stuurden je een e-mail om je wachtwoord opnieuw in te stellen.",
-    "blokkering": "Na 5 foute pogingen wacht je 15 minuten.",
     "knop": "Aanmelden",
     "geenAccount": "Nog geen account?",
-    "accountMaken": "Account maken"
+    "accountMaken": "Account maken",
+    "vergetenUitleg": "Een nieuw wachtwoord instellen kan nog niet in de app."
   },
   "toestemming": {
     "titel": "Je privacy",
@@ -65,15 +64,13 @@
     "bewarenTekst": "Uitgerekende datum, gemeente, taken en afspraken",
     "nooitTitel": "Wat nooit",
     "nooitTekst": "Medische resultaten. Je adres ziet enkel de buddy die jouw hulpaanvraag aanvaardt.",
-    "waarTitel": "Waar en hoe lang",
-    "waarTekst": "Op servers in de EU, tot 12 maanden na je uitgerekende datum",
     "voorwaardenVoor": "Ik aanvaard de",
     "voorwaardenLink": "voorwaarden en privacyverklaring",
     "voorwaardenNa": ".",
     "gegevens": "Ik geef toestemming om mijn zwangerschapsgegevens te gebruiken voor mijn tijdlijn. Altijd intrekbaar.",
     "herinneringen": "Stuur me herinneringen per e-mail.",
     "verplicht": "Verplicht",
-    "optioneel": "Optioneel · later aan te passen",
+    "optioneel": "Optioneel · later aan te passen. De app stuurt nu nog geen e-mails.",
     "knopUit": "Vink de verplichte vakjes aan",
     "knop": "Akkoord, verder",
     "stoppenTitel": "Wil je stoppen?",
@@ -233,6 +230,8 @@
     "vragenKlaar_other": "{{count}} vragen klaar om mee te nemen",
     "alarm": "Klachten? Alarmsignalen",
     "alarmUitleg": "Wanneer moet je meteen bellen",
+    "nood": "112 en mijn contacten",
+    "noodUitleg": "Bel snel het juiste nummer",
     "chatbot": "Chatbot: vraag het aan PregnancyBuddy",
     "tabs": {
       "buddy": "Buddy",
@@ -251,6 +250,11 @@
       "dagboek": "Mijn dagboek",
       "info": "Info & blogs",
       "luisteren": "Luisteren"
+    },
+    "hulp": {
+      "titel": "Hulp nodig?",
+      "uitleg": "Kies zelf je buddy: praktische hulp of een vroedvrouw voor je vragen. Gratis.",
+      "knop": "Hulp vragen"
     }
   },
   "tijdlijn": {
@@ -290,17 +294,20 @@
     "klaarTeller": "{{klaar}} van {{totaal}} klaar",
     "pdf": "PDF",
     "pdfLabel": "Print als PDF",
-    "pdfKlaar": "Je PDF is klaar om te printen.",
+    "pdfKlaar": "Je PDF is gemaakt.",
     "afvinken": "Afvinken",
     "verborgen": "Verborgen",
     "terugzetten": "Terugzetten",
     "eigenToevoegen": "Eigen taak toevoegen",
     "eigenTaak": "Eigen taak",
     "eigenVoorbeeld": "Babykamer klaarzetten",
-    "eigenHulp": "Verschijnt ook in je agenda",
+    "eigenHulp": "Staat enkel op deze gsm, niet in je agenda",
     "eigenKnop": "Toevoegen",
     "eigenToegevoegd": "Taak toegevoegd aan je checklist.",
-    "afvinkenFout": "Afvinken is niet gelukt"
+    "afvinkenFout": "Afvinken is niet gelukt",
+    "pdfFout": "De PDF maken of delen lukte niet. Probeer het opnieuw.",
+    "pdfTitel": "Mijn checklist",
+    "pdfGemaakt": "Gemaakt met PregnancyBuddy op {{datum}}"
   },
   "taak": {
     "watDoen": "Wat moet je doen?",
@@ -312,10 +319,8 @@
     "minutenLabel": "Duurt ongeveer {{aantal}} minuten",
     "tussenWeken": "tussen week {{van}} en {{tot}}",
     "inWeek": "in week {{week}}",
-    "herinnering": "Herinnering op {{datum}}. Staat ook in je agenda.",
-    "gevalideerd": "Gevalideerde info",
+    "herinnering": "Gepland op {{datum}}.",
     "bron": "Bron:",
-    "nagekeken": "nagekeken door een vroedvrouw",
     "melden": "Klopt deze info niet? Meld het",
     "watKlopt": "Wat klopt er niet?",
     "reden": {
@@ -330,10 +335,15 @@
     "andereDatum": "Andere datum",
     "later": "Later",
     "nietVoorMij": "Niet voor mij",
-    "nieuweDeadline": "Nieuwe deadline: {{datum}}. Je agenda past zich aan.",
-    "laterBevestiging": "We herinneren je over 3 dagen.",
+    "nieuweDeadline": "Nieuwe datum: {{datum}}.",
+    "laterBevestiging": "Over 3 dagen staat deze taak weer op Home.",
     "verborgenBevestiging": "Verborgen. Terugzetten kan via Checklist.",
-    "nietGevonden": "Deze taak bestaat niet (meer)."
+    "nietGevonden": "Deze taak bestaat niet (meer).",
+    "inAgenda": "Staat ook in je agenda.",
+    "bronTitel": "Waar komt deze info vandaan?",
+    "kiesDatum": "Kies een nieuwe datum",
+    "kiesDeze": "Deze datum kiezen",
+    "datumFout": "Kies een datum vanaf vandaag."
   },
   "agenda": {
     "titel": "Agenda koppelen",
@@ -366,7 +376,7 @@
   },
   "afspraak": {
     "titel": "Mijn afspraken",
-    "ondertitel": "Ze verschijnen ook in je agenda, met een herinnering",
+    "ondertitel": "Neem ook je vragen mee",
     "geen": "Nog geen afspraken.",
     "nieuw": "Nieuwe afspraak",
     "soort": "Soort afspraak",
@@ -391,7 +401,7 @@
     "waarVoorbeeld": "Ziekenhuis, verloskunde",
     "vragenGaanMee": "Je vragen gaan vanzelf mee.",
     "opslaan": "Afspraak opslaan",
-    "opgeslagen": "Afspraak opgeslagen en toegevoegd aan je agenda.",
+    "opgeslagen": "Afspraak opgeslagen op deze gsm.",
     "fout": {
       "datum": "Vul een geldige datum in.",
       "verleden": "Deze datum is al voorbij.",
@@ -623,6 +633,7 @@
   "contacten": {
     "titel": "Mijn contacten",
     "ondertitel": "Deze nummers staan klaar bij je alarmsignalen",
+    "ondertitelGeboren": "Deze nummers staan klaar naast 112",
     "soort": {
       "vroedvrouw": "Vroedvrouw",
       "materniteit": "Materniteit",
@@ -681,7 +692,7 @@
     "anderFout": "Vul een bedrag in van 1 tot 1000 euro.",
     "waarheen": "Waar gaat je gift naartoe?",
     "doel1": "Werking en veiligheid van de app",
-    "doel2": "Servers en veilige opslag in de EU",
+    "doel2": "Servers en veilige opslag",
     "doel3": "Inhoud laten nakijken door vroedvrouwen",
     "knop": "Doneer € {{bedrag}} (simulatie)",
     "bedankt": "Dankjewel! Dit was een simulatie: er is niets betaald."
@@ -690,17 +701,13 @@
     "titel": "Privacy en je gegevens",
     "ondertitel": "Kort en duidelijk: wat we doen met je gegevens",
     "wat": "Wat we bewaren",
-    "watUitleg": "Je naam en e-mailadres, uitgerekende datum, gemeente, taken en hulpaanvragen",
+    "watUitleg": "Je naam en e-mailadres, uitgerekende datum, gemeente, taken, hulpaanvragen en wat je zelf invult bij Basisinstellingen",
     "opGsm": "Enkel op je gsm",
-    "opGsmUitleg": "Afspraken, vragen, contacten, berichten en dagboek. Weg als je afmeldt",
+    "opGsmUitleg": "Afspraken, vragen, eigen taken, contacten, berichten en dagboek. Weg als je afmeldt",
     "waarom": "Waarom",
     "waaromUitleg": "Om je tijdlijn en herinneringen te maken",
     "wie": "Wie het ziet",
     "wieUitleg": "Jij, en wie jij uitnodigt. Beheerders enkel wat nodig is",
-    "hoeLang": "Hoe lang",
-    "hoeLangUitleg": "Tot 12 maanden na je uitgerekende datum",
-    "waar": "Waar",
-    "waarUitleg": "Op servers in de Europese Unie",
     "rechten": "Jouw rechten",
     "download": "Mijn gegevens downloaden",
     "downloadTitel": "Gegevens downloaden?",
@@ -799,5 +806,88 @@
     "pauzeren": "Pauzeren",
     "alle": "Alle afleveringen",
     "uitleg": "Er zijn nog geen echte afleveringen. Dit scherm toont hoe het er zal uitzien."
+  },
+  "offline": {
+    "banner": "Je bent offline. Bekijk wat nog werkt",
+    "titel": "Offline",
+    "uitleg": "Je bent offline. Je ziet je laatst bewaarde tijdlijn.",
+    "uitlegVan": "Je bent offline. Je ziet je laatst bewaarde tijdlijn van {{moment}}.",
+    "bewaard": "Je ziet je laatst bewaarde tijdlijn van {{moment}}.",
+    "terugOnline": "Je bent weer online.",
+    "nood": "Noodnummer 112",
+    "noodUitleg": "Bellen werkt ook zonder internet",
+    "niet": "Niet beschikbaar offline",
+    "wacht": "Wacht op internet",
+    "vraag": "Vraag PregnancyBuddy",
+    "afvinken": "Afvinken kan. We sturen het door zodra je online bent.",
+    "wachtend_one": "{{count}} afgevinkte taak wacht op verbinding.",
+    "wachtend_other": "{{count}} afgevinkte taken wachten op verbinding."
+  },
+  "geboren": {
+    "rij": "Mijn baby is geboren",
+    "titel": "Je baby is geboren!",
+    "proficiat": "Proficiat!",
+    "uitleg": "Bevestig de geboorte, dan sluiten we je zwangerschapstaken af.",
+    "datum": "Geboortedatum",
+    "datumFout": "Vul een geldige datum in, niet later dan vandaag.",
+    "verandert": "Wat er verandert",
+    "stap1": "Herinneringen en weekupdates voor de zwangerschap stoppen",
+    "stap2": "Open zwangerschapstaken worden gesloten, ook in je agenda",
+    "stap3": "Hulpaanvragen blijven lopen",
+    "teRegelen": "Nog te regelen na de geboorte",
+    "taak": {
+      "aangifte": "Aangifte van de geboorte",
+      "kraamzorg": "Kraamzorg starten",
+      "kennismaking": "Kennismaking met Kind en Gezin of ONE"
+    },
+    "taakUitleg": {
+      "aangifte": "Binnen 15 dagen, bij de gemeente waar je kind geboren is",
+      "kraamzorg": "Als je die aanvroeg",
+      "kennismaking": "In Brussel kies je zelf: Nederlandstalig of Franstalig"
+    },
+    "opvolging": "Opvolging na de geboorte: binnenkort.",
+    "knop": "Geboorte bevestigen",
+    "klaar": "Proficiat! Je zwangerschapstaken zijn afgesloten.",
+    "ongedaan": "Toch niet geboren? Ongedaan maken",
+    "ongedaanTitel": "Terug naar je zwangerschap?",
+    "ongedaanUitleg": "Je tijdlijn komt terug. Je agenda koppel je opnieuw bij Instellingen.",
+    "ongedaanKnop": "Ongedaan maken",
+    "homeUitleg": "Geniet van je kindje. Je weekupdates zijn gestopt."
+  },
+  "basis": {
+    "titel": "Basisinstellingen",
+    "rij": "Basisinstellingen (optioneel)",
+    "ondertitel": "Optioneel. Bedoeld voor je vroedvrouw-buddy.",
+    "heb": "Heb je een van deze?",
+    "aandoening": {
+      "allergie": "Allergie",
+      "zwangerschapsdiabetes": "Zwangerschapsdiabetes",
+      "diabetes": "Diabetes type 1 of 2",
+      "bloeddruk": "Hoge bloeddruk",
+      "schildklier": "Schildklierprobleem",
+      "tweeling": "Tweeling"
+    },
+    "welke": "Welke allergie?",
+    "welkeHulp": "Bv. noten, gluten, lactose, penicilline",
+    "welkeFout": "Vul in welke allergie je hebt.",
+    "eten": "Hoe eet je?",
+    "voeding": {
+      "vegetarisch": "Vegetarisch",
+      "veganistisch": "Veganistisch",
+      "halal": "Halal",
+      "lactosevrij": "Lactosevrij"
+    },
+    "nietVerplicht": "Niet verplicht. De chatbot en de buddy’s gebruiken deze info niet.",
+    "akkoordVoor": "Ik ga akkoord met de",
+    "akkoordLink": "privacy-instellingen",
+    "akkoordNa": "voor deze gegevens. Ik kan ze altijd wijzigen of wissen.",
+    "akkoordFout": "Vink eerst aan dat je akkoord gaat.",
+    "privacy": "Versleuteld bewaard. Nooit zichtbaar voor buddy’s of wie via een link meevolgt. Geen koppeling met eHealth.",
+    "opslaan": "Opslaan",
+    "opgeslagen": "Opgeslagen. Voorlopig zie enkel jij dit.",
+    "wissen": "Alles wissen",
+    "wissenTitel": "Basisinstellingen wissen?",
+    "wissenUitleg": "We wissen je antwoorden meteen.",
+    "gewist": "Je antwoorden zijn gewist."
   }
 }

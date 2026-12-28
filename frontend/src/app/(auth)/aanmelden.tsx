@@ -1,6 +1,6 @@
-/** Scherm A03 Aanmelden: e-mail en wachtwoord, met "wachtwoord vergeten" en uitleg over blokkering. */
+/** Scherm A03 Aanmelden: e-mail en wachtwoord. */
 import { router } from 'expo-router';
-import { CircleCheck, Lock, Send, ShieldCheck } from 'lucide-react-native';
+import { Info, Lock, Send } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, View, type TextInputInstance } from 'react-native';
@@ -8,10 +8,9 @@ import { Keyboard, View, type TextInputInstance } from 'react-native';
 import { BottomBar, FormulierScherm, GradientHeader, InfoKaart, TekstKnop, TextField } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
-import { wachtwoordVergeten, type AuthFout } from '@/services/auth';
+import type { AuthFout } from '@/services/auth';
 import {
   eersteFout,
-  isGeldigEmail,
   normaliseerEmail,
   valideerAanmelden,
   type AanmeldVeld,
@@ -31,7 +30,7 @@ export default function AanmeldenScherm() {
   const [fouten, setFouten] = useState<Fouten<AanmeldVeld>>({});
   const [algemeneFout, setAlgemeneFout] = useState<AlgemeneFout>();
   const [bezig, setBezig] = useState(false);
-  const [resetVerstuurd, setResetVerstuurd] = useState(false);
+  const [vergeten, setVergeten] = useState(false);
   const wachtwoordRef = useRef<TextInputInstance>(null);
   const { scrollRef, bijLayout, scrollNaar } = useScrollNaarVeld<AanmeldVeld>();
 
@@ -71,22 +70,6 @@ export default function AanmeldenScherm() {
       setAlgemeneFout('authFout.onbekend');
     } finally {
       setBezig(false);
-    }
-  }
-
-  async function vergeten() {
-    Keyboard.dismiss();
-    if (!isGeldigEmail(waarden.email)) {
-      setFouten({ email: 'emailOngeldig' });
-      scrollNaar('email');
-      return;
-    }
-    try {
-      const resultaat = await wachtwoordVergeten(normaliseerEmail(waarden.email));
-      if (resultaat.ok) setResetVerstuurd(true);
-      else setAlgemeneFout(`authFout.${resultaat.fout}`);
-    } catch {
-      setAlgemeneFout('authFout.onbekend');
     }
   }
 
@@ -150,16 +133,14 @@ export default function AanmeldenScherm() {
         />
       </View>
 
-      {resetVerstuurd ? (
+      {/* TODO backend: er is geen endpoint om een wachtwoord opnieuw in te stellen, en geen limiet op foute pogingen. */}
+      {vergeten ? (
         <View accessibilityLiveRegion="polite">
-          <InfoKaart icon={CircleCheck}>{t('aanmelden.vergetenVerstuurd')}</InfoKaart>
+          <InfoKaart icon={Info}>{t('aanmelden.vergetenUitleg')}</InfoKaart>
         </View>
       ) : (
-        <TekstKnop titel={t('aanmelden.vergeten')} onPress={vergeten} uitlijning="rechts" grootte={14} />
+        <TekstKnop titel={t('aanmelden.vergeten')} onPress={() => setVergeten(true)} uitlijning="rechts" grootte={14} />
       )}
-
-      {/* TODO backend: er is nog geen limiet op foute pogingen (geen 429). Tekst blijft staan tot die er is. */}
-      <InfoKaart icon={ShieldCheck}>{t('aanmelden.blokkering')}</InfoKaart>
     </FormulierScherm>
   );
 }

@@ -52,11 +52,10 @@
     "email": "Email address",
     "wachtwoord": "Password",
     "vergeten": "Forgot your password?",
-    "vergetenVerstuurd": "We sent you an email to reset your password.",
-    "blokkering": "After 5 wrong attempts, you wait 15 minutes.",
     "knop": "Log in",
     "geenAccount": "No account yet?",
-    "accountMaken": "Create an account"
+    "accountMaken": "Create an account",
+    "vergetenUitleg": "Resetting your password isn't possible in the app yet."
   },
   "toestemming": {
     "titel": "Your privacy",
@@ -65,15 +64,13 @@
     "bewarenTekst": "Due date, municipality, tasks and appointments",
     "nooitTitel": "What we never store",
     "nooitTekst": "Medical results. Only the buddy who accepts your help request sees your address.",
-    "waarTitel": "Where and for how long",
-    "waarTekst": "On servers in the EU, until 12 months after your due date",
     "voorwaardenVoor": "I accept the",
     "voorwaardenLink": "terms and privacy policy",
     "voorwaardenNa": ".",
     "gegevens": "I agree that my pregnancy data is used for my timeline. You can withdraw this at any time.",
     "herinneringen": "Send me reminders by email.",
     "verplicht": "Required",
-    "optioneel": "Optional · can be changed later",
+    "optioneel": "Optional · can be changed later. The app doesn't send emails yet.",
     "knopUit": "Tick the required boxes",
     "knop": "Agree and continue",
     "stoppenTitel": "Do you want to stop?",
@@ -233,6 +230,8 @@
     "vragenKlaar_other": "{{count}} questions ready to bring",
     "alarm": "Symptoms? Warning signs",
     "alarmUitleg": "When to call right away",
+    "nood": "112 and my contacts",
+    "noodUitleg": "Quickly call the right number",
     "chatbot": "Chatbot: ask PregnancyBuddy",
     "tabs": {
       "buddy": "Buddy",
@@ -251,6 +250,11 @@
       "dagboek": "My diary",
       "info": "Info & blogs",
       "luisteren": "Listen"
+    },
+    "hulp": {
+      "titel": "Need help?",
+      "uitleg": "Choose your buddy: practical help or a midwife for your questions. Free.",
+      "knop": "Ask"
     }
   },
   "tijdlijn": {
@@ -290,17 +294,20 @@
     "klaarTeller": "{{klaar}} of {{totaal}} done",
     "pdf": "PDF",
     "pdfLabel": "Print as PDF",
-    "pdfKlaar": "Your PDF is ready to print.",
+    "pdfKlaar": "Your PDF has been created.",
     "afvinken": "Tick off",
     "verborgen": "Hidden",
     "terugzetten": "Restore",
     "eigenToevoegen": "Add your own task",
     "eigenTaak": "My task",
     "eigenVoorbeeld": "Get the nursery ready",
-    "eigenHulp": "Also appears in your calendar",
+    "eigenHulp": "Only on this phone, not in your calendar",
     "eigenKnop": "Add",
     "eigenToegevoegd": "Task added to your checklist.",
-    "afvinkenFout": "Could not update the task"
+    "afvinkenFout": "Could not update the task",
+    "pdfFout": "Creating or sharing the PDF failed. Try again.",
+    "pdfTitel": "My checklist",
+    "pdfGemaakt": "Made with PregnancyBuddy on {{datum}}"
   },
   "taak": {
     "watDoen": "What do you need to do?",
@@ -312,10 +319,8 @@
     "minutenLabel": "Takes about {{aantal}} minutes",
     "tussenWeken": "between week {{van}} and {{tot}}",
     "inWeek": "in week {{week}}",
-    "herinnering": "Reminder on {{datum}}. Also in your calendar.",
-    "gevalideerd": "Verified info",
+    "herinnering": "Planned for {{datum}}.",
     "bron": "Source:",
-    "nagekeken": "checked by a midwife",
     "melden": "Is this info wrong? Report it",
     "watKlopt": "What is wrong?",
     "reden": {
@@ -330,10 +335,15 @@
     "andereDatum": "Other date",
     "later": "Later",
     "nietVoorMij": "Not for me",
-    "nieuweDeadline": "New deadline: {{datum}}. Your calendar updates.",
-    "laterBevestiging": "We'll remind you in 3 days.",
+    "nieuweDeadline": "New date: {{datum}}.",
+    "laterBevestiging": "This task will be back on Home in 3 days.",
     "verborgenBevestiging": "Hidden. You can restore it in the checklist.",
-    "nietGevonden": "This task does not exist (anymore)."
+    "nietGevonden": "This task does not exist (anymore).",
+    "inAgenda": "Also in your calendar.",
+    "bronTitel": "Where does this info come from?",
+    "kiesDatum": "Choose a new date",
+    "kiesDeze": "Choose this date",
+    "datumFout": "Choose a date from today on."
   },
   "agenda": {
     "titel": "Connect your calendar",
@@ -366,7 +376,7 @@
   },
   "afspraak": {
     "titel": "My appointments",
-    "ondertitel": "They also appear in your calendar, with a reminder",
+    "ondertitel": "Bring your questions too",
     "geen": "No appointments yet.",
     "nieuw": "New appointment",
     "soort": "Type of appointment",
@@ -391,7 +401,7 @@
     "waarVoorbeeld": "Hospital, maternity ward",
     "vragenGaanMee": "Your questions come along automatically.",
     "opslaan": "Save appointment",
-    "opgeslagen": "Appointment saved and added to your calendar.",
+    "opgeslagen": "Appointment saved on this phone.",
     "fout": {
       "datum": "Enter a valid date.",
       "verleden": "This date has already passed.",
@@ -623,6 +633,7 @@
   "contacten": {
     "titel": "My contacts",
     "ondertitel": "These numbers are ready with your warning signs",
+    "ondertitelGeboren": "These numbers are ready next to 112",
     "soort": {
       "vroedvrouw": "Midwife",
       "materniteit": "Maternity ward",
@@ -681,7 +692,7 @@
     "anderFout": "Enter an amount from 1 to 1000 euros.",
     "waarheen": "Where does your gift go?",
     "doel1": "Running and securing the app",
-    "doel2": "Servers and safe storage in the EU",
+    "doel2": "Servers and safe storage",
     "doel3": "Having content checked by midwives",
     "knop": "Donate € {{bedrag}} (simulation)",
     "bedankt": "Thank you! This was a simulation: nothing was paid."
@@ -690,17 +701,13 @@
     "titel": "Privacy and your data",
     "ondertitel": "Short and clear: what we do with your data",
     "wat": "What we keep",
-    "watUitleg": "Your name and email, due date, municipality, tasks and help requests",
+    "watUitleg": "Your name and email, due date, municipality, tasks, help requests and what you fill in under Basic settings",
     "opGsm": "Only on your phone",
-    "opGsmUitleg": "Appointments, questions, contacts, messages and diary. Gone when you sign out",
+    "opGsmUitleg": "Appointments, questions, own tasks, contacts, messages and diary. Gone when you log out",
     "waarom": "Why",
     "waaromUitleg": "To make your timeline and reminders",
     "wie": "Who sees it",
     "wieUitleg": "You, and who you invite. Administrators only what is needed",
-    "hoeLang": "How long",
-    "hoeLangUitleg": "Up to 12 months after your due date",
-    "waar": "Where",
-    "waarUitleg": "On servers in the European Union",
     "rechten": "Your rights",
     "download": "Download my data",
     "downloadTitel": "Download your data?",
@@ -799,5 +806,88 @@
     "pauzeren": "Pause",
     "alle": "All episodes",
     "uitleg": "There are no real episodes yet. This screen shows what it will look like."
+  },
+  "offline": {
+    "banner": "You are offline. See what still works",
+    "titel": "Offline",
+    "uitleg": "You are offline. You see your last saved timeline.",
+    "uitlegVan": "You are offline. You see your last saved timeline from {{moment}}.",
+    "bewaard": "You see your last saved timeline from {{moment}}.",
+    "terugOnline": "You are back online.",
+    "nood": "Emergency number 112",
+    "noodUitleg": "Calling also works without internet",
+    "niet": "Not available offline",
+    "wacht": "Waiting for internet",
+    "vraag": "Ask PregnancyBuddy",
+    "afvinken": "You can check off tasks. We send it once you're online.",
+    "wachtend_one": "{{count}} checked task is waiting for a connection.",
+    "wachtend_other": "{{count}} checked tasks are waiting for a connection."
+  },
+  "geboren": {
+    "rij": "My baby is born",
+    "titel": "Your baby is born!",
+    "proficiat": "Congratulations!",
+    "uitleg": "Confirm the birth and we close your pregnancy tasks.",
+    "datum": "Date of birth",
+    "datumFout": "Enter a valid date, no later than today.",
+    "verandert": "What changes",
+    "stap1": "Pregnancy reminders and week updates stop",
+    "stap2": "Open pregnancy tasks are closed, also in your calendar",
+    "stap3": "Help requests continue",
+    "teRegelen": "To arrange after the birth",
+    "taak": {
+      "aangifte": "Registering the birth",
+      "kraamzorg": "Start maternity care",
+      "kennismaking": "Meeting Kind en Gezin or ONE"
+    },
+    "taakUitleg": {
+      "aangifte": "Within 15 days, at the municipality where your child was born",
+      "kraamzorg": "If you requested it",
+      "kennismaking": "In Brussels you choose: Dutch-speaking or French-speaking"
+    },
+    "opvolging": "Follow-up after the birth: coming soon.",
+    "knop": "Confirm the birth",
+    "klaar": "Congratulations! Your pregnancy tasks are closed.",
+    "ongedaan": "Not born yet? Undo",
+    "ongedaanTitel": "Back to your pregnancy?",
+    "ongedaanUitleg": "Your timeline comes back. Reconnect your calendar in Settings.",
+    "ongedaanKnop": "Undo",
+    "homeUitleg": "Enjoy your little one. Your week updates have stopped."
+  },
+  "basis": {
+    "titel": "Basic settings",
+    "rij": "Basic settings (optional)",
+    "ondertitel": "Optional. Meant for your midwife buddy.",
+    "heb": "Do you have any of these?",
+    "aandoening": {
+      "allergie": "Allergy",
+      "zwangerschapsdiabetes": "Gestational diabetes",
+      "diabetes": "Type 1 or 2 diabetes",
+      "bloeddruk": "High blood pressure",
+      "schildklier": "Thyroid problem",
+      "tweeling": "Twins"
+    },
+    "welke": "Which allergy?",
+    "welkeHulp": "E.g. nuts, gluten, lactose, penicillin",
+    "welkeFout": "Fill in which allergy you have.",
+    "eten": "How do you eat?",
+    "voeding": {
+      "vegetarisch": "Vegetarian",
+      "veganistisch": "Vegan",
+      "halal": "Halal",
+      "lactosevrij": "Lactose-free"
+    },
+    "nietVerplicht": "Not required. The chatbot and the buddies don't use this info.",
+    "akkoordVoor": "I agree to the",
+    "akkoordLink": "privacy settings",
+    "akkoordNa": "for this data. I can always change or delete it.",
+    "akkoordFout": "First tick that you agree.",
+    "privacy": "Stored encrypted. Never visible to buddies or people following via a link. Not linked to eHealth.",
+    "opslaan": "Save",
+    "opgeslagen": "Saved. For now, only you can see this.",
+    "wissen": "Delete all",
+    "wissenTitel": "Delete basic settings?",
+    "wissenUitleg": "We delete your answers right away.",
+    "gewist": "Your answers have been deleted."
   }
 }
