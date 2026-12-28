@@ -10,6 +10,7 @@ import { HomeHeader } from '@/components/home/HomeHeader';
 import { AfspraakKaart, AlarmKaart, SectieKop, TaakKaart } from '@/components/home/HomeKaarten';
 import { RustigeHome } from '@/components/home/RustigeHome';
 import { RingKaart } from '@/components/home/RingKaart';
+import { SnelKnoppen } from '@/components/home/SnelKnoppen';
 import { AppText, Button, Card, Laadfout } from '@/components/ui';
 import { homeVerloop } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
@@ -68,6 +69,7 @@ function HomeZwanger() {
           <SectieKop titel={t('home.volgendeAfspraak')} link={t('home.toevoegen')} onLink={() => router.push('/afspraken')} />
           {afspraak ? <AfspraakKaart afspraak={afspraak} /> : null}
 
+          <SnelKnoppen />
           <AlarmKaart />
         </ScrollView>
       </SafeAreaView>
