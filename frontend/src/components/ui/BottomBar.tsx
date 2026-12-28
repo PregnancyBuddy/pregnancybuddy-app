@@ -1,11 +1,12 @@
 /** Wit paneel onderaan met de hoofdknop en een tekstlink eronder (bv. "Heb je al een account? Aanmelden"). */
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { kleuren, lettertypen } from '@/constants/theme';
 
 import { Button } from './Button';
+import { Tekst } from './Tekst';
 
 type BottomBarProps = {
   knopTitel: string;
@@ -28,9 +29,9 @@ export function BottomBar({ knopTitel, onKnop, knopUit = false, bezig = false, f
     <View style={[styles.paneel, { paddingBottom: Math.max(24, insets.bottom + 8) }]}>
       {boven}
       {fout ? (
-        <Text style={styles.fout} accessibilityLiveRegion="polite" accessibilityRole="alert">
+        <Tekst style={styles.fout} accessibilityLiveRegion="polite" accessibilityRole="alert">
           {fout}
-        </Text>
+        </Tekst>
       ) : null}
       <Button title={knopTitel} onPress={onKnop} variant="dark" size="large" disabled={knopUit} bezig={bezig} />
       {link ? (
@@ -39,9 +40,9 @@ export function BottomBar({ knopTitel, onKnop, knopUit = false, bezig = false, f
           accessibilityRole="link"
           accessibilityLabel={`${link.tekst} ${link.vet}`}
           style={styles.link}>
-          <Text style={styles.linkTekst}>
-            {link.tekst} <Text style={styles.linkVet}>{link.vet}</Text>
-          </Text>
+          <Tekst style={styles.linkTekst}>
+            {link.tekst} <Tekst style={styles.linkVet}>{link.vet}</Tekst>
+          </Tekst>
         </Pressable>
       ) : null}
     </View>

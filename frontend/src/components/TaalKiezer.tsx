@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { afronding, kleuren, lettertypen } from '@/constants/theme';
 import { talen, type Taal } from '@/i18n';
+import { kiesTaal } from '@/i18n/kiesTaal';
 
 // Elke taal in haar eigen taal, zodat iedereen haar eigen taal herkent.
 const taalNamen: Record<Taal, string> = {
@@ -22,7 +23,7 @@ export function TaalKiezer() {
         return (
           <Pressable
             key={taal}
-            onPress={() => i18n.changeLanguage(taal)}
+            onPress={() => kiesTaal(taal)}
             accessibilityRole="button"
             accessibilityLabel={taalNamen[taal]}
             accessibilityState={{ selected: actief }}
