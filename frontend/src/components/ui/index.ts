@@ -10,6 +10,7 @@ export { IcoonKnop } from './IcoonKnop';
 export { InfoKaart } from './InfoKaart';
 export { Keuzechip } from './Keuzechip';
 export { KeuzeKaart } from './KeuzeKaart';
+export { Laadfout } from './Laadfout';
 export { Screen } from './Screen';
 export { TekstKnop } from './TekstKnop';
 export { TextField } from './TextField';

@@ -36,6 +36,7 @@ export type AuthFout =
   | 'nietAangemeld' // 401 met een token: verlopen of ongeldig
   | 'nietActief' // 403
   | 'ongeldig' // 422, met de fouten per veld
+  | 'zwangerschapBestaat' // onboarding: er is al een zwangerschap met een andere datum
   | 'geenVerbinding'
   | 'onbekend';
 
@@ -65,8 +66,8 @@ const VELD_VAN_API: Record<string, [RegistratieVeld, FoutSleutel]> = {
   password: ['wachtwoord', 'wachtwoordKort'],
 };
 
-/** Zet een ApiFout om naar een AuthFout. bij401 = wat een 401 hier betekent. */
-function naarFout(e: unknown, bij401: AuthFout = 'nietAangemeld'): Resultaat<never> {
+/** Zet een ApiFout om naar een AuthFout. bij401 = wat een 401 hier betekent. Ook gebruikt door de andere services. */
+export function naarFout(e: unknown, bij401: AuthFout = 'nietAangemeld'): Resultaat<never> {
   if (!(e instanceof ApiFout)) return { ok: false, fout: 'onbekend' };
   if (e.soort === 'geenVerbinding') return { ok: false, fout: 'geenVerbinding' };
   switch (e.status) {
