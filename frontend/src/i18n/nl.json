@@ -158,6 +158,22 @@
     "fout": "Er ging iets mis. Probeer het opnieuw.",
     "terugNaarAanvragen": "Terug naar aanvragen"
   },
+  "buddyHulp": {
+    "hulpbeurten_one": "hulpbeurt",
+    "hulpbeurten_other": "hulpbeurten",
+    "score": "gemiddelde score",
+    "geenScore": "nog geen score",
+    "gepland": "Gepland",
+    "geplandTitel": "{{soort}} voor {{naam}}",
+    "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
+    "geenGepland": "Je hebt nog geen geplande hulp. Aanvaarde aanvragen komen hier.",
+    "berichtenVolgen": "Berichten met de zwangere vrouw volgen in een volgende stap.",
+    "nieuwsTitel": "Nieuws van je vzw",
+    "nieuwsUitleg": "Oproepen en opleidingen · in de app, geen nummers zichtbaar",
+    "nieuwsVolgt": "Het nieuws van je vzw volgt in een volgende stap.",
+    "reviews": "Reviews",
+    "geenReviews": "Je hebt nog geen reviews."
+  },
   "registreren": {
     "titel": "Account maken",
     "ondertitel": "Het duurt maar 2 minuten.",

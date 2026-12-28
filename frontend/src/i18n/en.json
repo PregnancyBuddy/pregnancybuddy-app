@@ -158,6 +158,22 @@
     "fout": "Something went wrong. Please try again.",
     "terugNaarAanvragen": "Back to requests"
   },
+  "buddyHulp": {
+    "hulpbeurten_one": "time helped",
+    "hulpbeurten_other": "times helped",
+    "score": "average rating",
+    "geenScore": "no rating yet",
+    "gepland": "Planned",
+    "geplandTitel": "{{soort}} for {{naam}}",
+    "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
+    "geenGepland": "You don't have any planned help yet. Accepted requests appear here.",
+    "berichtenVolgen": "Messages with the pregnant woman will be added in a later step.",
+    "nieuwsTitel": "News from your organisation",
+    "nieuwsUitleg": "Calls and training · in the app, no phone numbers shown",
+    "nieuwsVolgt": "News from your organisation will be added in a later step.",
+    "reviews": "Reviews",
+    "geenReviews": "You don't have any reviews yet."
+  },
   "registreren": {
     "titel": "Create an account",
     "ondertitel": "It only takes 2 minutes.",

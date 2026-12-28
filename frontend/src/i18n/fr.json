@@ -158,6 +158,22 @@
     "fout": "Un problème est survenu. Réessaie.",
     "terugNaarAanvragen": "Retour aux demandes"
   },
+  "buddyHulp": {
+    "hulpbeurten_one": "aide",
+    "hulpbeurten_other": "aides",
+    "score": "note moyenne",
+    "geenScore": "pas encore de note",
+    "gepland": "Prévu",
+    "geplandTitel": "{{soort}} pour {{naam}}",
+    "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
+    "geenGepland": "Tu n'as pas encore d'aide prévue. Les demandes acceptées apparaissent ici.",
+    "berichtenVolgen": "Les messages avec la femme enceinte arriveront dans une prochaine étape.",
+    "nieuwsTitel": "Nouvelles de ton asbl",
+    "nieuwsUitleg": "Appels et formations · dans l'app, aucun numéro visible",
+    "nieuwsVolgt": "Les nouvelles de ton asbl arriveront dans une prochaine étape.",
+    "reviews": "Avis",
+    "geenReviews": "Tu n'as pas encore d'avis."
+  },
   "registreren": {
     "titel": "Créer un compte",
     "ondertitel": "Ça ne prend que 2 minutes.",

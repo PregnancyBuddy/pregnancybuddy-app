@@ -15,14 +15,7 @@ import {
   type BuddyActivatie,
   type RegistratieRol,
 } from '@/services/buddy';
-import { vanIso } from '@/utils/datum';
-
-/** Zelfde taalinstelling als de rest van de app voor datums (bv. "26 november", "26 novembre", "26 November"). */
-const DATUM_LOCALE: Record<string, string> = { nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' };
-
-function dagEnMaand(iso: string, taal: string): string {
-  return vanIso(iso).toLocaleDateString(DATUM_LOCALE[taal] ?? 'nl-BE', { day: 'numeric', month: 'long' });
-}
+import { dagEnMaand } from '@/utils/buddyDatum';
 
 const STAP_TITELS = {
   account: 'buddyActivatie.tijdlijn.account',
