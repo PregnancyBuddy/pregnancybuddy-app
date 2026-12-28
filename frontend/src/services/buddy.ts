@@ -2,6 +2,8 @@
 // Deze functies doen geen netwerkverkeer en bewaren niets buiten het geheugen van de app.
 // GDPR: log hier nooit namen, adressen of berichten in de console.
 
+import { naarIso } from '@/utils/datum';
+
 export type HulpSoort = 'boodschappen' | 'poetsen' | 'begeleiding';
 export type AanvraagStatus = 'open' | 'aanvaard';
 export type RegistratieRol = 'vrijwilliger' | 'vroedvrouw';
@@ -58,6 +60,8 @@ export type BuddyRegistratieGegevens = {
 export type ActivatieStap = {
   id: 'account' | 'email' | 'controle' | 'code';
   status: 'klaar' | 'bezig' | 'wacht';
+  /** ISO-datum waarop de stap klaar was, bv. 2026-11-26. Alleen bij stappen die klaar zijn. */
+  datum?: string;
 };
 
 export type BuddyActivatie = {
@@ -175,8 +179,8 @@ let profiel: BuddyProfiel = {
 let activatie: BuddyActivatie = {
   status: 'inControle',
   stappen: [
-    { id: 'account', status: 'klaar' },
-    { id: 'email', status: 'klaar' },
+    { id: 'account', status: 'klaar', datum: '2026-11-26' },
+    { id: 'email', status: 'klaar', datum: '2026-11-26' },
     { id: 'controle', status: 'bezig' },
     { id: 'code', status: 'wacht' },
   ],
@@ -208,11 +212,13 @@ export async function vraagBuddyAccountAan(gegevens: BuddyRegistratieGegevens): 
     hulp: [...gegevens.hulp],
     vrijeDagen: [...gegevens.vrijeDagen],
   };
+  // Een nieuw account is vandaag gemaakt (en in de demo meteen bevestigd).
+  const vandaag = naarIso(new Date());
   activatie = {
     status: 'inControle',
     stappen: [
-      { id: 'account', status: 'klaar' },
-      { id: 'email', status: 'klaar' },
+      { id: 'account', status: 'klaar', datum: vandaag },
+      { id: 'email', status: 'klaar', datum: vandaag },
       { id: 'controle', status: 'bezig' },
       { id: 'code', status: 'wacht' },
     ],
@@ -228,14 +234,11 @@ export async function haalBuddyActivatie(): Promise<BuddyActivatie> {
 export async function activeerBuddyAccount(code: string): Promise<BuddyResultaat<BuddyActivatie>> {
   await wachtEven(300);
   if (code.trim() !== DEMO_ACTIVATIECODE) return { ok: false, fout: 'codeOngeldig' };
+  // Stappen die al klaar waren houden hun datum; de rest is vandaag klaar.
+  const vandaag = naarIso(new Date());
   activatie = {
     status: 'actief',
-    stappen: [
-      { id: 'account', status: 'klaar' },
-      { id: 'email', status: 'klaar' },
-      { id: 'controle', status: 'klaar' },
-      { id: 'code', status: 'klaar' },
-    ],
+    stappen: activatie.stappen.map((stap) => ({ ...stap, status: 'klaar', datum: stap.datum ?? vandaag })),
   };
   return { ok: true, data: kopieerActivatie() };
 }

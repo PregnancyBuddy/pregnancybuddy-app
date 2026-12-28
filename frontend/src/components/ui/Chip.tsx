@@ -45,8 +45,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   aan: {
-    backgroundColor: kleuren.paarsAccent,
-    borderColor: kleuren.paarsAccent,
+    // Donker aubergine zoals in het prototype (buddy-01d en 01e), dezelfde tint als de hoofdknop.
+    backgroundColor: kleuren.paarsDonker,
+    borderColor: kleuren.paarsDonker,
   },
   uit: {
     backgroundColor: kleuren.kaart,

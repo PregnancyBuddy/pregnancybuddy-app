@@ -215,7 +215,7 @@ function AanvragenKaart({
             onPress={() => onKies(aanvraag.id)}
             accessibilityRole="button"
             accessibilityLabel={t('buddyAanvragen.markering', { nummer: index + 1, soort: t(SOORT_TITELS[aanvraag.soort]) })}
-            style={[styles.pinHalo, positie]}>
+            style={[styles.pinHalo, gekozen ? styles.pinHaloGekozen : styles.pinHaloAnder, positie]}>
             <View style={[styles.pin, gekozen && styles.pinGekozen]}>
               <Text style={styles.pinNummer}>{index + 1}</Text>
             </View>
@@ -253,6 +253,7 @@ function KaartAanvraagRij({
             {t('buddyAanvragen.kaartDatum', {
               dag: korteWeekdag(aanvraag.datum, taal),
               datum: dagMaand(aanvraag.datum, taal),
+              van: aanvraag.van,
               afstand: '400 m',
             })}
           </AppText>
@@ -472,7 +473,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 36,
+  },
+  // Elke halo in de kleur van zijn speld, zoals in buddy-03b: paars voor de gekozen, groenblauw voor de andere.
+  pinHaloGekozen: {
     backgroundColor: 'rgba(91,63,160,0.16)',
+  },
+  pinHaloAnder: {
+    backgroundColor: 'rgba(39,159,155,0.18)',
   },
   pin: {
     width: 44,
