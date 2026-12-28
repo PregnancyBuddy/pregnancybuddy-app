@@ -111,6 +111,39 @@
       "onbekend": "Activeren lukte niet. Probeer opnieuw."
     }
   },
+  "buddySchermen": {
+    "tabs": {
+      "aanvragen": "Aanvragen",
+      "mijnHulp": "Mijn hulp",
+      "profiel": "Profiel"
+    },
+    "tijdelijk": "Dit tabblad wordt in een volgende stap gebouwd."
+  },
+  "buddyAanvragen": {
+    "groet": "Hallo {{naam}}",
+    "erkend": "Erkend door vzw",
+    "titel": "Open aanvragen",
+    "aantal": "{{gemeente}} · {{count}} aanvragen",
+    "lijst": "Lijst",
+    "kaart": "Kaart",
+    "geenAanvragen": "Er zijn nu geen open aanvragen in je buurt.",
+    "detailVolgt": "Het detail van deze aanvraag volgt in de volgende stap.",
+    "bekijken": "Bekijken",
+    "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
+    "kaartDatum": "{{dag}} {{datum}} · ca. {{afstand}}",
+    "zones": "Zones bij benadering · geen adressen",
+    "markering": "Aanvraag {{nummer}}: {{soort}}",
+    "soort": {
+      "boodschappen": "Boodschappen",
+      "poetsen": "Poetsen",
+      "begeleiding": "Begeleiding naar afspraak"
+    },
+    "trimester": {
+      "een": "1ste trimester",
+      "twee": "2de trimester",
+      "drie": "3de trimester"
+    }
+  },
   "registreren": {
     "titel": "Account maken",
     "ondertitel": "Het duurt maar 2 minuten.",

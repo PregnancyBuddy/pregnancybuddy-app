@@ -111,6 +111,39 @@
       "onbekend": "L'activation a échoué. Réessaie."
     }
   },
+  "buddySchermen": {
+    "tabs": {
+      "aanvragen": "Demandes",
+      "mijnHulp": "Mon aide",
+      "profiel": "Profil"
+    },
+    "tijdelijk": "Cet onglet sera créé dans une prochaine étape."
+  },
+  "buddyAanvragen": {
+    "groet": "Bonjour {{naam}}",
+    "erkend": "Reconnu par l'asbl",
+    "titel": "Demandes ouvertes",
+    "aantal": "{{gemeente}} · {{count}} demandes",
+    "lijst": "Liste",
+    "kaart": "Carte",
+    "geenAanvragen": "Il n'y a pas de demande ouverte dans ton quartier pour le moment.",
+    "detailVolgt": "Le détail de cette demande sera ajouté à l'étape suivante.",
+    "bekijken": "Voir",
+    "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
+    "kaartDatum": "{{dag}} {{datum}} · env. {{afstand}}",
+    "zones": "Zones approximatives · pas d'adresses",
+    "markering": "Demande {{nummer}} : {{soort}}",
+    "soort": {
+      "boodschappen": "Courses",
+      "poetsen": "Ménage",
+      "begeleiding": "Accompagnement à un rendez-vous"
+    },
+    "trimester": {
+      "een": "1er trimestre",
+      "twee": "2e trimestre",
+      "drie": "3e trimestre"
+    }
+  },
   "registreren": {
     "titel": "Créer un compte",
     "ondertitel": "Ça ne prend que 2 minutes.",

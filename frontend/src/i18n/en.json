@@ -111,6 +111,39 @@
       "onbekend": "Activation failed. Please try again."
     }
   },
+  "buddySchermen": {
+    "tabs": {
+      "aanvragen": "Requests",
+      "mijnHulp": "My help",
+      "profiel": "Profile"
+    },
+    "tijdelijk": "This tab will be built in a later step."
+  },
+  "buddyAanvragen": {
+    "groet": "Hello {{naam}}",
+    "erkend": "Recognised by organisation",
+    "titel": "Open requests",
+    "aantal": "{{gemeente}} · {{count}} requests",
+    "lijst": "List",
+    "kaart": "Map",
+    "geenAanvragen": "There are no open requests in your neighbourhood right now.",
+    "detailVolgt": "Request details will be added in the next step.",
+    "bekijken": "View",
+    "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
+    "kaartDatum": "{{dag}} {{datum}} · approx. {{afstand}}",
+    "zones": "Approximate zones · no addresses",
+    "markering": "Request {{nummer}}: {{soort}}",
+    "soort": {
+      "boodschappen": "Groceries",
+      "poetsen": "Cleaning",
+      "begeleiding": "Accompany to an appointment"
+    },
+    "trimester": {
+      "een": "1st trimester",
+      "twee": "2nd trimester",
+      "drie": "3rd trimester"
+    }
+  },
   "registreren": {
     "titel": "Create an account",
     "ondertitel": "It only takes 2 minutes.",

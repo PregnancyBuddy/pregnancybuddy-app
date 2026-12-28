@@ -193,6 +193,11 @@ function kopieerActivatie(): BuddyActivatie {
   return { ...activatie, stappen: activatie.stappen.map((stap) => ({ ...stap })) };
 }
 
+/** Demo-activatie leeft alleen zolang deze app-sessie actief is. */
+export function isBuddyGeactiveerd(): boolean {
+  return activatie.status === 'actief';
+}
+
 export async function vraagBuddyAccountAan(gegevens: BuddyRegistratieGegevens): Promise<BuddyResultaat<BuddyActivatie>> {
   await wachtEven(500);
   profiel = {
