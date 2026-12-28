@@ -29,6 +29,7 @@ export function Keuzechip({ label, gekozen, onPress, kleur = 'paars' }: Keuzechi
 const styles = StyleSheet.create({
   chip: {
     minHeight: knopHoogte,
+    paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1,
@@ -38,6 +39,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tekst: {
+    textAlign: 'center',
     fontFamily: lettertypen.tekstHalfvet,
     fontSize: 13,
     color: kleuren.aubergine,

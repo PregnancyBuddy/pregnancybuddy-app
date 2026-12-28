@@ -223,6 +223,8 @@ const styles = StyleSheet.create({
   },
   eigenKnop: {
     minHeight: 52,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -233,6 +235,8 @@ const styles = StyleSheet.create({
     borderColor: kleuren.grijsLicht,
   },
   eigenKnopTekst: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: lettertypen.tekstVet,
     fontSize: 14,
     color: kleuren.paarsAccent,

@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   linkTekst: {
+    flexShrink: 1,
     fontFamily: lettertypen.tekstHalfvet,
     fontSize: 14,
     color: kleuren.tekstGrijs,
@@ -86,6 +87,7 @@ const styles = StyleSheet.create({
   reden: {
     minHeight: 44,
     justifyContent: 'center',
+    paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 14,
     borderWidth: 1,
