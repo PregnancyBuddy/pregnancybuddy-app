@@ -2,10 +2,10 @@
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Bevestiging } from '@/components/ui';
+import { Bevestiging, Tekst } from '@/components/ui';
 import { kleuren, lettertypen, schaduwen, zwangerKleuren } from '@/constants/theme';
 import type { Taak } from '@/data/taken';
 import { useTijdlijn } from '@/hooks/useTijdlijn';
@@ -57,7 +57,7 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
           accessibilityRole="button"
           accessibilityState={{ checked: true }}
           style={styles.afgevinkt}>
-          <Text style={styles.afgevinktTekst}>{t('taak.afgevinkt')}</Text>
+          <Tekst style={styles.afgevinktTekst}>{t('taak.afgevinkt')}</Tekst>
         </Pressable>
       ) : (
         <Pressable
@@ -65,7 +65,7 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
           accessibilityRole="button"
           style={({ pressed }) => [styles.afvinken, pressed && styles.ingedrukt]}>
           <Check color={kleuren.kaart} size={20} strokeWidth={2.6} />
-          <Text style={styles.afvinkenTekst}>{t('taak.afvinken')}</Text>
+          <Tekst style={styles.afvinkenTekst}>{t('taak.afvinken')}</Tekst>
         </Pressable>
       )}
 
@@ -81,7 +81,7 @@ export function TaakActies({ taak, herinnering }: TaakActiesProps) {
               onPress={() => doe(k.actie)}
               accessibilityRole="button"
               style={({ pressed }) => [styles.kleineKnop, pressed && styles.ingedrukt]}>
-              <Text style={styles.kleineKnopTekst}>{k.label}</Text>
+              <Tekst style={styles.kleineKnopTekst}>{k.label}</Tekst>
             </Pressable>
           ))}
         </View>

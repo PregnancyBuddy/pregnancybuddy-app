@@ -3,11 +3,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft, Clock } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WelkomDoodles } from '@/components/WelkomDoodles';
 import { afronding, headerVerloop, kleuren, knopHoogte, lettertypen } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 type GradientHeaderProps = {
   title: string;
@@ -83,25 +85,25 @@ export function GradientHeader({
               <View key={i} style={[styles.balkje, i < stap && styles.balkjeGedaan]} />
             ))}
           </View>
-          <Text style={styles.stapTekst}>{stapTekst ?? t('algemeen.stap', { stap, totaal })}</Text>
+          <Tekst style={styles.stapTekst}>{stapTekst ?? t('algemeen.stap', { stap, totaal })}</Tekst>
         </View>
       ) : null}
 
       {label ? (
         <View style={styles.label}>
           <Clock color={kleuren.kaart} size={14} strokeWidth={2.2} />
-          <Text style={styles.labelTekst}>{label}</Text>
+          <Tekst style={styles.labelTekst}>{label}</Tekst>
         </View>
       ) : null}
 
-      <Text
+      <Tekst
         style={[styles.titel, compact && styles.titelCompact]}
         accessibilityRole="header"
         // De titel is al groot: zo breekt een lang woord als "Zwangerschap" niet midden in.
         maxFontSizeMultiplier={1.3}>
         {title}
-      </Text>
-      {subtitle ? <Text style={[styles.ondertitel, compact && styles.ondertitelCompact]}>{subtitle}</Text> : null}
+      </Tekst>
+      {subtitle ? <Tekst style={[styles.ondertitel, compact && styles.ondertitelCompact]}>{subtitle}</Tekst> : null}
     </LinearGradient>
   );
 }

@@ -2,9 +2,9 @@
 import { Calendar, Clock, MapPin } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Bevestiging, BottomBar, Card, FormulierScherm, GradientHeader, Keuzechip, TextField } from '@/components/ui';
+import { Bevestiging, BottomBar, Card, FormulierScherm, GradientHeader, Keuzechip, Tekst, TextField } from '@/components/ui';
 import { kleuren, lettertypen, tijdlijnKleuren } from '@/constants/theme';
 import { SOORTEN, type Afspraak, type Soort } from '@/data/afspraken';
 import { useTerug } from '@/hooks/useTerug';
@@ -71,18 +71,18 @@ export default function AfsprakenScherm() {
         />
       }>
       <Card style={styles.lijst}>
-        {komend.length === 0 ? <Text style={styles.meta}>{t('afspraak.geen')}</Text> : null}
+        {komend.length === 0 ? <Tekst style={styles.meta}>{t('afspraak.geen')}</Tekst> : null}
         {komend.map((a, i) => (
           <AfspraakRij key={a.id} afspraak={a} laatste={i === komend.length - 1} />
         ))}
       </Card>
 
-      <Text style={styles.kop} accessibilityRole="header">
+      <Tekst style={styles.kop} accessibilityRole="header">
         {t('afspraak.nieuw')}
-      </Text>
+      </Tekst>
 
       <View style={styles.veld}>
-        <Text style={styles.label}>{t('afspraak.soort')}</Text>
+        <Tekst style={styles.label}>{t('afspraak.soort')}</Tekst>
         <View style={styles.chips}>
           {SOORTEN.map((s) => (
             <Keuzechip
@@ -132,7 +132,7 @@ export default function AfsprakenScherm() {
         maxLength={80}
       />
 
-      <Text style={styles.meta}>{t('afspraak.vragenGaanMee')}</Text>
+      <Tekst style={styles.meta}>{t('afspraak.vragenGaanMee')}</Tekst>
     </FormulierScherm>
   );
 }
@@ -158,12 +158,12 @@ function AfspraakRij({ afspraak, laatste }: { afspraak: Afspraak; laatste: boole
       accessible
       accessibilityLabel={`${dag} ${maand}. ${titel}. ${meta}`}>
       <View style={styles.datumVak}>
-        <Text style={styles.maand}>{maand}</Text>
-        <Text style={styles.dag}>{dag}</Text>
+        <Tekst style={styles.maand}>{maand}</Tekst>
+        <Tekst style={styles.dag}>{dag}</Tekst>
       </View>
       <View style={styles.afspraakTekst}>
-        <Text style={styles.titel}>{titel}</Text>
-        <Text style={styles.meta}>{meta}</Text>
+        <Tekst style={styles.titel}>{titel}</Tekst>
+        <Tekst style={styles.meta}>{meta}</Tekst>
       </View>
     </View>
   );

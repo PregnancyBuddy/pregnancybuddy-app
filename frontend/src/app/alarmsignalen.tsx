@@ -1,28 +1,28 @@
 /** Scherm V07 Alarmsignalen: bij welke klachten je meteen belt, met knoppen voor 112 en je zorgverleners. */
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Phone, TriangleAlert, X } from 'lucide-react-native';
+import { Phone, Plus, TriangleAlert, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Tekst, useGroteTekst } from '@/components/ui';
 import { alarmVerloop, kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
-import { nepContacten, NOODNUMMER } from '@/data/contacten';
+import { CONTACT_SOORTEN, NOODNUMMER } from '@/data/contacten';
+import { useLokaal } from '@/hooks/useLokaal';
 import { useTerug } from '@/hooks/useTerug';
-
-/** Tot 2x zo groot als normaal: groter past "department" niet meer op één regel van een klein scherm. */
-const MAX_TEKST = 2;
 
 const SIGNALEN = ['bloed', 'buikpijn', 'leven', 'vruchtwater', 'weeen', 'hoofdpijn', 'koorts'] as const;
 
 export default function AlarmScherm() {
   const { t } = useTranslation();
   const sluit = useTerug('/home');
-  const contacten = nepContacten();
+  const [contacten] = useLokaal('contacten');
   // Klein scherm of grote systeemtekst: dan staat enkel 112 vast onderaan en scrollen de andere knoppen mee.
   // Anders neemt het paneel het hele scherm in en zie je de alarmsignalen niet meer.
-  const { height, fontScale } = useWindowDimensions();
-  const contactenScrollen = height < 600 || fontScale > 1.3;
+  const { height } = useWindowDimensions();
+  const groteTekst = useGroteTekst();
+  const contactenScrollen = height < 700 || groteTekst;
 
   /** Opent de telefoon-app met het nummer. Lukt dat niet (bv. op een tablet), dan tonen we het nummer. */
   function bel(nummer: string) {
@@ -32,24 +32,26 @@ export default function AlarmScherm() {
   const contactKnoppen = (
     <>
       <View style={styles.raster}>
-        {contacten.map((c) => {
-          const wie = t(`alarm.contact.${c.soort}`);
+        {CONTACT_SOORTEN.map((soort) => {
+          const wie = t(`contacten.soort.${soort}`);
+          const telefoon = contacten[soort]?.telefoon;
           return (
             <Pressable
-              key={c.soort}
-              onPress={() => bel(c.telefoon)}
+              key={soort}
+              onPress={() => (telefoon ? bel(telefoon.replace(/[^+\d]/g, '')) : router.push('/contacten'))}
               accessibilityRole="button"
-              accessibilityLabel={t('alarm.belLabel', { wie: wie.toLowerCase() })}
+              accessibilityLabel={telefoon ? t('alarm.belLabel', { wie: wie.toLowerCase() }) : t('alarm.nummerToevoegenLabel', { wie })}
               style={({ pressed }) => [styles.contact, pressed && styles.ingedrukt]}>
-              <Phone color={kleuren.paarsAccent} size={18} />
-              <Text style={styles.contactTekst} maxFontSizeMultiplier={MAX_TEKST}>{wie}</Text>
+              {telefoon ? <Phone color={kleuren.paarsAccent} size={18} /> : <Plus color={kleuren.paarsAccent} size={18} />}
+              <Tekst style={styles.contactTekst}>{wie}</Tekst>
+              {telefoon ? null : <Tekst style={styles.toevoegen}>{t('alarm.nummerToevoegen')}</Tekst>}
             </Pressable>
           );
         })}
       </View>
 
       <Pressable onPress={() => router.push('/contacten')} accessibilityRole="link" style={styles.link}>
-        <Text style={styles.linkTekst}>{t('alarm.contacten')}</Text>
+        <Tekst style={styles.linkTekst}>{t('alarm.contacten')}</Tekst>
       </Pressable>
     </>
   );
@@ -70,20 +72,20 @@ export default function AlarmScherm() {
             ) : null}
           </View>
 
-          <Text style={styles.titel} accessibilityRole="header">
+          <Tekst style={styles.titel} accessibilityRole="header">
             {t('alarm.titel')}
-          </Text>
+          </Tekst>
 
           <View>
             {SIGNALEN.map((s) => (
               <View key={s} style={styles.signaal}>
                 <TriangleAlert color={zwangerKleuren.alarmTekst} size={18} />
-                <Text style={styles.signaalTekst}>{t(`alarm.signalen.${s}`)}</Text>
+                <Tekst style={styles.signaalTekst}>{t(`alarm.signalen.${s}`)}</Tekst>
               </View>
             ))}
           </View>
 
-          <Text style={styles.twijfel}>{t('alarm.twijfel')}</Text>
+          <Tekst style={styles.twijfel}>{t('alarm.twijfel')}</Tekst>
           {contactenScrollen ? contactKnoppen : null}
         </ScrollView>
 
@@ -93,7 +95,7 @@ export default function AlarmScherm() {
             accessibilityRole="button"
             style={({ pressed }) => [styles.knop112, pressed && styles.ingedrukt]}>
             <Phone color={kleuren.kaart} size={20} style={styles.knop112Icoon} />
-            <Text style={styles.knop112Tekst} maxFontSizeMultiplier={MAX_TEKST}>{t('alarm.bel112')}</Text>
+            <Tekst style={styles.knop112Tekst}>{t('alarm.bel112')}</Tekst>
           </Pressable>
 
           {contactenScrollen ? null : contactKnoppen}
@@ -195,10 +197,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  // Drie naast elkaar; past een naam niet, dan gaat de knop naar de volgende regel.
+  // Twee naast elkaar; past een naam niet, dan gaat de knop naar de volgende regel.
   contact: {
     flexGrow: 1,
-    minWidth: '30%',
+    minWidth: '45%',
     maxWidth: '100%',
     minHeight: 64,
     paddingVertical: 8,
@@ -215,6 +217,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: 'center',
     color: kleuren.paarsAccent,
+  },
+  toevoegen: {
+    fontFamily: lettertypen.tekst,
+    fontSize: 12,
+    textAlign: 'center',
+    color: kleuren.tekstGrijs,
   },
   link: {
     minHeight: 44,

@@ -4,11 +4,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { Bell, CircleHelp, Clock, Plus, ShieldCheck } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { MeldFout } from '@/components/taak/MeldFout';
 import { TaakActies } from '@/components/taak/TaakActies';
-import { AppText, Bevestiging, Card, GradientHeader } from '@/components/ui';
+import { AppText, Bevestiging, Card, GradientHeader, Tekst } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen, tijdlijnKleuren, zwangerKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useTerug } from '@/hooks/useTerug';
@@ -75,15 +75,15 @@ export default function TaakScherm() {
 
         {taak.stappen.length > 0 ? (
           <Card style={styles.kaart}>
-            <Text style={styles.kaartTitel} accessibilityRole="header">
+            <Tekst style={styles.kaartTitel} accessibilityRole="header">
               {t('taak.watDoen')}
-            </Text>
+            </Tekst>
             {taak.stappen.map((stap, i) => (
               <View key={i} style={styles.stap}>
                 <View style={styles.stapNummer} accessible={false}>
-                  <Text style={styles.stapNummerTekst}>{i + 1}</Text>
+                  <Tekst style={styles.stapNummerTekst}>{i + 1}</Tekst>
                 </View>
-                <Text style={styles.stapTekst}>{stap[taal]}</Text>
+                <Tekst style={styles.stapTekst}>{stap[taal]}</Tekst>
               </View>
             ))}
           </Card>
@@ -91,32 +91,32 @@ export default function TaakScherm() {
 
         {taak.waarom ? (
           <Card style={styles.kaart}>
-            <Text style={styles.kaartTitel} accessibilityRole="header">
+            <Tekst style={styles.kaartTitel} accessibilityRole="header">
               {t('taak.waarom')}
-            </Text>
-            <Text style={styles.uitleg}>{taak.waarom[taal]}</Text>
+            </Tekst>
+            <Tekst style={styles.uitleg}>{taak.waarom[taal]}</Tekst>
           </Card>
         ) : null}
 
         {taak.vragen.length > 0 ? (
           <Card style={styles.kaart}>
             <View style={styles.kaartKop}>
-              <Text style={styles.kaartTitel} accessibilityRole="header">
+              <Tekst style={styles.kaartTitel} accessibilityRole="header">
                 {t('taak.vragen')}
-              </Text>
+              </Tekst>
               <CircleHelp color={kleuren.paarsAccent} size={20} />
             </View>
             {taak.vragen.map((vraag, i) => (
-              <Text key={i} style={styles.uitleg}>
+              <Tekst key={i} style={styles.uitleg}>
                 {`•  ${vraag[taal]}`}
-              </Text>
+              </Tekst>
             ))}
             {vragenToegevoegd ? (
               <Bevestiging tekst={t('taak.vragenToegevoegd')} />
             ) : (
               <Pressable onPress={voegVragenToeAanLijst} accessibilityRole="button" style={styles.link}>
                 <Plus color={kleuren.paarsAccent} size={16} />
-                <Text style={styles.linkTekst}>{t('taak.vragenToevoegen')}</Text>
+                <Tekst style={styles.linkTekst}>{t('taak.vragenToevoegen')}</Tekst>
               </Pressable>
             )}
           </Card>
@@ -125,7 +125,7 @@ export default function TaakScherm() {
         {herinnering ? (
           <View style={styles.herinnering}>
             <Bell color={kleuren.paarsAccent} size={18} />
-            <Text style={styles.herinneringTekst}>{t('taak.herinnering', { datum: langeDatum(herinnering, taal) })}</Text>
+            <Tekst style={styles.herinneringTekst}>{t('taak.herinnering', { datum: langeDatum(herinnering, taal) })}</Tekst>
           </View>
         ) : null}
 
@@ -133,17 +133,17 @@ export default function TaakScherm() {
           <View style={styles.gevalideerd}>
             <ShieldCheck color={zwangerKleuren.groenblauwDonker} size={20} />
             <View style={styles.gevalideerdTekst}>
-              <Text style={styles.gevalideerdTitel}>{t('taak.gevalideerd')}</Text>
-              <Text style={styles.bron}>
+              <Tekst style={styles.gevalideerdTitel}>{t('taak.gevalideerd')}</Tekst>
+              <Tekst style={styles.bron}>
                 {`${t('taak.bron')} `}
-                <Text
+                <Tekst
                   style={styles.bronLink}
                   accessibilityRole="link"
                   onPress={() => taak.bron && Linking.openURL(taak.bron.url)}>
                   {taak.bron.naam}
-                </Text>
+                </Tekst>
                 {` · ${t('taak.nagekeken')}`}
-              </Text>
+              </Tekst>
             </View>
           </View>
         ) : null}
@@ -170,7 +170,7 @@ function Chip({ achtergrond, kleur, icoon, label, children }: ChipProps) {
   return (
     <View style={[styles.chip, { backgroundColor: achtergrond }]} accessible accessibilityLabel={label}>
       {icoon}
-      <Text style={[styles.chipTekst, { color: kleur }]}>{children}</Text>
+      <Tekst style={[styles.chipTekst, { color: kleur }]}>{children}</Tekst>
     </View>
   );
 }
@@ -218,8 +218,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   kaartTitel: {
+    flexShrink: 1,
     fontFamily: lettertypen.tekstVet,
     fontSize: 16,
     color: kleuren.aubergine,
@@ -257,6 +259,7 @@ const styles = StyleSheet.create({
   },
   link: {
     minHeight: 44,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

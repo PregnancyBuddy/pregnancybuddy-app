@@ -1,9 +1,11 @@
 /** Lila kaartje met een icoon links en een korte uitleg rechts. */
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { kleuren, lettertypen } from '@/constants/theme';
+
+import { Tekst } from './Tekst';
 
 type InfoKaartProps = {
   icon: LucideIcon;
@@ -15,14 +17,14 @@ export function InfoKaart({ icon: Icoon, children }: InfoKaartProps) {
   return (
     <View style={styles.kaart}>
       <Icoon color={kleuren.paarsAccent} size={20} />
-      <Text style={styles.tekst}>{children}</Text>
+      <Tekst style={styles.tekst}>{children}</Tekst>
     </View>
   );
 }
 
 /** Vet stukje tekst binnen een InfoKaart. */
 function Vet({ children }: { children: ReactNode }) {
-  return <Text style={styles.vet}>{children}</Text>;
+  return <Tekst style={styles.vet}>{children}</Tekst>;
 }
 InfoKaart.Vet = Vet;
 
