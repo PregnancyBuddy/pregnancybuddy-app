@@ -139,7 +139,11 @@ def get_follow_view(token: str, db: Session = Depends(get_db)) -> FollowView:
         tasks = (
             db.query(UserTask)
             .options(joinedload(UserTask.task_rule))
-            .filter(UserTask.pregnancy_id == link.pregnancy_id, UserTask.done.is_(False))
+            .filter(
+                UserTask.pregnancy_id == link.pregnancy_id,
+                UserTask.done.is_(False),
+                UserTask.hidden.is_(False),  # "not for me"
+            )
             .order_by(UserTask.deadline)
             .all()
         )

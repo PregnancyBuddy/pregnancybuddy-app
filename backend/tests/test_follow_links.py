@@ -155,3 +155,12 @@ def test_view_never_shows_health_dates(pregnancy_id):
     assert "due_date" not in text
     assert "last_period" not in text
     assert (date.today() + timedelta(days=179)).isoformat() not in text  # the due date itself
+
+
+def test_view_does_not_show_hidden_tasks(pregnancy_id):
+    link = create_link(pregnancy_id, show_timeline=False, show_planning=True)
+    with SessionLocal() as db:
+        db.query(UserTask).filter_by(pregnancy_id=pregnancy_id).update({"hidden": True})
+        db.commit()
+
+    assert client.get(follow_path(link["url"])).json()["tasks"] == []

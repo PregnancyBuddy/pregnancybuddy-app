@@ -3,6 +3,7 @@
 Rule (decided by Ismael, 14/12): the first reminder comes 7 days before the deadline.
 If the task is still not done, a new reminder comes every day until the deadline.
 Once the task is done, the reminders stop. Nothing is sent after the deadline.
+A hidden task ("not for me") gets no reminders; a postponed task ("later") gets none before snoozed_until.
 
 Two layers, like app/tasks.py:
 - reminder_due(): pure logic, no database (easy to test);
@@ -11,6 +12,7 @@ Sending them to the phones with Expo Push comes later, when the frontend is read
 """
 from datetime import date, timedelta
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models import Device, Notification, Pregnancy, UserTask
@@ -42,6 +44,8 @@ def plan_reminders(db: Session, today: date | None = None) -> list[Notification]
         .join(Pregnancy, UserTask.pregnancy_id == Pregnancy.id)
         .filter(
             UserTask.done.is_(False),
+            UserTask.hidden.is_(False),
+            or_(UserTask.snoozed_until.is_(None), UserTask.snoozed_until <= today),
             UserTask.deadline >= today,
             UserTask.deadline <= today + timedelta(days=REMINDER_DAYS_BEFORE),
             Pregnancy.status == "active",

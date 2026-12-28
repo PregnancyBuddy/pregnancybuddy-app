@@ -75,7 +75,11 @@ def get_calendar_feed(token: str, db: Session = Depends(get_db)) -> Response:
     tasks = (
         db.query(UserTask)
         .options(joinedload(UserTask.task_rule))
-        .filter(UserTask.user_id == feed.user_id, UserTask.done.is_(False))
+        .filter(
+            UserTask.user_id == feed.user_id,
+            UserTask.done.is_(False),
+            UserTask.hidden.is_(False),  # "not for me"
+        )
         .order_by(UserTask.deadline)
         .all()
     )

@@ -117,3 +117,29 @@ def test_plan_again_the_next_day(db):
     assert task.id in planned_task_ids(plan_reminders(db, TODAY + timedelta(days=1)))
     count = db.query(Notification).filter_by(user_task_id=task.id).count()
     assert count == 2  # one reminder per day
+
+
+# --- Hidden and postponed tasks ------------------------------------------------------------
+
+
+def test_new_task_is_not_hidden_or_postponed(db):
+    task = add_user_with_task(db, deadline=TODAY + timedelta(days=5))
+    db.refresh(task)
+    assert task.hidden is False
+    assert task.snoozed_until is None
+
+
+def test_plan_skips_hidden_task(db):
+    task = add_user_with_task(db, deadline=TODAY + timedelta(days=5))
+    task.hidden = True
+    db.flush()
+    assert task.id not in planned_task_ids(plan_reminders(db, TODAY))
+
+
+def test_plan_waits_until_the_postponed_day(db):
+    task = add_user_with_task(db, deadline=TODAY + timedelta(days=5))
+    task.snoozed_until = TODAY + timedelta(days=3)
+    db.flush()
+
+    assert task.id not in planned_task_ids(plan_reminders(db, TODAY + timedelta(days=2)))
+    assert task.id in planned_task_ids(plan_reminders(db, TODAY + timedelta(days=3)))

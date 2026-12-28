@@ -162,6 +162,10 @@ class UserTask(Base):
     deadline: Mapped[date] = mapped_column(Date)
     done: Mapped[bool] = mapped_column(Boolean, default=False)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # "Not for me": no reminders, not in the calendar feed or the follow link. She can put it back.
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # "Later": no reminders before this day. Empty = not postponed. ("Other date" changes deadline.)
+    snoozed_until: Mapped[date | None] = mapped_column(Date)
 
     user: Mapped["User"] = relationship(back_populates="tasks")
     pregnancy: Mapped["Pregnancy"] = relationship(back_populates="tasks")
