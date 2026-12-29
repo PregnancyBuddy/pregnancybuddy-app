@@ -1,8 +1,10 @@
 /** Tijdelijke buddyservice met nepdata. Vervang de mockfuncties later door backendaanroepen. */
-// Deze functies doen geen netwerkverkeer en bewaren niets buiten het geheugen van de app.
+// Deze functies doen geen netwerkverkeer. Per account blijft de nepdata op de gsm bewaard ('nepBuddies' in opslag.ts).
 // GDPR: log hier nooit namen, adressen of berichten in de console.
 
-import { naarIso } from '@/utils/datum';
+import { naarIso, plusDagen, vandaag } from '@/utils/datum';
+
+import { lees, zet } from './opslag';
 
 export type HulpSoort = 'boodschappen' | 'poetsen' | 'begeleiding';
 export type AanvraagStatus = 'open' | 'aanvaard';
@@ -86,12 +88,25 @@ export const DEMO_ACTIVATIECODE = '123456';
 /** De vijf stappen van het registratieformulier. */
 export const BUDDY_REGISTRATIE_STAPPEN = ['rol', 'overJou', 'gemeente', 'hulp', 'beschikbaarheid'] as const;
 
-const aanvragen: Aanvraag[] = [
+/** Wat we per buddy onthouden. Open aanvragen staan er niet bij: hun datum schuift elke dag mee. */
+export type NepBuddy = {
+  activatie: BuddyActivatie;
+  profiel: BuddyProfiel;
+  gedragscodeAanvaard: boolean;
+  /** Aanvragen die deze buddy zelf aanvaardde. */
+  aanvaard: Aanvraag[];
+  berichten: Record<string, Bericht[]>;
+};
+
+/** Datum zoveel dagen na vandaag, zodat de nepaanvragen nooit in het verleden liggen. */
+const overDagen = (dagen: number) => naarIso(plusDagen(vandaag(), dagen));
+
+const nepAanvragen = (): Aanvraag[] => [
   {
     id: '1',
     soort: 'boodschappen',
     trimester: 2,
-    datum: '2026-12-10',
+    datum: overDagen(3),
     van: '14:00',
     tot: '16:00',
     gemeente: 'Anderlecht',
@@ -102,7 +117,7 @@ const aanvragen: Aanvraag[] = [
     id: '2',
     soort: 'begeleiding',
     trimester: 3,
-    datum: '2026-12-14',
+    datum: overDagen(6),
     van: '09:30',
     tot: '11:30',
     gemeente: 'Elsene',
@@ -113,7 +128,7 @@ const aanvragen: Aanvraag[] = [
     id: '3',
     soort: 'poetsen',
     trimester: 3,
-    datum: '2026-12-19',
+    datum: overDagen(10),
     van: '10:00',
     tot: '12:00',
     gemeente: 'Anderlecht',
@@ -122,12 +137,13 @@ const aanvragen: Aanvraag[] = [
   },
 ];
 
-const mijnAanvragen: Aanvraag[] = [
+/** Eén geplande hulp als voorbeeld, voor elke buddy. */
+const voorbeeldHulp = (): Aanvraag[] => [
   {
     id: '4',
     soort: 'boodschappen',
     trimester: 2,
-    datum: '2026-12-10',
+    datum: overDagen(2),
     van: '14:00',
     tot: '16:00',
     gemeente: 'Anderlecht',
@@ -137,9 +153,9 @@ const mijnAanvragen: Aanvraag[] = [
   },
 ];
 
-const berichten: Record<string, Bericht[]> = {
+const voorbeeldBerichten: Record<string, Bericht[]> = {
   '4': [
-    { id: 'b1', vanMij: true, tekst: 'Hallo Sarah! Ik kom donderdag om 14:00. Welke winkel?' },
+    { id: 'b1', vanMij: true, tekst: 'Hallo Sarah! Ik kom om 14:00. Welke winkel?' },
     { id: 'b2', vanMij: false, tekst: 'Dag Youssef, de supermarkt op de hoek. Ik stuur je straks het lijstje.' },
   ],
 };
@@ -167,7 +183,7 @@ const vzwNieuws: VzwNieuws[] = [
   },
 ];
 
-let profiel: BuddyProfiel = {
+const voorbeeldProfiel: BuddyProfiel = {
   voornaam: 'Youssef',
   gemeente: 'Anderlecht',
   vzw: 'Partner-vzw A',
@@ -176,128 +192,134 @@ let profiel: BuddyProfiel = {
   vrijeDagen: [0, 3, 5],
 };
 
-/** Startstand van de demo-activatie; ook gebruikt na het (nep-)verwijderen van het account. */
-function startActivatie(): BuddyActivatie {
+/** Dit testaccount (zie auth.ts) is al erkend: het komt na het aanmelden meteen bij de aanvragen. */
+const ERKEND_TESTACCOUNT = 'nep-buddy';
+
+function startStand(id: string): NepBuddy {
+  const erkend = id === ERKEND_TESTACCOUNT;
   return {
-    status: 'inControle',
-    stappen: [
-      { id: 'account', status: 'klaar', datum: '2026-11-26' },
-      { id: 'email', status: 'klaar', datum: '2026-11-26' },
-      { id: 'controle', status: 'bezig' },
-      { id: 'code', status: 'wacht' },
-    ],
+    activatie: {
+      status: erkend ? 'actief' : 'inControle',
+      stappen: [
+        { id: 'account', status: 'klaar', datum: '2026-11-26' },
+        { id: 'email', status: 'klaar', datum: '2026-11-26' },
+        { id: 'controle', status: erkend ? 'klaar' : 'bezig' },
+        { id: 'code', status: erkend ? 'klaar' : 'wacht' },
+      ],
+    },
+    profiel: voorbeeldProfiel,
+    gedragscodeAanvaard: false,
+    aanvaard: [],
+    berichten: voorbeeldBerichten,
   };
 }
 
-let activatie: BuddyActivatie = startActivatie();
+/** Wie is aangemeld? 'gast' = registreren via welkom, nog zonder login. */
+const huidigeId = () => lees('eigenaar') ?? 'gast';
+const buddyVan = (id: string): NepBuddy => lees('nepBuddies')[id] ?? startStand(id);
+const huidige = () => buddyVan(huidigeId());
 
-let volgendBerichtId = 3;
-// Demo: akkoord met de gedragscode leeft alleen zolang deze app-sessie actief is.
-let gedragscodeAanvaard = false;
+async function bewaar(wijziging: Partial<NepBuddy>): Promise<void> {
+  const id = huidigeId();
+  const gelukt = await zet('nepBuddies', (oud) => ({ ...oud, [id]: { ...(oud[id] ?? startStand(id)), ...wijziging } }));
+  if (!gelukt) throw new Error('bewaren');
+}
 
 /** Korte wachttijd zodat de nepservice aanvoelt als een server. */
 function wachtEven(ms = 300): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function kopieerActivatie(): BuddyActivatie {
-  return { ...activatie, stappen: activatie.stappen.map((stap) => ({ ...stap })) };
-}
-
-/** Demo-activatie leeft alleen zolang deze app-sessie actief is. */
-export function isBuddyGeactiveerd(): boolean {
-  return activatie.status === 'actief';
+export function isBuddyGeactiveerd(gebruikerId: string): boolean {
+  return buddyVan(gebruikerId).activatie.status === 'actief';
 }
 
 export async function vraagBuddyAccountAan(gegevens: BuddyRegistratieGegevens): Promise<BuddyResultaat<BuddyActivatie>> {
   await wachtEven(500);
-  profiel = {
-    ...profiel,
-    voornaam: gegevens.voornaam,
-    vzw: gegevens.vzw,
-    gemeente: gegevens.gemeente,
-    hulp: [...gegevens.hulp],
-    vrijeDagen: [...gegevens.vrijeDagen],
-  };
+  const { voornaam, vzw, gemeente, hulp, vrijeDagen } = gegevens;
   // Een nieuw account is vandaag gemaakt (en in de demo meteen bevestigd).
-  const vandaag = naarIso(new Date());
-  activatie = {
+  const datum = overDagen(0);
+  const activatie: BuddyActivatie = {
     status: 'inControle',
     stappen: [
-      { id: 'account', status: 'klaar', datum: vandaag },
-      { id: 'email', status: 'klaar', datum: vandaag },
+      { id: 'account', status: 'klaar', datum },
+      { id: 'email', status: 'klaar', datum },
       { id: 'controle', status: 'bezig' },
       { id: 'code', status: 'wacht' },
     ],
   };
-  return { ok: true, data: kopieerActivatie() };
+  await bewaar({ activatie, profiel: { ...huidige().profiel, voornaam, vzw, gemeente, hulp, vrijeDagen } });
+  return { ok: true, data: activatie };
 }
 
 export async function haalBuddyActivatie(): Promise<BuddyActivatie> {
   await wachtEven(150);
-  return kopieerActivatie();
+  return huidige().activatie;
 }
 
 export async function activeerBuddyAccount(code: string): Promise<BuddyResultaat<BuddyActivatie>> {
   await wachtEven(300);
   if (code.trim() !== DEMO_ACTIVATIECODE) return { ok: false, fout: 'codeOngeldig' };
   // Stappen die al klaar waren houden hun datum; de rest is vandaag klaar.
-  const vandaag = naarIso(new Date());
-  activatie = {
+  const activatie: BuddyActivatie = {
     status: 'actief',
-    stappen: activatie.stappen.map((stap) => ({ ...stap, status: 'klaar', datum: stap.datum ?? vandaag })),
+    stappen: huidige().activatie.stappen.map((stap) => ({ ...stap, status: 'klaar', datum: stap.datum ?? overDagen(0) })),
   };
-  return { ok: true, data: kopieerActivatie() };
+  await bewaar({ activatie });
+  return { ok: true, data: activatie };
 }
 
 /** Heeft de buddy de gedragscode al aanvaard? Zo niet, dan tonen we ze bij het eerste aanvaarden van een aanvraag. */
 export function heeftGedragscodeAanvaard(): boolean {
-  return gedragscodeAanvaard;
+  return huidige().gedragscodeAanvaard;
 }
 
 export async function aanvaardGedragscode(): Promise<{ ok: boolean }> {
   await wachtEven(150);
-  gedragscodeAanvaard = true;
+  await bewaar({ gedragscodeAanvaard: true });
   return { ok: true };
 }
 
+/** De nepaanvragen die deze buddy nog niet aanvaardde. */
+const openAanvragen = () => nepAanvragen().filter(({ id }) => !huidige().aanvaard.some((a) => a.id === id));
+const mijnAanvragen = () => [...voorbeeldHulp(), ...huidige().aanvaard];
+
 export async function haalOpenAanvragen(): Promise<Aanvraag[]> {
   await wachtEven();
-  return aanvragen.filter((aanvraag) => aanvraag.status === 'open').map((aanvraag) => ({ ...aanvraag }));
+  return openAanvragen();
 }
 
 export async function haalMijnAanvragen(): Promise<Aanvraag[]> {
   await wachtEven();
-  return mijnAanvragen.map((aanvraag) => ({ ...aanvraag }));
+  return mijnAanvragen();
 }
 
 export async function haalAanvraag(id: string): Promise<Aanvraag | undefined> {
   await wachtEven(150);
-  const aanvraag = [...aanvragen, ...mijnAanvragen].find((item) => item.id === id);
-  return aanvraag ? { ...aanvraag } : undefined;
+  return [...openAanvragen(), ...mijnAanvragen()].find((item) => item.id === id);
 }
 
 export async function aanvaardAanvraag(id: string): Promise<BuddyResultaat<Aanvraag>> {
   await wachtEven(500);
-  const index = aanvragen.findIndex((aanvraag) => aanvraag.id === id && aanvraag.status === 'open');
-  if (index < 0) return { ok: false, fout: 'aanvraagNietBeschikbaar' };
+  const open = openAanvragen().find((aanvraag) => aanvraag.id === id);
+  if (!open) return { ok: false, fout: 'aanvraagNietBeschikbaar' };
 
-  const [aanvaard] = aanvragen.splice(index, 1);
-  const mijnAanvraag: Aanvraag = { ...aanvaard, status: 'aanvaard', voornaam: 'Sarah' };
-  mijnAanvragen.push(mijnAanvraag);
-  return { ok: true, data: { ...mijnAanvraag } };
+  const aanvaard: Aanvraag = { ...open, status: 'aanvaard', voornaam: 'Sarah' };
+  await bewaar({ aanvaard: [...huidige().aanvaard, aanvaard] });
+  return { ok: true, data: aanvaard };
 }
 
 export async function haalBerichten(aanvraagId: string): Promise<Bericht[]> {
   await wachtEven(150);
-  return (berichten[aanvraagId] ?? []).map((bericht) => ({ ...bericht }));
+  return huidige().berichten[aanvraagId] ?? [];
 }
 
 export async function stuurBericht(aanvraagId: string, tekst: string): Promise<Bericht> {
   await wachtEven(150);
-  const bericht: Bericht = { id: `b${volgendBerichtId++}`, vanMij: true, tekst };
-  berichten[aanvraagId] = [...(berichten[aanvraagId] ?? []), bericht];
-  return { ...bericht };
+  const { berichten } = huidige();
+  const bericht: Bericht = { id: `b${Date.now()}`, vanMij: true, tekst };
+  await bewaar({ berichten: { ...berichten, [aanvraagId]: [...(berichten[aanvraagId] ?? []), bericht] } });
+  return bericht;
 }
 
 export async function haalReviews(): Promise<Review[]> {
@@ -320,22 +342,16 @@ export async function markeerVzwNieuwsGelezen(id: string): Promise<boolean> {
 
 export async function haalProfiel(): Promise<BuddyProfiel> {
   await wachtEven(150);
-  return { ...profiel, hulp: [...profiel.hulp], vrijeDagen: [...profiel.vrijeDagen] };
+  return huidige().profiel;
 }
 
-export async function bewaarProfiel(nieuw: BuddyProfiel): Promise<{ ok: boolean }> {
+export async function bewaarProfiel(profiel: BuddyProfiel): Promise<{ ok: boolean }> {
   await wachtEven();
-  profiel = { ...nieuw, hulp: [...nieuw.hulp], vrijeDagen: [...nieuw.vrijeDagen] };
+  await bewaar({ profiel });
   return { ok: true };
 }
 
-/**
- * Demo: "verwijdert" het buddyaccount door de nepgegevens terug op de startstand te zetten
- * (activatie opnieuw in controle, gedragscode opnieuw te aanvaarden). Het login-account zelf blijft bestaan.
- */
-export async function verwijderBuddyAccount(): Promise<{ ok: boolean }> {
-  await wachtEven();
-  activatie = startActivatie();
-  gedragscodeAanvaard = false;
-  return { ok: true };
+/** Wist alles van deze buddy op de gsm. Het login-account zelf wist useAuth().verwijderAccount(). */
+export async function wisBuddyGegevens(gebruikerId?: string): Promise<{ ok: boolean }> {
+  return { ok: await zet('nepBuddies', ({ [gebruikerId ?? 'gast']: _weg, ...rest }) => rest) };
 }

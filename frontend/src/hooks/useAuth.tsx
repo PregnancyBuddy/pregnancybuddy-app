@@ -41,7 +41,7 @@ const AuthContext = createContext<AuthWaarde | null>(null);
 /** Naar welk scherm moet deze gebruiker na het aanmelden of opstarten? */
 export function startScherm(gebruiker: Gebruiker | null, zwangerschap: Zwangerschap | null): Href {
   if (!gebruiker) return '/welkom';
-  if (gebruiker.rol === 'buddy') return isBuddyGeactiveerd() ? '/buddy/aanvragen' : '/buddy';
+  if (gebruiker.rol === 'buddy') return isBuddyGeactiveerd(gebruiker.id) ? '/buddy/aanvragen' : '/buddy';
   if (gebruiker.rol === 'vroedvrouw') return '/vroedvrouw';
   if (!gebruiker.toestemming) return '/toestemming';
   if (!zwangerschap) return '/onboarding';
