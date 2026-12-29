@@ -141,3 +141,31 @@ export const tijdlijnKleuren = {
   /** Wit, licht doorzichtig, voor knoppen in de paarse header. */
   headerKnop: 'rgba(255,255,255,0.14)',
 } as const;
+
+// --- Beheer (desktop) ---
+
+/** Kleuren van de status-badges: donkere tekst op een zachte achtergrond (contrast minstens 4,5). */
+export const badgeKleuren = {
+  groen: { achtergrond: '#DFF1EF', tekst: '#1F6B66' },
+  geel: { achtergrond: '#FFF4DC', tekst: '#7A4F00' },
+  oranje: { achtergrond: '#FDEEE4', tekst: '#A03A10' },
+  roze: { achtergrond: '#FAE3EB', tekst: kleuren.rozeDonker },
+  paars: { achtergrond: kleuren.lilaLicht, tekst: kleuren.paarsAccent },
+  rood: { achtergrond: '#FDE9E6', tekst: '#A32A1C' },
+} as const;
+
+/** Kleuren van de soorten hulp in de donut, zoals in het prototype. Toon er altijd de naam en het percentage bij. */
+export const soortHulpKleuren = {
+  Boodschappen: kleuren.paarsAccent,
+  Begeleiding: kleuren.rozeAccent,
+  Poetsen: zwangerKleuren.groenblauw,
+} as const;
+
+/** Vaste breedte van de zijbalk, en vanaf welke schermbreedte die altijd zichtbaar is. */
+export const beheerMaten = {
+  zijbalk: 248,
+  desktop: 960,
+  /** Afronding van kaarten, en van velden en knoppen. */
+  kaartHoek: 16,
+  veldHoek: 12,
+} as const;

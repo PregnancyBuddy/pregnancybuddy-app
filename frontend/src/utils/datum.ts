@@ -102,3 +102,8 @@ export function momentTekst(start: string, einde: string, taal: string): string 
   const dag = van.toLocaleDateString(DATUM_TAAL[taal] ?? 'nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
   return `${korteWeekdag(naarIso(van), taal)} ${dag} · ${uur(van)} – ${uur(new Date(einde))}`;
 }
+
+/** "26 nov": dag en maand voor de tabellen van het beheer (altijd Nederlands). */
+export function dagEnMaand(iso: string): string {
+  return vanIso(iso).toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
+}
