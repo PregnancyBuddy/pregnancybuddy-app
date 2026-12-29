@@ -158,6 +158,26 @@
     "fout": "Er ging iets mis. Probeer het opnieuw.",
     "terugNaarAanvragen": "Terug naar aanvragen"
   },
+  "buddyGedragscode": {
+    "titel": "Onze gedragscode",
+    "ondertitel": "Lees dit voor je eerste hulpbeurt",
+    "medischTitel": "Geen medisch advies",
+    "medischTekst": "Heeft ze klachten of een alarmsignaal? Bel meteen 112.",
+    "privacyTitel": "Privacy is heilig",
+    "privacyTekst": "Geen foto’s, geen verhalen over haar aan anderen, adres niet delen.",
+    "afspraakTitel": "Afspraak is afspraak",
+    "afspraakTekst": "Kan je toch niet? Meld het minstens 24 uur vooraf in de app.",
+    "grenzenTitel": "Respecteer grenzen",
+    "grenzenTekst": "Zij beslist wat je doet en waar je komt.",
+    "geldTitel": "Geen geld of geschenken",
+    "geldTekst": "Je helpt gratis en neemt niets aan, ook geen fooi.",
+    "vinkje": "Ik volg de gedragscode.",
+    "eerstAanvinken": "Vink eerst aan dat je akkoord gaat",
+    "akkoord": "Akkoord, aanvraag aanvaarden",
+    "akkoordZonderAanvraag": "Akkoord",
+    "fout": "Er ging iets mis. Probeer het opnieuw.",
+    "terug": "Terug naar de aanvraag"
+  },
   "buddyHulp": {
     "hulpbeurten_one": "hulpbeurt",
     "hulpbeurten_other": "hulpbeurten",

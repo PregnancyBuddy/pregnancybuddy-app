@@ -158,6 +158,26 @@
     "fout": "Un problème est survenu. Réessaie.",
     "terugNaarAanvragen": "Retour aux demandes"
   },
+  "buddyGedragscode": {
+    "titel": "Notre code de conduite",
+    "ondertitel": "Lis ceci avant ta première aide",
+    "medischTitel": "Pas de conseil médical",
+    "medischTekst": "Elle a des plaintes ou un signal d’alarme ? Appelle tout de suite le 112.",
+    "privacyTitel": "La vie privée est sacrée",
+    "privacyTekst": "Pas de photos, pas d’histoires sur elle à d’autres, ne partage pas son adresse.",
+    "afspraakTitel": "Un rendez-vous est un rendez-vous",
+    "afspraakTekst": "Tu ne peux finalement pas ? Signale-le au moins 24 heures à l’avance dans l’app.",
+    "grenzenTitel": "Respecte les limites",
+    "grenzenTekst": "C’est elle qui décide ce que tu fais et où tu vas.",
+    "geldTitel": "Pas d’argent ni de cadeaux",
+    "geldTekst": "Tu aides gratuitement et n’acceptes rien, pas même un pourboire.",
+    "vinkje": "Je respecte le code de conduite.",
+    "eerstAanvinken": "Coche d’abord que tu es d’accord",
+    "akkoord": "D’accord, accepter la demande",
+    "akkoordZonderAanvraag": "D’accord",
+    "fout": "Un problème est survenu. Réessaie.",
+    "terug": "Retour à la demande"
+  },
   "buddyHulp": {
     "hulpbeurten_one": "aide",
     "hulpbeurten_other": "aides",

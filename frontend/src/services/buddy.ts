@@ -187,6 +187,8 @@ let activatie: BuddyActivatie = {
 };
 
 let volgendBerichtId = 3;
+// Demo: akkoord met de gedragscode leeft alleen zolang deze app-sessie actief is.
+let gedragscodeAanvaard = false;
 
 /** Korte wachttijd zodat de nepservice aanvoelt als een server. */
 function wachtEven(ms = 300): Promise<void> {
@@ -241,6 +243,17 @@ export async function activeerBuddyAccount(code: string): Promise<BuddyResultaat
     stappen: activatie.stappen.map((stap) => ({ ...stap, status: 'klaar', datum: stap.datum ?? vandaag })),
   };
   return { ok: true, data: kopieerActivatie() };
+}
+
+/** Heeft de buddy de gedragscode al aanvaard? Zo niet, dan tonen we ze bij het eerste aanvaarden van een aanvraag. */
+export function heeftGedragscodeAanvaard(): boolean {
+  return gedragscodeAanvaard;
+}
+
+export async function aanvaardGedragscode(): Promise<{ ok: boolean }> {
+  await wachtEven(150);
+  gedragscodeAanvaard = true;
+  return { ok: true };
 }
 
 export async function haalOpenAanvragen(): Promise<Aanvraag[]> {

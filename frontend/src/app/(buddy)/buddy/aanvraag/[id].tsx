@@ -1,13 +1,16 @@
-/** Buddy-04: detail van één aanvraag, met aanvaarden. Volledig scherm zonder tabbalk. Naam en adres pas na aanvaarden (privacy). */
-import { router, useLocalSearchParams } from 'expo-router';
+/**
+ * Buddy-04: detail van één aanvraag, met aanvaarden. Volledig scherm zonder tabbalk. Naam en adres pas na aanvaarden (privacy).
+ * De eerste keer toont "Aanvraag aanvaarden" eerst de gedragscode (buddy-06); na akkoord aanvaarden we hier meteen.
+ */
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { CircleCheck, Clock3, Lock, MapPin, TriangleAlert } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText, BottomBar, Card, FormulierScherm, GradientHeader, Melding } from '@/components/ui';
 import { kleuren } from '@/constants/theme';
-import { aanvaardAanvraag, haalAanvraag, type Aanvraag } from '@/services/buddy';
+import { aanvaardAanvraag, haalAanvraag, heeftGedragscodeAanvaard, type Aanvraag } from '@/services/buddy';
 import { bevestig } from '@/utils/bevestig';
 import { buddyLangeDatum } from '@/utils/datum';
 
@@ -26,6 +29,8 @@ export default function BuddyAanvraagDetail() {
   const [geladen, setGeladen] = useState<{ id: string; aanvraag: Aanvraag | null } | null>(null);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<Fout>();
+  // Id van de aanvraag waarvoor we naar de gedragscode gingen; bij terugkomen aanvaarden we die als ze akkoord ging.
+  const wachtOpGedragscode = useRef<string | null>(null);
 
   const laden = geladen?.id !== id;
   const aanvraag = laden ? null : geladen.aanvraag;
@@ -49,14 +54,11 @@ export default function BuddyAanvraagDetail() {
     else router.replace('/buddy/aanvragen');
   }
 
-  async function aanvaard() {
-    if (!aanvraag) return;
-    const zeker = await bevestig(t('buddyAanvraag.bevestigTitel'), t('buddyAanvraag.bevestigUitleg'), t('buddyAanvraag.bevestigKnop'));
-    if (!zeker) return;
+  const voerAanvaardenUit = useCallback(async (aanvraagId: string) => {
     setBezig(true);
     setFout(undefined);
     try {
-      const resultaat = await aanvaardAanvraag(aanvraag.id);
+      const resultaat = await aanvaardAanvraag(aanvraagId);
       if (resultaat.ok) setGeladen({ id: resultaat.data.id, aanvraag: resultaat.data });
       else setFout('nietBeschikbaar');
     } catch {
@@ -64,6 +66,28 @@ export default function BuddyAanvraagDetail() {
     } finally {
       setBezig(false);
     }
+  }, []);
+
+  // Terug van de gedragscode: akkoord gegeven? Dan is dat de bevestiging en aanvaarden we meteen.
+  useFocusEffect(
+    useCallback(() => {
+      const aanvraagId = wachtOpGedragscode.current;
+      if (!aanvraagId) return;
+      wachtOpGedragscode.current = null;
+      if (heeftGedragscodeAanvaard()) voerAanvaardenUit(aanvraagId);
+    }, [voerAanvaardenUit]),
+  );
+
+  async function aanvaard() {
+    if (!aanvraag) return;
+    if (!heeftGedragscodeAanvaard()) {
+      wachtOpGedragscode.current = aanvraag.id;
+      router.push({ pathname: '/buddy/gedragscode', params: { aanvraag: aanvraag.id } });
+      return;
+    }
+    const zeker = await bevestig(t('buddyAanvraag.bevestigTitel'), t('buddyAanvraag.bevestigUitleg'), t('buddyAanvraag.bevestigKnop'));
+    if (!zeker) return;
+    await voerAanvaardenUit(aanvraag.id);
   }
 
   const datum = aanvraag ? buddyLangeDatum(aanvraag.datum, i18n.language) : '';

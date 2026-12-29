@@ -158,6 +158,26 @@
     "fout": "Something went wrong. Please try again.",
     "terugNaarAanvragen": "Back to requests"
   },
+  "buddyGedragscode": {
+    "titel": "Our code of conduct",
+    "ondertitel": "Read this before your first time helping",
+    "medischTitel": "No medical advice",
+    "medischTekst": "Does she have symptoms or a warning sign? Call 112 straight away.",
+    "privacyTitel": "Privacy is sacred",
+    "privacyTekst": "No photos, no stories about her to others, never share her address.",
+    "afspraakTitel": "A promise is a promise",
+    "afspraakTekst": "Can't make it after all? Report it in the app at least 24 hours in advance.",
+    "grenzenTitel": "Respect boundaries",
+    "grenzenTekst": "She decides what you do and where you go.",
+    "geldTitel": "No money or gifts",
+    "geldTekst": "You help for free and accept nothing, not even a tip.",
+    "vinkje": "I follow the code of conduct.",
+    "eerstAanvinken": "First tick that you agree",
+    "akkoord": "Agree and accept request",
+    "akkoordZonderAanvraag": "Agree",
+    "fout": "Something went wrong. Please try again.",
+    "terug": "Back to the request"
+  },
   "buddyHulp": {
     "hulpbeurten_one": "time helped",
     "hulpbeurten_other": "times helped",
