@@ -8,7 +8,8 @@ import BeheerLayout from '@/app/(beheer)/beheer/_layout';
 import Dashboard from '@/app/(beheer)/beheer/index';
 import Meldingen from '@/app/(beheer)/beheer/meldingen';
 import { AuthProvider } from '@/hooks/useAuth';
-import { bewaarToken, wisToken } from '@/services/tokenOpslag';
+import { wisPersoonlijk } from '@/services/opslag';
+import { bewaarToken } from '@/services/tokenOpslag';
 
 const routes = {
   _layout: () => (
@@ -17,7 +18,8 @@ const routes = {
     </AuthProvider>
   ),
   aanmelden: () => <Text>Aanmeldscherm</Text>,
-  buddy: () => <Text>Buddyscherm</Text>,
+  // Het testaccount van de buddy is al erkend, dus het start bij de aanvragen.
+  'buddy/aanvragen': () => <Text>Buddyscherm</Text>,
   'beheer/_layout': BeheerLayout,
   'beheer/index': Dashboard,
   'beheer/meldingen': Meldingen,
@@ -25,7 +27,8 @@ const routes = {
 
 const wacht = { timeout: 4000 };
 
-afterEach(() => wisToken());
+// Ook de bewaarde sessie weg, anders start de volgende test met de vorige gebruiker.
+afterEach(() => wisPersoonlijk());
 
 test('niet aangemeld: naar het aanmeldscherm', async () => {
   await renderRouter(routes, { initialUrl: '/beheer' });

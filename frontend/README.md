@@ -15,8 +15,8 @@ Openen:
 3. Ga naar `/dev` en klik op **Open als beheerder**, of meld je aan via `/aanmelden` met het testaccount
    `beheer@voorbeeld.be` en wachtwoord `Wachtwoord12`. Je komt op `/beheer`.
 
-Dit testaccount bestaat enkel met `EXPO_PUBLIC_USE_MOCK=true` (standaard). De login staat enkel in het geheugen:
-na herladen van de pagina meld je je opnieuw aan. In Expo Go werkt het beheer ook, met het menu achter een knop.
+Dit testaccount bestaat enkel met `EXPO_PUBLIC_USE_MOCK=true` (standaard). In de browser blijf
+je aangemeld tot je het tabblad sluit. In Expo Go werkt het beheer ook, met het menu achter een knop.
 
 Testen: `npm test` (Jest + React Native Testing Library), `npx expo lint` en `npx tsc --noEmit`.
 
