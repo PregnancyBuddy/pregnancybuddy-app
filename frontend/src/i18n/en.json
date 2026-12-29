@@ -116,8 +116,7 @@
       "aanvragen": "Requests",
       "mijnHulp": "My help",
       "profiel": "Profile"
-    },
-    "tijdelijk": "This tab will be built in a later step."
+    }
   },
   "buddyAanvragen": {
     "groet": "Hello {{naam}}",
@@ -206,6 +205,25 @@
     "fout": "Your message wasn't sent. Please try again.",
     "nietGevonden": "We can't find this conversation any more.",
     "terug": "Back to My help"
+  },
+  "buddyProfiel": {
+    "titel": "My profile",
+    "erkend": "Approved by charity · {{datum}}",
+    "hoeIkHelp": "How I help",
+    "gemeente": "Municipality",
+    "waarmee": "What do I help with?",
+    "wanneer": "When am I free?",
+    "nogNiets": "Nothing chosen yet",
+    "aanpassenVolgt": "You can change this in a later version.",
+    "info": "Info",
+    "gedragscode": "Code of conduct",
+    "nieuws": "News from your charity",
+    "afmelden": "Log out",
+    "verwijderen": "Delete account",
+    "verwijderTitel": "Delete account?",
+    "verwijderUitleg": "Your buddy account and your data will be erased. You can't undo this.",
+    "verwijderKnop": "Delete",
+    "verwijderFout": "Your account wasn't deleted. Please try again."
   },
   "registreren": {
     "titel": "Create an account",

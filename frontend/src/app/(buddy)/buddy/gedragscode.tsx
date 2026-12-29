@@ -2,6 +2,7 @@
  * Buddy-06: gedragscode, volledig scherm zonder tabbalk.
  * Verschijnt de eerste keer dat de buddy op "Aanvraag aanvaarden" tikt. Na akkoord gaat ze terug
  * naar de aanvraag; dat scherm aanvaardt ze dan (zie aanvraag/[id].tsx).
+ * Met ?lezen=1 (vanuit Profiel) enkel om te herlezen: geen vinkje en geen knop.
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { Clock3, Gift, Heart, Lock, ShieldCheck, type LucideIcon } from 'lucide-react-native';
@@ -24,14 +25,15 @@ const REGELS = [
 export default function BuddyGedragscode() {
   const { t } = useTranslation();
   // Gezet als we hier komen vanuit een aanvraag; dan aanvaardt dat scherm ze na het akkoord.
-  const { aanvraag } = useLocalSearchParams<{ aanvraag?: string }>();
+  const { aanvraag, lezen } = useLocalSearchParams<{ aanvraag?: string; lezen?: string }>();
+  const alleenLezen = lezen === '1';
   const [akkoord, setAkkoord] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState(false);
 
   function terug() {
     if (router.canGoBack()) router.back();
-    else router.replace('/buddy/aanvragen');
+    else router.replace(alleenLezen ? '/buddy/profiel' : '/buddy/aanvragen');
   }
 
   async function bevestigAkkoord() {
@@ -55,10 +57,11 @@ export default function BuddyGedragscode() {
           title={t('buddyGedragscode.titel')}
           subtitle={t('buddyGedragscode.ondertitel')}
           onBack={terug}
-          backLabel={t('buddyGedragscode.terug')}
+          backLabel={t(alleenLezen ? 'algemeen.terug' : 'buddyGedragscode.terug')}
         />
       }
       bottomBar={
+        alleenLezen ? null : (
         <BottomBar
           knopTitel={
             !akkoord
@@ -70,6 +73,7 @@ export default function BuddyGedragscode() {
           bezig={bezig}
           fout={fout ? t('buddyGedragscode.fout') : undefined}
         />
+        )
       }>
       <View>
         {REGELS.map(({ sleutel, icoon: Icoon }) => (
@@ -84,7 +88,9 @@ export default function BuddyGedragscode() {
           </View>
         ))}
       </View>
-      <Vinkvak checked={akkoord} onChange={setAkkoord} label={t('buddyGedragscode.vinkje')} />
+      {alleenLezen ? null : (
+        <Vinkvak checked={akkoord} onChange={setAkkoord} label={t('buddyGedragscode.vinkje')} />
+      )}
     </FormulierScherm>
   );
 }

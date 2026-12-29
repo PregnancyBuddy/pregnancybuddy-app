@@ -116,8 +116,7 @@
       "aanvragen": "Demandes",
       "mijnHulp": "Mon aide",
       "profiel": "Profil"
-    },
-    "tijdelijk": "Cet onglet sera créé dans une prochaine étape."
+    }
   },
   "buddyAanvragen": {
     "groet": "Bonjour {{naam}}",
@@ -206,6 +205,25 @@
     "fout": "Ton message n'a pas été envoyé. Réessaie.",
     "nietGevonden": "Nous ne trouvons plus cette conversation.",
     "terug": "Retour à Mon aide"
+  },
+  "buddyProfiel": {
+    "titel": "Mon profil",
+    "erkend": "Reconnu par l’asbl · {{datum}}",
+    "hoeIkHelp": "Comment j’aide",
+    "gemeente": "Commune",
+    "waarmee": "Pour quoi j’aide ?",
+    "wanneer": "Quand suis-je libre ?",
+    "nogNiets": "Rien choisi pour l’instant",
+    "aanpassenVolgt": "Tu pourras modifier ceci dans une prochaine version.",
+    "info": "Info",
+    "gedragscode": "Code de conduite",
+    "nieuws": "Nouvelles de ton asbl",
+    "afmelden": "Se déconnecter",
+    "verwijderen": "Supprimer le compte",
+    "verwijderTitel": "Supprimer le compte ?",
+    "verwijderUitleg": "Ton compte buddy et tes données seront effacés. Tu ne peux pas annuler cette action.",
+    "verwijderKnop": "Supprimer",
+    "verwijderFout": "Ton compte n’a pas été supprimé. Réessaie."
   },
   "registreren": {
     "titel": "Créer un compte",

@@ -116,8 +116,7 @@
       "aanvragen": "Aanvragen",
       "mijnHulp": "Mijn hulp",
       "profiel": "Profiel"
-    },
-    "tijdelijk": "Dit tabblad wordt in een volgende stap gebouwd."
+    }
   },
   "buddyAanvragen": {
     "groet": "Hallo {{naam}}",
@@ -206,6 +205,25 @@
     "fout": "Je bericht is niet verstuurd. Probeer het opnieuw.",
     "nietGevonden": "We vinden dit gesprek niet meer.",
     "terug": "Terug naar Mijn hulp"
+  },
+  "buddyProfiel": {
+    "titel": "Mijn profiel",
+    "erkend": "Erkend door vzw · {{datum}}",
+    "hoeIkHelp": "Hoe ik help",
+    "gemeente": "Gemeente",
+    "waarmee": "Waarmee help ik?",
+    "wanneer": "Wanneer ben ik vrij?",
+    "nogNiets": "Nog niets gekozen",
+    "aanpassenVolgt": "Aanpassen kan in een volgende versie.",
+    "info": "Info",
+    "gedragscode": "Gedragscode",
+    "nieuws": "Nieuws van je vzw",
+    "afmelden": "Afmelden",
+    "verwijderen": "Account verwijderen",
+    "verwijderTitel": "Account verwijderen?",
+    "verwijderUitleg": "Je buddyaccount en je gegevens worden gewist. Je kan dit niet ongedaan maken.",
+    "verwijderKnop": "Verwijderen",
+    "verwijderFout": "Je account is niet verwijderd. Probeer het opnieuw."
   },
   "registreren": {
     "titel": "Account maken",

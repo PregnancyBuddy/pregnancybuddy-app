@@ -176,15 +176,20 @@ let profiel: BuddyProfiel = {
   vrijeDagen: [0, 3, 5],
 };
 
-let activatie: BuddyActivatie = {
-  status: 'inControle',
-  stappen: [
-    { id: 'account', status: 'klaar', datum: '2026-11-26' },
-    { id: 'email', status: 'klaar', datum: '2026-11-26' },
-    { id: 'controle', status: 'bezig' },
-    { id: 'code', status: 'wacht' },
-  ],
-};
+/** Startstand van de demo-activatie; ook gebruikt na het (nep-)verwijderen van het account. */
+function startActivatie(): BuddyActivatie {
+  return {
+    status: 'inControle',
+    stappen: [
+      { id: 'account', status: 'klaar', datum: '2026-11-26' },
+      { id: 'email', status: 'klaar', datum: '2026-11-26' },
+      { id: 'controle', status: 'bezig' },
+      { id: 'code', status: 'wacht' },
+    ],
+  };
+}
+
+let activatie: BuddyActivatie = startActivatie();
 
 let volgendBerichtId = 3;
 // Demo: akkoord met de gedragscode leeft alleen zolang deze app-sessie actief is.
@@ -321,5 +326,16 @@ export async function haalProfiel(): Promise<BuddyProfiel> {
 export async function bewaarProfiel(nieuw: BuddyProfiel): Promise<{ ok: boolean }> {
   await wachtEven();
   profiel = { ...nieuw, hulp: [...nieuw.hulp], vrijeDagen: [...nieuw.vrijeDagen] };
+  return { ok: true };
+}
+
+/**
+ * Demo: "verwijdert" het buddyaccount door de nepgegevens terug op de startstand te zetten
+ * (activatie opnieuw in controle, gedragscode opnieuw te aanvaarden). Het login-account zelf blijft bestaan.
+ */
+export async function verwijderBuddyAccount(): Promise<{ ok: boolean }> {
+  await wachtEven();
+  activatie = startActivatie();
+  gedragscodeAanvaard = false;
   return { ok: true };
 }
