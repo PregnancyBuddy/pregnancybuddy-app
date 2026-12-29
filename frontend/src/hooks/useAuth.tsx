@@ -11,6 +11,7 @@ import { laadOpslag, lees, wisPersoonlijk, zet, type Fase } from '@/services/ops
 import type { Gebruiker, RegistreerGegevens, Resultaat, Rol } from '@/services/auth';
 import { bewaarToken, laadToken, wisToken } from '@/services/tokenOpslag';
 import { bewaarZwangerschap, haalZwangerschap, type OnboardingAntwoorden, type Zwangerschap } from '@/services/zwangerschap';
+import { isBuddyGeactiveerd } from '@/services/buddy';
 
 type AuthWaarde = {
   /** 'laden' = bij het opstarten kijken we nog of er een geldige token is. */
@@ -40,7 +41,7 @@ const AuthContext = createContext<AuthWaarde | null>(null);
 /** Naar welk scherm moet deze gebruiker na het aanmelden of opstarten? */
 export function startScherm(gebruiker: Gebruiker | null, zwangerschap: Zwangerschap | null): Href {
   if (!gebruiker) return '/welkom';
-  if (gebruiker.rol === 'buddy') return '/buddy';
+  if (gebruiker.rol === 'buddy') return isBuddyGeactiveerd() ? '/buddy/aanvragen' : '/buddy';
   if (gebruiker.rol === 'vroedvrouw') return '/vroedvrouw';
   if (!gebruiker.toestemming) return '/toestemming';
   if (!zwangerschap) return '/onboarding';

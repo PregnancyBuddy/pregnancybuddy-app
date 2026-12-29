@@ -18,6 +18,213 @@
     "alAccount": "I already have an account",
     "buddyWorden": "I want to become a buddy"
   },
+  "buddyRegistreren": {
+    "tijd": "5 quick steps · about 2 minutes",
+    "volgende": "Next",
+    "aanvragen": "Request account",
+    "voornaam": "First name",
+    "vzw": "Your organisation",
+    "vzwVoorbeeld": "Organisation name",
+    "vzwHulp": "We will contact your organisation",
+    "gemeente": "Municipality",
+    "gemeenteVoorbeeld": "For example Anderlecht",
+    "gemeenteHulp": "You only see requests in your neighbourhood",
+    "hulpHulp": "Choose one or more options",
+    "dagenHulp": "You can change this later in your profile",
+    "verzondenTitel": "Request received",
+    "verzondenTekst": "Your buddy account has been requested. The organisation will contact you about activation.",
+    "naarWelkom": "Back to start",
+    "rol": {
+      "vrijwilliger": "Volunteer",
+      "vrijwilligerUitleg": "Practical help through a non-profit",
+      "vroedvrouw": "Midwife",
+      "vroedvrouwUitleg": "Answer questions through messages"
+    },
+    "hulp": {
+      "boodschappen": "Groceries",
+      "poetsen": "Cleaning",
+      "begeleiding": "Accompany to an appointment"
+    },
+    "dagen": {
+      "maandag": "Mon",
+      "dinsdag": "Tue",
+      "woensdag": "Wed",
+      "donderdag": "Thu",
+      "vrijdag": "Fri",
+      "zaterdag": "Sat",
+      "zondag": "Sun"
+    },
+    "fout": {
+      "naamVzw": "Enter your first name and organisation.",
+      "gemeente": "Enter your municipality.",
+      "hulp": "Choose at least one type of help.",
+      "beschikbaarheid": "Choose at least one available day.",
+      "onbekend": "Your request was not sent. Please try again."
+    },
+    "stap1": {
+      "titel": "How would you like to help?",
+      "uitleg": "Choose what suits you."
+    },
+    "stap2": {
+      "titel": "About you",
+      "uitleg": "So mothers know who you are."
+    },
+    "stap3": {
+      "titel": "Where do you live?",
+      "uitleg": "You help in your neighbourhood."
+    },
+    "stap4": {
+      "titel": "How can you help?",
+      "uitleg": "You only receive matching requests."
+    },
+    "stap5": {
+      "titel": "When are you available?",
+      "uitleg": "You always choose which requests to accept."
+    }
+  },
+  "buddyActivatie": {
+    "titel": "Almost there",
+    "bedankt": "Thank you, {{naam}}!",
+    "buddy": "buddy",
+    "tijdlijn": {
+      "account": "Account created",
+      "email": "Email confirmed",
+      "controle": "We are reviewing your details",
+      "code": "Code by email"
+    },
+    "status": {
+      "klaar": "Done",
+      "bezig": "In progress · about 2 business days",
+      "wacht": "Use this to activate your account"
+    },
+    "codeTitel": "Received your code?",
+    "codeLabel": "Activation code, 6 digits",
+    "codeHint": "Use 123456 for this demo.",
+    "activeer": "Activate",
+    "geactiveerd": "Activated",
+    "geenMail": "No email? Check your spam folder.",
+    "verderVrijwilliger": "Continue as a volunteer (demo)",
+    "verderProfessioneel": "Continue as a professional (demo)",
+    "fout": {
+      "lengte": "Enter the 6-digit code.",
+      "ongeldig": "That activation code is incorrect.",
+      "onbekend": "Activation failed. Please try again."
+    }
+  },
+  "buddySchermen": {
+    "tabs": {
+      "aanvragen": "Requests",
+      "mijnHulp": "My help",
+      "profiel": "Profile"
+    }
+  },
+  "buddyAanvragen": {
+    "groet": "Hello {{naam}}",
+    "erkend": "Recognised by organisation",
+    "titel": "Open requests",
+    "aantal": "{{gemeente}} · {{count}} requests",
+    "lijst": "List",
+    "kaart": "Map",
+    "geenAanvragen": "There are no open requests in your neighbourhood right now.",
+    "bekijken": "View",
+    "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
+    "kaartDatum": "{{dag}} {{datum}} · {{van}} · approx. {{afstand}}",
+    "zones": "Approximate zones · no addresses",
+    "markering": "Request {{nummer}}: {{soort}}",
+    "soort": {
+      "boodschappen": "Groceries",
+      "poetsen": "Cleaning",
+      "begeleiding": "Accompany to an appointment"
+    },
+    "trimester": {
+      "een": "1st trimester",
+      "twee": "2nd trimester",
+      "drie": "3rd trimester"
+    }
+  },
+  "buddyAanvraag": {
+    "ondertitel": "Request from a pregnant woman · {{trimester}}",
+    "moment": "{{datum}} · {{van}} – {{tot}}",
+    "privacy": "You’ll only see her name and address once you accept.",
+    "aanvaarden": "Accept request",
+    "bevestigTitel": "Accept this request?",
+    "bevestigUitleg": "You promise to help at this time. After that, you'll see her details.",
+    "bevestigKnop": "Accept",
+    "aanvaard": "Accepted. You're helping {{naam}}. You'll find this request under My help.",
+    "aanvaardZonderNaam": "Accepted. You'll find this request under My help.",
+    "nietBeschikbaar": "This request is no longer available. Another buddy may already have accepted it.",
+    "nietGevonden": "We can't find this request any more.",
+    "fout": "Something went wrong. Please try again.",
+    "terugNaarAanvragen": "Back to requests"
+  },
+  "buddyGedragscode": {
+    "titel": "Our code of conduct",
+    "ondertitel": "Read this before your first time helping",
+    "medischTitel": "No medical advice",
+    "medischTekst": "Does she have symptoms or a warning sign? Call 112 straight away.",
+    "privacyTitel": "Privacy is sacred",
+    "privacyTekst": "No photos, no stories about her to others, never share her address.",
+    "afspraakTitel": "A promise is a promise",
+    "afspraakTekst": "Can't make it after all? Report it in the app at least 24 hours in advance.",
+    "grenzenTitel": "Respect boundaries",
+    "grenzenTekst": "She decides what you do and where you go.",
+    "geldTitel": "No money or gifts",
+    "geldTekst": "You help for free and accept nothing, not even a tip.",
+    "vinkje": "I follow the code of conduct.",
+    "eerstAanvinken": "First tick that you agree",
+    "akkoord": "Agree and accept request",
+    "akkoordZonderAanvraag": "Agree",
+    "fout": "Something went wrong. Please try again.",
+    "terug": "Back to the request"
+  },
+  "buddyHulp": {
+    "hulpbeurten_one": "time helped",
+    "hulpbeurten_other": "times helped",
+    "score": "average rating",
+    "geenScore": "no rating yet",
+    "gepland": "Planned",
+    "geplandTitel": "{{soort}} for {{naam}}",
+    "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
+    "geenGepland": "You don't have any planned help yet. Accepted requests appear here.",
+    "nieuwsTitel": "News from your organisation",
+    "nieuwsUitleg": "Calls and training · in the app, no phone numbers shown",
+    "nieuwsVolgt": "News from your organisation will be added in a later step.",
+    "reviews": "Reviews",
+    "geenReviews": "You don't have any reviews yet."
+  },
+  "buddyBericht": {
+    "ondertitel": "{{soort}} · {{datum}} · {{van}}",
+    "privacy": "You can't see each other's phone numbers. Messages disappear 30 days after the help.",
+    "vandaag": "Today",
+    "geenBerichten": "No messages yet. Send the first message.",
+    "placeholder": "Write a message…",
+    "invoerLabel": "Message to {{naam}}",
+    "versturen": "Send message",
+    "jij": "You: {{tekst}}",
+    "zij": "{{naam}}: {{tekst}}",
+    "fout": "Your message wasn't sent. Please try again.",
+    "nietGevonden": "We can't find this conversation any more.",
+    "terug": "Back to My help"
+  },
+  "buddyProfiel": {
+    "titel": "My profile",
+    "erkend": "Approved by charity · {{datum}}",
+    "hoeIkHelp": "How I help",
+    "gemeente": "Municipality",
+    "waarmee": "What do I help with?",
+    "wanneer": "When am I free?",
+    "nogNiets": "Nothing chosen yet",
+    "aanpassenVolgt": "You can change this in a later version.",
+    "info": "Info",
+    "gedragscode": "Code of conduct",
+    "nieuws": "News from your charity",
+    "afmelden": "Log out",
+    "verwijderen": "Delete account",
+    "verwijderTitel": "Delete account?",
+    "verwijderUitleg": "Your buddy account and your data will be erased. You can't undo this.",
+    "verwijderKnop": "Delete",
+    "verwijderFout": "Your account wasn't deleted. Please try again."
+  },
   "registreren": {
     "titel": "Create an account",
     "ondertitel": "It only takes 2 minutes.",

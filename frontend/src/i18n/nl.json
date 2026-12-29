@@ -18,6 +18,213 @@
     "alAccount": "Ik heb al een account",
     "buddyWorden": "Ik wil buddy worden"
   },
+  "buddyRegistreren": {
+    "tijd": "5 korte stappen · ± 2 minuten",
+    "volgende": "Volgende",
+    "aanvragen": "Account aanvragen",
+    "voornaam": "Voornaam",
+    "vzw": "Je vzw",
+    "vzwVoorbeeld": "Naam van de vzw",
+    "vzwHulp": "Wij nemen contact op met je vzw",
+    "gemeente": "Gemeente",
+    "gemeenteVoorbeeld": "Bijvoorbeeld Anderlecht",
+    "gemeenteHulp": "Je ziet enkel aanvragen uit je buurt",
+    "hulpHulp": "Kies er één of meer",
+    "dagenHulp": "Alles kan je later aanpassen in je profiel",
+    "verzondenTitel": "Aanvraag ontvangen",
+    "verzondenTekst": "Je buddy-account is aangevraagd. De vzw neemt contact met je op over de activatie.",
+    "naarWelkom": "Terug naar start",
+    "rol": {
+      "vrijwilliger": "Vrijwilliger",
+      "vrijwilligerUitleg": "Praktische hulp, via een vzw",
+      "vroedvrouw": "Vroedvrouw",
+      "vroedvrouwUitleg": "Vragen beantwoorden via berichten"
+    },
+    "hulp": {
+      "boodschappen": "Boodschappen",
+      "poetsen": "Poetsen",
+      "begeleiding": "Begeleiding naar afspraak"
+    },
+    "dagen": {
+      "maandag": "Ma",
+      "dinsdag": "Di",
+      "woensdag": "Wo",
+      "donderdag": "Do",
+      "vrijdag": "Vr",
+      "zaterdag": "Za",
+      "zondag": "Zo"
+    },
+    "fout": {
+      "naamVzw": "Vul je voornaam en de naam van je vzw in.",
+      "gemeente": "Vul je gemeente in.",
+      "hulp": "Kies minstens één soort hulp.",
+      "beschikbaarheid": "Kies minstens één beschikbare dag.",
+      "onbekend": "Je aanvraag is niet verstuurd. Probeer het opnieuw."
+    },
+    "stap1": {
+      "titel": "Hoe wil je helpen?",
+      "uitleg": "Kies wat bij jou past."
+    },
+    "stap2": {
+      "titel": "Over jou",
+      "uitleg": "Zo weten mama’s wie je bent."
+    },
+    "stap3": {
+      "titel": "Waar woon je?",
+      "uitleg": "Je helpt in je eigen buurt."
+    },
+    "stap4": {
+      "titel": "Waarmee help je?",
+      "uitleg": "Je krijgt enkel die aanvragen."
+    },
+    "stap5": {
+      "titel": "Wanneer ben je vrij?",
+      "uitleg": "Je kiest altijd zelf welke aanvraag je aanneemt."
+    }
+  },
+  "buddyActivatie": {
+    "titel": "Bijna klaar",
+    "bedankt": "Bedankt, {{naam}}!",
+    "buddy": "buddy",
+    "tijdlijn": {
+      "account": "Account gemaakt",
+      "email": "E-mail bevestigd",
+      "controle": "Wij controleren je gegevens",
+      "code": "Code per e-mail"
+    },
+    "status": {
+      "klaar": "Voltooid",
+      "bezig": "Bezig · ± 2 werkdagen",
+      "wacht": "Daarmee activeer je je account"
+    },
+    "codeTitel": "Code ontvangen?",
+    "codeLabel": "Activatiecode, 6 cijfers",
+    "codeHint": "Gebruik 123456 voor deze demo.",
+    "activeer": "Activeren",
+    "geactiveerd": "Geactiveerd",
+    "geenMail": "Geen mail? Kijk in je spam.",
+    "verderVrijwilliger": "Verder als vrijwilliger (demo)",
+    "verderProfessioneel": "Verder als professional (demo)",
+    "fout": {
+      "lengte": "Vul de code van 6 cijfers in.",
+      "ongeldig": "Deze activatiecode is niet juist.",
+      "onbekend": "Activeren lukte niet. Probeer opnieuw."
+    }
+  },
+  "buddySchermen": {
+    "tabs": {
+      "aanvragen": "Aanvragen",
+      "mijnHulp": "Mijn hulp",
+      "profiel": "Profiel"
+    }
+  },
+  "buddyAanvragen": {
+    "groet": "Hallo {{naam}}",
+    "erkend": "Erkend door vzw",
+    "titel": "Open aanvragen",
+    "aantal": "{{gemeente}} · {{count}} aanvragen",
+    "lijst": "Lijst",
+    "kaart": "Kaart",
+    "geenAanvragen": "Er zijn nu geen open aanvragen in je buurt.",
+    "bekijken": "Bekijken",
+    "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
+    "kaartDatum": "{{dag}} {{datum}} · {{van}} · ca. {{afstand}}",
+    "zones": "Zones bij benadering · geen adressen",
+    "markering": "Aanvraag {{nummer}}: {{soort}}",
+    "soort": {
+      "boodschappen": "Boodschappen",
+      "poetsen": "Poetsen",
+      "begeleiding": "Begeleiding naar afspraak"
+    },
+    "trimester": {
+      "een": "1ste trimester",
+      "twee": "2de trimester",
+      "drie": "3de trimester"
+    }
+  },
+  "buddyAanvraag": {
+    "ondertitel": "Aanvraag van een zwangere vrouw · {{trimester}}",
+    "moment": "{{datum}} · {{van}} – {{tot}}",
+    "privacy": "Naam en adres zie je pas als je aanvaardt.",
+    "aanvaarden": "Aanvraag aanvaarden",
+    "bevestigTitel": "Deze aanvraag aanvaarden?",
+    "bevestigUitleg": "Je belooft om op dit moment te helpen. Daarna zie je haar gegevens.",
+    "bevestigKnop": "Aanvaarden",
+    "aanvaard": "Aanvaard. Je helpt {{naam}}. Je vindt deze aanvraag terug bij Mijn hulp.",
+    "aanvaardZonderNaam": "Aanvaard. Je vindt deze aanvraag terug bij Mijn hulp.",
+    "nietBeschikbaar": "Deze aanvraag is niet meer beschikbaar. Misschien heeft een andere buddy ze al aanvaard.",
+    "nietGevonden": "We vinden deze aanvraag niet meer.",
+    "fout": "Er ging iets mis. Probeer het opnieuw.",
+    "terugNaarAanvragen": "Terug naar aanvragen"
+  },
+  "buddyGedragscode": {
+    "titel": "Onze gedragscode",
+    "ondertitel": "Lees dit voor je eerste hulpbeurt",
+    "medischTitel": "Geen medisch advies",
+    "medischTekst": "Heeft ze klachten of een alarmsignaal? Bel meteen 112.",
+    "privacyTitel": "Privacy is heilig",
+    "privacyTekst": "Geen foto’s, geen verhalen over haar aan anderen, adres niet delen.",
+    "afspraakTitel": "Afspraak is afspraak",
+    "afspraakTekst": "Kan je toch niet? Meld het minstens 24 uur vooraf in de app.",
+    "grenzenTitel": "Respecteer grenzen",
+    "grenzenTekst": "Zij beslist wat je doet en waar je komt.",
+    "geldTitel": "Geen geld of geschenken",
+    "geldTekst": "Je helpt gratis en neemt niets aan, ook geen fooi.",
+    "vinkje": "Ik volg de gedragscode.",
+    "eerstAanvinken": "Vink eerst aan dat je akkoord gaat",
+    "akkoord": "Akkoord, aanvraag aanvaarden",
+    "akkoordZonderAanvraag": "Akkoord",
+    "fout": "Er ging iets mis. Probeer het opnieuw.",
+    "terug": "Terug naar de aanvraag"
+  },
+  "buddyHulp": {
+    "hulpbeurten_one": "hulpbeurt",
+    "hulpbeurten_other": "hulpbeurten",
+    "score": "gemiddelde score",
+    "geenScore": "nog geen score",
+    "gepland": "Gepland",
+    "geplandTitel": "{{soort}} voor {{naam}}",
+    "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
+    "geenGepland": "Je hebt nog geen geplande hulp. Aanvaarde aanvragen komen hier.",
+    "nieuwsTitel": "Nieuws van je vzw",
+    "nieuwsUitleg": "Oproepen en opleidingen · in de app, geen nummers zichtbaar",
+    "nieuwsVolgt": "Het nieuws van je vzw volgt in een volgende stap.",
+    "reviews": "Reviews",
+    "geenReviews": "Je hebt nog geen reviews."
+  },
+  "buddyBericht": {
+    "ondertitel": "{{soort}} · {{datum}} · {{van}}",
+    "privacy": "Jullie zien elkaars telefoonnummer niet. Berichten verdwijnen 30 dagen na de hulp.",
+    "vandaag": "Vandaag",
+    "geenBerichten": "Nog geen berichten. Stuur als eerste een bericht.",
+    "placeholder": "Schrijf een bericht…",
+    "invoerLabel": "Bericht aan {{naam}}",
+    "versturen": "Bericht versturen",
+    "jij": "Jij: {{tekst}}",
+    "zij": "{{naam}}: {{tekst}}",
+    "fout": "Je bericht is niet verstuurd. Probeer het opnieuw.",
+    "nietGevonden": "We vinden dit gesprek niet meer.",
+    "terug": "Terug naar Mijn hulp"
+  },
+  "buddyProfiel": {
+    "titel": "Mijn profiel",
+    "erkend": "Erkend door vzw · {{datum}}",
+    "hoeIkHelp": "Hoe ik help",
+    "gemeente": "Gemeente",
+    "waarmee": "Waarmee help ik?",
+    "wanneer": "Wanneer ben ik vrij?",
+    "nogNiets": "Nog niets gekozen",
+    "aanpassenVolgt": "Aanpassen kan in een volgende versie.",
+    "info": "Info",
+    "gedragscode": "Gedragscode",
+    "nieuws": "Nieuws van je vzw",
+    "afmelden": "Afmelden",
+    "verwijderen": "Account verwijderen",
+    "verwijderTitel": "Account verwijderen?",
+    "verwijderUitleg": "Je buddyaccount en je gegevens worden gewist. Je kan dit niet ongedaan maken.",
+    "verwijderKnop": "Verwijderen",
+    "verwijderFout": "Je account is niet verwijderd. Probeer het opnieuw."
+  },
   "registreren": {
     "titel": "Account maken",
     "ondertitel": "Het duurt maar 2 minuten.",
