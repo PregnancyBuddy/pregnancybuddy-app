@@ -62,7 +62,7 @@ export default function ErkenningScherm() {
             />
           </View>
         ) : (
-          <Text style={styles.klaar}>{e.status === 'erkend' ? 'Activatiecode gemaild' : 'Geweigerd'}</Text>
+          <Text style={styles.klaar}>{e.status === 'erkend' ? 'Activatiecode gemaild' : 'Geen code gestuurd'}</Text>
         ),
     },
   ];
