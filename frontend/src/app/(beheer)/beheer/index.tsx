@@ -46,7 +46,7 @@ function DashboardInhoud({ data }: { data: BeheerData }) {
         />
         <StatCard
           titel="Erkende buddy's"
-          waarde={statistieken.erkendeBuddys}
+          waarde={tellers.erkendeBuddys}
           icoon={ShieldCheck}
           kleur="groen"
           extra={{ tekst: `+${statistieken.nieuweBuddysDezeMaand} deze maand`, soort: 'goed' }}

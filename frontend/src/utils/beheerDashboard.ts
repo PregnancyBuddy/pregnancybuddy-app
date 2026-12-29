@@ -7,13 +7,15 @@ export type WachtItem = {
   href: '/beheer/erkenning' | '/beheer/meldingen' | '/beheer/taken';
 };
 
-export function telDashboard({ erkenningen, meldingen, taken, hulpaanvragen }: BeheerData) {
+export function telDashboard({ erkenningen, meldingen, taken, hulpaanvragen, statistieken }: BeheerData) {
   // Meldingen over een hulpbeurt. Een melding over een taak hoort bij de taakbibliotheek.
   const openMeldingen = meldingen.filter((m) => m.status === 'open' && m.onderwerp === 'buddy');
   // Open = nog niet afgelopen: er is nog geen buddy, of de buddy moet nog langsgaan.
   const openAanvragen = hulpaanvragen.filter((h) => h.status === 'open' || h.status === 'aanvaard');
   return {
     wachtendeBuddys: erkenningen.filter((e) => e.status === 'in_afwachting').length,
+    // Wie je hier goedkeurt, telt meteen mee bij de erkende buddy's.
+    erkendeBuddys: statistieken.erkendeBuddys + erkenningen.filter((e) => e.status === 'erkend').length,
     openMeldingen: openMeldingen.length,
     dringendeMeldingen: openMeldingen.filter((m) => m.dringend).length,
     takenNaTeKijken: taken.filter((t) => t.status !== 'nagekeken').length,
