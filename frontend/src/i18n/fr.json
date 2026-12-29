@@ -18,6 +18,213 @@
     "alAccount": "J'ai déjà un compte",
     "buddyWorden": "Je veux devenir buddy"
   },
+  "buddyRegistreren": {
+    "tijd": "5 étapes rapides · ± 2 minutes",
+    "volgende": "Suivant",
+    "aanvragen": "Demander un compte",
+    "voornaam": "Prénom",
+    "vzw": "Ton asbl",
+    "vzwVoorbeeld": "Nom de l'asbl",
+    "vzwHulp": "Nous contacterons ton asbl",
+    "gemeente": "Commune",
+    "gemeenteVoorbeeld": "Par exemple Anderlecht",
+    "gemeenteHulp": "Tu ne vois que les demandes près de chez toi",
+    "hulpHulp": "Choisis une ou plusieurs options",
+    "dagenHulp": "Tu peux tout modifier plus tard dans ton profil",
+    "verzondenTitel": "Demande reçue",
+    "verzondenTekst": "Ta demande de compte buddy a été envoyée. L'asbl te contactera pour l'activation.",
+    "naarWelkom": "Retour à l'accueil",
+    "rol": {
+      "vrijwilliger": "Bénévole",
+      "vrijwilligerUitleg": "Aide pratique via une asbl",
+      "vroedvrouw": "Sage-femme",
+      "vroedvrouwUitleg": "Répondre aux questions par message"
+    },
+    "hulp": {
+      "boodschappen": "Courses",
+      "poetsen": "Ménage",
+      "begeleiding": "Accompagnement à un rendez-vous"
+    },
+    "dagen": {
+      "maandag": "Lun",
+      "dinsdag": "Mar",
+      "woensdag": "Mer",
+      "donderdag": "Jeu",
+      "vrijdag": "Ven",
+      "zaterdag": "Sam",
+      "zondag": "Dim"
+    },
+    "fout": {
+      "naamVzw": "Indique ton prénom et le nom de ton asbl.",
+      "gemeente": "Indique ta commune.",
+      "hulp": "Choisis au moins un type d'aide.",
+      "beschikbaarheid": "Choisis au moins un jour disponible.",
+      "onbekend": "Ta demande n'a pas été envoyée. Réessaie."
+    },
+    "stap1": {
+      "titel": "Comment veux-tu aider ?",
+      "uitleg": "Choisis ce qui te correspond."
+    },
+    "stap2": {
+      "titel": "À propos de toi",
+      "uitleg": "Pour que les mamans sachent qui tu es."
+    },
+    "stap3": {
+      "titel": "Où habites-tu ?",
+      "uitleg": "Tu aides dans ton quartier."
+    },
+    "stap4": {
+      "titel": "Comment aides-tu ?",
+      "uitleg": "Tu ne reçois que ces demandes."
+    },
+    "stap5": {
+      "titel": "Quand es-tu disponible ?",
+      "uitleg": "Tu choisis toujours les demandes que tu acceptes."
+    }
+  },
+  "buddyActivatie": {
+    "titel": "Presque prêt",
+    "bedankt": "Merci, {{naam}} !",
+    "buddy": "buddy",
+    "tijdlijn": {
+      "account": "Compte créé",
+      "email": "E-mail confirmé",
+      "controle": "Nous vérifions tes informations",
+      "code": "Code par e-mail"
+    },
+    "status": {
+      "klaar": "Terminé",
+      "bezig": "En cours · ± 2 jours ouvrables",
+      "wacht": "Il activera ton compte"
+    },
+    "codeTitel": "Tu as reçu le code ?",
+    "codeLabel": "Code d'activation, 6 chiffres",
+    "codeHint": "Utilise 123456 pour cette démo.",
+    "activeer": "Activer",
+    "geactiveerd": "Activé",
+    "geenMail": "Pas de mail ? Vérifie tes courriers indésirables.",
+    "verderVrijwilliger": "Continuer comme bénévole (démo)",
+    "verderProfessioneel": "Continuer comme professionnelle (démo)",
+    "fout": {
+      "lengte": "Saisis le code à 6 chiffres.",
+      "ongeldig": "Ce code d'activation n'est pas correct.",
+      "onbekend": "L'activation a échoué. Réessaie."
+    }
+  },
+  "buddySchermen": {
+    "tabs": {
+      "aanvragen": "Demandes",
+      "mijnHulp": "Mon aide",
+      "profiel": "Profil"
+    }
+  },
+  "buddyAanvragen": {
+    "groet": "Bonjour {{naam}}",
+    "erkend": "Reconnu par l'asbl",
+    "titel": "Demandes ouvertes",
+    "aantal": "{{gemeente}} · {{count}} demandes",
+    "lijst": "Liste",
+    "kaart": "Carte",
+    "geenAanvragen": "Il n'y a pas de demande ouverte dans ton quartier pour le moment.",
+    "bekijken": "Voir",
+    "datumTijd": "{{dag}} {{datum}} · {{van}} – {{tot}}",
+    "kaartDatum": "{{dag}} {{datum}} · {{van}} · env. {{afstand}}",
+    "zones": "Zones approximatives · pas d'adresses",
+    "markering": "Demande {{nummer}} : {{soort}}",
+    "soort": {
+      "boodschappen": "Courses",
+      "poetsen": "Ménage",
+      "begeleiding": "Accompagnement à un rendez-vous"
+    },
+    "trimester": {
+      "een": "1er trimestre",
+      "twee": "2e trimestre",
+      "drie": "3e trimestre"
+    }
+  },
+  "buddyAanvraag": {
+    "ondertitel": "Demande d’une femme enceinte · {{trimester}}",
+    "moment": "{{datum}} · {{van}} – {{tot}}",
+    "privacy": "Tu verras son nom et son adresse seulement après avoir accepté.",
+    "aanvaarden": "Accepter la demande",
+    "bevestigTitel": "Accepter cette demande ?",
+    "bevestigUitleg": "Tu t'engages à aider à ce moment-là. Ensuite, tu verras ses coordonnées.",
+    "bevestigKnop": "Accepter",
+    "aanvaard": "Acceptée. Tu aides {{naam}}. Tu retrouveras cette demande dans Mon aide.",
+    "aanvaardZonderNaam": "Acceptée. Tu retrouveras cette demande dans Mon aide.",
+    "nietBeschikbaar": "Cette demande n'est plus disponible. Un autre buddy l'a peut-être déjà acceptée.",
+    "nietGevonden": "Nous ne trouvons plus cette demande.",
+    "fout": "Un problème est survenu. Réessaie.",
+    "terugNaarAanvragen": "Retour aux demandes"
+  },
+  "buddyGedragscode": {
+    "titel": "Notre code de conduite",
+    "ondertitel": "Lis ceci avant ta première aide",
+    "medischTitel": "Pas de conseil médical",
+    "medischTekst": "Elle a des plaintes ou un signal d’alarme ? Appelle tout de suite le 112.",
+    "privacyTitel": "La vie privée est sacrée",
+    "privacyTekst": "Pas de photos, pas d’histoires sur elle à d’autres, ne partage pas son adresse.",
+    "afspraakTitel": "Un rendez-vous est un rendez-vous",
+    "afspraakTekst": "Tu ne peux finalement pas ? Signale-le au moins 24 heures à l’avance dans l’app.",
+    "grenzenTitel": "Respecte les limites",
+    "grenzenTekst": "C’est elle qui décide ce que tu fais et où tu vas.",
+    "geldTitel": "Pas d’argent ni de cadeaux",
+    "geldTekst": "Tu aides gratuitement et n’acceptes rien, pas même un pourboire.",
+    "vinkje": "Je respecte le code de conduite.",
+    "eerstAanvinken": "Coche d’abord que tu es d’accord",
+    "akkoord": "D’accord, accepter la demande",
+    "akkoordZonderAanvraag": "D’accord",
+    "fout": "Un problème est survenu. Réessaie.",
+    "terug": "Retour à la demande"
+  },
+  "buddyHulp": {
+    "hulpbeurten_one": "aide",
+    "hulpbeurten_other": "aides",
+    "score": "note moyenne",
+    "geenScore": "pas encore de note",
+    "gepland": "Prévu",
+    "geplandTitel": "{{soort}} pour {{naam}}",
+    "geplandDetail": "{{dag}} {{datum}} · {{van}} · {{gemeente}}",
+    "geenGepland": "Tu n'as pas encore d'aide prévue. Les demandes acceptées apparaissent ici.",
+    "nieuwsTitel": "Nouvelles de ton asbl",
+    "nieuwsUitleg": "Appels et formations · dans l'app, aucun numéro visible",
+    "nieuwsVolgt": "Les nouvelles de ton asbl arriveront dans une prochaine étape.",
+    "reviews": "Avis",
+    "geenReviews": "Tu n'as pas encore d'avis."
+  },
+  "buddyBericht": {
+    "ondertitel": "{{soort}} · {{datum}} · {{van}}",
+    "privacy": "Vous ne voyez pas vos numéros de téléphone. Les messages disparaissent 30 jours après l’aide.",
+    "vandaag": "Aujourd'hui",
+    "geenBerichten": "Pas encore de messages. Envoie le premier message.",
+    "placeholder": "Écris un message…",
+    "invoerLabel": "Message à {{naam}}",
+    "versturen": "Envoyer le message",
+    "jij": "Toi : {{tekst}}",
+    "zij": "{{naam}} : {{tekst}}",
+    "fout": "Ton message n'a pas été envoyé. Réessaie.",
+    "nietGevonden": "Nous ne trouvons plus cette conversation.",
+    "terug": "Retour à Mon aide"
+  },
+  "buddyProfiel": {
+    "titel": "Mon profil",
+    "erkend": "Reconnu par l’asbl · {{datum}}",
+    "hoeIkHelp": "Comment j’aide",
+    "gemeente": "Commune",
+    "waarmee": "Pour quoi j’aide ?",
+    "wanneer": "Quand suis-je libre ?",
+    "nogNiets": "Rien choisi pour l’instant",
+    "aanpassenVolgt": "Tu pourras modifier ceci dans une prochaine version.",
+    "info": "Info",
+    "gedragscode": "Code de conduite",
+    "nieuws": "Nouvelles de ton asbl",
+    "afmelden": "Se déconnecter",
+    "verwijderen": "Supprimer le compte",
+    "verwijderTitel": "Supprimer le compte ?",
+    "verwijderUitleg": "Ton compte buddy et tes données seront effacés. Tu ne peux pas annuler cette action.",
+    "verwijderKnop": "Supprimer",
+    "verwijderFout": "Ton compte n’a pas été supprimé. Réessaie."
+  },
   "registreren": {
     "titel": "Créer un compte",
     "ondertitel": "Ça ne prend que 2 minutes.",

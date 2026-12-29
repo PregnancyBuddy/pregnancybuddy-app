@@ -27,7 +27,13 @@ export default function DevScherm() {
   const { t } = useTranslation();
   // Geen vorig scherm (bv. na herladen)? Dan terug naar welkom.
   const onBack = useTerug('/welkom');
-  const { status, rol, voornaam, meldAf } = useAuth();
+  const { status, rol, voornaam, meldAan, meldAf } = useAuth();
+
+  /** Mock-beheerder (zie services/auth.ts): meteen naar het beheer, zonder het aanmeldformulier. */
+  async function openAlsBeheerder() {
+    const r = await meldAan('beheer@voorbeeld.be', 'Wachtwoord12');
+    if (r.ok) router.push('/beheer');
+  }
 
   // In de echte app (productie) bestaat dit scherm niet.
   if (!__DEV__) {
@@ -49,6 +55,7 @@ export default function DevScherm() {
       {/* Enkel om te testen: wie is aangemeld? (geen e-mail of token tonen) */}
       <Card style={{ gap: afstanden.sm }}>
         <AppText variant="caption">{status === 'aangemeld' ? `Aangemeld: ${voornaam} (${rol})` : 'Niet aangemeld'}</AppText>
+        <Button title="Open als beheerder" onPress={openAlsBeheerder} />
         {status === 'aangemeld' ? <Button variant="ghost" title="Afmelden" onPress={meldAf} /> : null}
         {/* Ook de testaccounts en een afgesloten zwangerschap weg: zo kan je V21 opnieuw testen. */}
         <Button variant="ghost" title="Alle testgegevens wissen" onPress={() => meldAf().then(wisAlles)} />

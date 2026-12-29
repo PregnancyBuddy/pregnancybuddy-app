@@ -10,7 +10,7 @@ import { kleuren, lettertypen } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollNaarVeld } from '@/hooks/useScrollNaarVeld';
 import type { Taal } from '@/i18n';
-import type { AuthFout, Rol } from '@/services/auth';
+import type { AuthFout, RegistreerRol } from '@/services/auth';
 import {
   eersteFout,
   normaliseerEmail,
@@ -27,7 +27,7 @@ type AlgemeneFout = 'validatie.controleerVelden' | `authFout.${AuthFout}`;
 export default function RegistrerenScherm() {
   const { t, i18n } = useTranslation();
   const { registreer } = useAuth();
-  const [rol, setRol] = useState<Rol>('zwanger');
+  const [rol, setRol] = useState<RegistreerRol>('zwanger');
   const [waarden, setWaarden] = useState<Record<RegistratieVeld, string>>({ voornaam: '', email: '', wachtwoord: '' });
   // We bewaren sleutels, geen zinnen: zo veranderen de foutmeldingen mee als je van taal wisselt.
   const [fouten, setFouten] = useState<Fouten<RegistratieVeld>>({});
