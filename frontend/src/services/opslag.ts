@@ -23,6 +23,7 @@ import type { Taal } from '@/i18n';
 import type { AgendaApp } from '@/services/agenda';
 import type { Gebruiker } from '@/services/auth';
 import type { Bericht } from '@/services/berichten';
+import type { NepBuddy } from '@/services/buddy';
 import type { Volglink } from '@/services/delen';
 import type { Gezondheid } from '@/services/gezondheid';
 import type { Aanvraag, AanvraagDetail } from '@/services/hulp';
@@ -48,6 +49,8 @@ export type Opslag = {
   sessie: { gebruiker: Gebruiker; zwangerschap: Zwangerschap | null } | null;
   nepAccounts: NepAccount[];
   nepZwangerschappen: Record<string, Zwangerschap>;
+  /** Per buddy: activatie, profiel, aanvaarde hulp en berichten. */
+  nepBuddies: Record<string, NepBuddy>;
   fase: Record<string, Fase>;
   agenda: AgendaApp | null;
   /** null = nog nooit geladen. */
@@ -98,6 +101,7 @@ const SLEUTELS: { [K in keyof Opslag]: Instelling<Opslag[K]> } = {
   // Enkel voor de mock: de "database" van de testaccounts.
   nepAccounts: { begin: [], veilig: true, blijft: true },
   nepZwangerschappen: { begin: {}, veilig: true, blijft: true },
+  nepBuddies: { begin: {}, veilig: true, blijft: true },
   // TODO backend: geen endpoint om een zwangerschap af te sluiten of de geboorte te melden.
   fase: { begin: {}, veilig: true, blijft: true },
   // Met welke agenda-app gekoppeld (V08): de backend weet enkel of er een feed is.
@@ -287,7 +291,7 @@ export function zet<K extends keyof Opslag>(naam: K, waarde: Opslag[K] | ((oud: 
 
 /** Alles wat van haar op deze gsm staat, voor "Mijn gegevens downloaden" (V28). Zonder token en zonder testaccounts. */
 export function exporteer(): Partial<Opslag> {
-  const nooit: (keyof Opslag)[] = ['token', 'eigenaar', 'nepAccounts', 'nepZwangerschappen', 'fase', 'ingetrokken'];
+  const nooit: (keyof Opslag)[] = ['token', 'eigenaar', 'nepAccounts', 'nepZwangerschappen', 'nepBuddies', 'fase', 'ingetrokken'];
   return Object.fromEntries(NAMEN.filter((n) => !nooit.includes(n)).map((n) => [n, geheugen[n]]));
 }
 

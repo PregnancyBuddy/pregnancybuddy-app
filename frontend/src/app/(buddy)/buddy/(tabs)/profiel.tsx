@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-nat
 import { AppText, Card, FormulierScherm, GradientHeader } from '@/components/ui';
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
-import { haalProfiel, verwijderBuddyAccount, type BuddyProfiel } from '@/services/buddy';
+import { haalProfiel, wisBuddyGegevens, type BuddyProfiel } from '@/services/buddy';
 import { bevestig } from '@/utils/bevestig';
 import { dagMaand } from '@/utils/buddyDatum';
 import { korteWeekdag, naarIso, plusDagen, vanIso } from '@/utils/datum';
@@ -21,7 +21,7 @@ const EEN_MAANDAG = '2026-11-30';
 
 export default function BuddyProfielTab() {
   const { t, i18n } = useTranslation();
-  const { meldAf } = useAuth();
+  const { gebruiker, meldAf, verwijderAccount: verwijderLogin } = useAuth();
   const [profiel, setProfiel] = useState<BuddyProfiel | null>(null);
   const [verwijderen, setVerwijderen] = useState(false);
 
@@ -58,9 +58,9 @@ export default function BuddyProfielTab() {
     if (!zeker) return;
     setVerwijderen(true);
     try {
-      const resultaat = await verwijderBuddyAccount();
-      if (!resultaat.ok) throw new Error('verwijderen');
-      await meldAf();
+      // Eerst het login-account (dat meldt ook af), dan wat we van deze buddy bewaarden. Zonder login enkel dat laatste.
+      if (gebruiker && !(await verwijderLogin()).ok) throw new Error('verwijderen');
+      if (!(await wisBuddyGegevens(gebruiker?.id)).ok) throw new Error('verwijderen');
       naarWelkom();
     } catch {
       setVerwijderen(false);
