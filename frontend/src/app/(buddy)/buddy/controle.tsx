@@ -15,7 +15,7 @@ import {
   type BuddyActivatie,
   type RegistratieRol,
 } from '@/services/buddy';
-import { dagEnMaand } from '@/utils/buddyDatum';
+import { langeDatum } from '@/utils/datum';
 
 const STAP_TITELS = {
   account: 'buddyActivatie.tijdlijn.account',
@@ -167,7 +167,7 @@ function TijdlijnRij({ stap, laatste }: { stap: ActivatieStap; laatste: boolean 
   const { t, i18n } = useTranslation();
   // Voltooide stappen tonen de datum (zoals buddy-02), de andere hun status.
   const onderschrift =
-    stap.status === 'klaar' && stap.datum ? dagEnMaand(stap.datum, i18n.language) : t(STATUS_TEKSTEN[stap.status]);
+    stap.status === 'klaar' && stap.datum ? langeDatum(stap.datum, i18n.language) : t(STATUS_TEKSTEN[stap.status]);
   return (
     <View style={styles.tijdlijnRij}>
       <View style={styles.tijdlijnRail}>

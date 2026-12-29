@@ -11,7 +11,8 @@ import { AppText, Badge, Card } from '@/components/ui';
 import { kleuren, lettertypen, homeVerloop } from '@/constants/theme';
 import type { Aanvraag, BuddyProfiel, HulpSoort } from '@/services/buddy';
 import { haalOpenAanvragen, haalProfiel } from '@/services/buddy';
-import { dagMaand, korteWeekdag } from '@/utils/datum';
+import { dagMaand } from '@/utils/buddyDatum';
+import { korteWeekdag } from '@/utils/datum';
 
 type Weergave = 'lijst' | 'kaart';
 

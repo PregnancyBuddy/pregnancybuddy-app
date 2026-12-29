@@ -11,7 +11,8 @@ import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { haalProfiel, verwijderBuddyAccount, type BuddyProfiel } from '@/services/buddy';
 import { bevestig } from '@/utils/bevestig';
-import { dagMaand, korteWeekdag, naarIso, plusDagen, vanIso } from '@/utils/datum';
+import { dagMaand } from '@/utils/buddyDatum';
+import { korteWeekdag, naarIso, plusDagen, vanIso } from '@/utils/datum';
 
 /** Rode tekst voor "Account verwijderen", zoals in het prototype. */
 const ROOD = '#B3261E';

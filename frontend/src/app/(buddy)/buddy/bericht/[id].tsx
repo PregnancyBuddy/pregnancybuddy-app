@@ -22,7 +22,7 @@ import { Avatar } from '@/components/hulp/Avatar';
 import { AppText, Melding } from '@/components/ui';
 import { homeVerloop, kleuren, lettertypen } from '@/constants/theme';
 import { haalAanvraag, haalBerichten, stuurBericht, type Aanvraag, type Bericht } from '@/services/buddy';
-import { buddyKorteDatum } from '@/utils/datum';
+import { buddyKorteDatum } from '@/utils/buddyDatum';
 
 type Gesprek = { aanvraag: Aanvraag | null; berichten: Bericht[] };
 

@@ -8,8 +8,8 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-nat
 import { AppText, Card, FormulierScherm, GradientHeader } from '@/components/ui';
 import { kleuren, lettertypen, zwangerKleuren } from '@/constants/theme';
 import { haalMijnAanvragen, haalReviews, type Aanvraag, type Review } from '@/services/buddy';
-import { buddyLocale, dagEnMaand } from '@/utils/buddyDatum';
-import { dagMaand, korteWeekdag } from '@/utils/datum';
+import { buddyLocale, dagMaand } from '@/utils/buddyDatum';
+import { korteWeekdag, langeDatum } from '@/utils/datum';
 
 /** Zelfde sterkleur als het reviewscherm van de zwangere vrouw (app/review/[id].tsx). */
 const STER_KLEUR = '#F2A900';
@@ -158,7 +158,7 @@ function ReviewKaart({ review, taal }: { review: Review; taal: string }) {
       </View>
       <AppText variant="body">{review.tekst}</AppText>
       <AppText variant="caption" color={kleuren.tekstGrijs}>
-        {dagEnMaand(review.datum, taal)}
+        {langeDatum(review.datum, taal)}
       </AppText>
     </Card>
   );

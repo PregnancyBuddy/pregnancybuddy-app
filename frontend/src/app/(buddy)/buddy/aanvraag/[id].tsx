@@ -12,7 +12,7 @@ import { AppText, BottomBar, Card, FormulierScherm, GradientHeader, Melding } fr
 import { kleuren } from '@/constants/theme';
 import { aanvaardAanvraag, haalAanvraag, heeftGedragscodeAanvaard, type Aanvraag } from '@/services/buddy';
 import { bevestig } from '@/utils/bevestig';
-import { buddyLangeDatum } from '@/utils/datum';
+import { dagTekst } from '@/utils/datum';
 
 const TRIMESTER_TITELS = {
   1: 'buddyAanvragen.trimester.een',
@@ -90,7 +90,7 @@ export default function BuddyAanvraagDetail() {
     await voerAanvaardenUit(aanvraag.id);
   }
 
-  const datum = aanvraag ? buddyLangeDatum(aanvraag.datum, i18n.language) : '';
+  const datum = aanvraag ? dagTekst(aanvraag.datum, i18n.language) : '';
   const isAanvaard = aanvraag?.status === 'aanvaard';
   // Na "niet meer beschikbaar" heeft opnieuw proberen geen zin: dan enkel terug naar de lijst.
   const kanAanvaarden = aanvraag?.status === 'open' && fout !== 'nietBeschikbaar';
@@ -129,7 +129,7 @@ export default function BuddyAanvraagDetail() {
               <Clock3 size={20} color={kleuren.paarsAccent} />
               <AppText variant="subtitle" style={styles.rijTekst}>
                 {t('buddyAanvraag.moment', {
-                  datum: datum.charAt(0).toLocaleUpperCase() + datum.slice(1),
+                  datum,
                   van: aanvraag.van,
                   tot: aanvraag.tot,
                 })}
