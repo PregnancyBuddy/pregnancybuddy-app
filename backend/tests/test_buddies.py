@@ -39,9 +39,9 @@ def organisations():
 
 
 @pytest.fixture
-def organisation_id(organisations):
+def organisation_id(organisations, admin):
     """Create a test vzw through the API and return its id."""
-    response = client.post("/organisations", json={"name": f"Test vzw {uuid.uuid4()}"})
+    response = client.post("/organisations", json={"name": f"Test vzw {uuid.uuid4()}"}, headers=admin.headers)
     new_id = uuid.UUID(response.json()["id"])
     organisations.append(new_id)
     return new_id
@@ -63,7 +63,7 @@ def profile_body(organisation_id, help_types=("groceries",), postal_code=TEST_PO
 
 
 @pytest.fixture
-def make_buddy(make_account, organisation_id):
+def make_buddy(make_account, organisation_id, admin):
     """Register a helper and create her profile through the API; returns the profile as JSON."""
 
     def _make(help_types=("groceries",), recognized=False, role="buddy", with_organisation=True):
@@ -71,7 +71,7 @@ def make_buddy(make_account, organisation_id):
         body = profile_body(organisation_id if with_organisation else None, help_types)
         profile = client.post("/buddies", json=body, headers=account.headers).json()
         if recognized:
-            profile = client.patch(f"/buddies/{profile['id']}/recognize").json()
+            profile = client.patch(f"/buddies/{profile['id']}/recognize", headers=admin.headers).json()
         return profile
 
     return _make
@@ -80,21 +80,31 @@ def make_buddy(make_account, organisation_id):
 # --- Organisations ----------------------------------------------------------------
 
 
-def test_create_organisation_gives_201(organisations):
+def test_create_organisation_gives_201(organisations, admin):
     name = f"Test vzw {uuid.uuid4()}"
-    response = client.post("/organisations", json={"name": name, "contact_email": "info@vzw.test"})
+    body = {"name": name, "contact_email": "info@vzw.test"}
+    response = client.post("/organisations", json=body, headers=admin.headers)
 
     assert response.status_code == 201
     organisations.append(uuid.UUID(response.json()["id"]))
     assert response.json()["name"] == name
 
 
-def test_create_organisation_twice_gives_409(organisations):
+def test_create_organisation_twice_gives_409(organisations, admin):
     name = f"Test vzw {uuid.uuid4()}"
-    first = client.post("/organisations", json={"name": name})
+    first = client.post("/organisations", json={"name": name}, headers=admin.headers)
     organisations.append(uuid.UUID(first.json()["id"]))
 
-    assert client.post("/organisations", json={"name": name}).status_code == 409
+    second = client.post("/organisations", json={"name": name}, headers=admin.headers)
+    assert second.status_code == 409
+
+
+@pytest.mark.parametrize("role", ["pregnant", "buddy", "midwife"])
+def test_only_an_admin_can_add_an_organisation(make_account, role):
+    body = {"name": f"Test vzw {uuid.uuid4()}"}
+    assert client.post("/organisations", json=body).status_code == 401
+    assert client.post("/organisations", json=body, headers=make_account(role).headers).status_code == 403
+    assert body["name"] not in [o["name"] for o in client.get("/organisations").json()]
 
 
 def test_list_organisations_contains_new_one(organisation_id):
@@ -231,28 +241,50 @@ def test_get_buddy_without_login_gives_401(make_buddy):
 # --- PATCH /buddies/{id}/recognize ------------------------------------------------
 
 
-def test_recognize_buddy(make_buddy):
+def test_recognize_buddy(make_buddy, admin):
     buddy = make_buddy()
 
-    response = client.patch(f"/buddies/{buddy['id']}/recognize")
+    response = client.patch(f"/buddies/{buddy['id']}/recognize", headers=admin.headers)
 
     assert response.status_code == 200
     assert response.json()["recognized"] is True
     assert response.json()["recognized_at"] is not None
 
 
-def test_recognize_twice_keeps_first_date(make_buddy):
+def test_recognize_twice_keeps_first_date(make_buddy, admin):
     buddy = make_buddy(recognized=True)
 
-    again = client.patch(f"/buddies/{buddy['id']}/recognize").json()
+    again = client.patch(f"/buddies/{buddy['id']}/recognize", headers=admin.headers).json()
     assert again["recognized_at"] == buddy["recognized_at"]
 
 
-def test_recognize_unknown_buddy_gives_404():
-    assert client.patch(f"/buddies/{uuid.uuid4()}/recognize").status_code == 404
+def test_recognize_unknown_buddy_gives_404(admin):
+    response = client.patch(f"/buddies/{uuid.uuid4()}/recognize", headers=admin.headers)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("role", ["pregnant", "buddy", "midwife"])
+def test_only_an_admin_can_recognize(make_buddy, make_account, role):
+    buddy = make_buddy()
+    path = f"/buddies/{buddy['id']}/recognize"
+    viewer = make_account(role)
+    assert client.patch(path).status_code == 401
+    assert client.patch(path, headers=viewer.headers).status_code == 403
+    assert client.get(f"/buddies/{buddy['id']}", headers=viewer.headers).json()["recognized"] is False
 
 
 # --- GET /buddies -----------------------------------------------------------------
+
+
+def test_first_name_in_the_list_and_the_profile_but_no_email(make_buddy, viewer):
+    buddy = make_buddy(recognized=True)
+    params = {"postal_code": TEST_POSTAL_CODE}
+    listed = client.get("/buddies", params=params, headers=viewer.headers)
+    profile = client.get(f"/buddies/{buddy['id']}", headers=viewer.headers)
+
+    assert [b["first_name"] for b in listed.json()] == ["Test"]  # the name of make_account
+    assert profile.json()["first_name"] == "Test"
+    assert "@" not in listed.text + profile.text
 
 
 def list_ids(viewer, **params):
