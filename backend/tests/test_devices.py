@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app.database import SessionLocal
 from app.main import app
 from app.models import Device, User
+from app.security import create_access_token
 
 client = TestClient(app)
 
@@ -48,8 +49,10 @@ def user_ids():
 
 
 def register(user_id, token, platform="android"):
-    """POST /devices and return the response."""
-    return client.post("/devices", json={"user_id": str(user_id), "push_token": token, "platform": platform})
+    """POST /devices logged in as this user, and return the response."""
+    user = User(id=user_id, role="pregnant")  # the token only needs the id and the role
+    headers = {"Authorization": f"Bearer {create_access_token(user)}"}
+    return client.post("/devices", json={"push_token": token, "platform": platform}, headers=headers)
 
 
 def devices_with_token(token) -> list[Device]:
@@ -90,8 +93,21 @@ def test_token_moves_to_the_new_user(user_ids):
     assert len(devices_with_token(token)) == 1
 
 
-def test_unknown_user_gives_404():
-    assert register(uuid.uuid4(), new_token()).status_code == 404
+def test_without_login_gives_401():
+    response = client.post("/devices", json={"push_token": new_token(), "platform": "android"})
+    assert response.status_code == 401
+
+
+def test_user_id_in_the_body_is_ignored(user_ids):
+    # An old app version may still send user_id: the phone is saved for the logged-in user.
+    user = User(id=user_ids[0], role="pregnant")
+    headers = {"Authorization": f"Bearer {create_access_token(user)}"}
+    body = {"user_id": str(user_ids[1]), "push_token": new_token(), "platform": "android"}
+
+    response = client.post("/devices", json=body, headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()["user_id"] == str(user_ids[0])
 
 
 def test_wrong_platform_gives_422(user_ids):

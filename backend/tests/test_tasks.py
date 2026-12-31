@@ -18,6 +18,11 @@ from app.tasks import generate_user_tasks, tasks_to_create
 
 client = TestClient(app)
 
+
+def log_in(user: User) -> None:
+    """Send the login token of this user with every request of this test (reset after the test)."""
+    client.headers["Authorization"] = f"Bearer {create_access_token(user)}"
+
 # Due date 1 June 2027 -> pregnancy started 25 August 2026.
 DUE_DATE = date(2027, 6, 1)
 
@@ -108,7 +113,7 @@ def test_generate_user_tasks_saves_tasks_once():
 
 @pytest.fixture
 def pregnancy_with_tasks():
-    """Saved user + pregnancy (week 14) + 2 rules + their tasks; all deleted after the test."""
+    """Saved user + pregnancy (week 14) + 2 rules + their tasks, logged in; all deleted after the test."""
     with SessionLocal() as db:
         user = User(
             id=uuid.uuid4(),
@@ -141,9 +146,11 @@ def pregnancy_with_tasks():
             ))
         db.commit()
         ids = (user.id, pregnancy.id, late_rule.id, next_rule.id)
+        log_in(user)
 
     yield ids[1]
 
+    client.headers.pop("Authorization", None)
     user_id, pregnancy_id, *rule_ids = ids
     with SessionLocal() as db:
         db.delete(db.get(Pregnancy, pregnancy_id))  # the database deletes its tasks (CASCADE)
@@ -164,8 +171,8 @@ def test_list_tasks_sorted_by_deadline(pregnancy_with_tasks):
     assert tasks[1]["overdue"] is False
 
 
-def test_list_tasks_unknown_pregnancy_gives_404():
-    response = client.get(f"/pregnancies/{uuid.uuid4()}/tasks")
+def test_list_tasks_unknown_pregnancy_gives_404(make_account):
+    response = client.get(f"/pregnancies/{uuid.uuid4()}/tasks", headers=make_account().headers)
     assert response.status_code == 404
 
 
@@ -183,8 +190,8 @@ def test_tick_and_untick_task(pregnancy_with_tasks):
     assert unticked.json()["done_at"] is None
 
 
-def test_update_unknown_task_gives_404():
-    response = client.patch(f"/tasks/{uuid.uuid4()}", json={"done": True})
+def test_update_unknown_task_gives_404(make_account):
+    response = client.patch(f"/tasks/{uuid.uuid4()}", json={"done": True}, headers=make_account().headers)
     assert response.status_code == 404
 
 
@@ -219,7 +226,9 @@ def test_create_pregnancy_also_creates_tasks():
         assert response.status_code == 201
         pregnancy_id = response.json()["id"]
 
-        tasks = client.get(f"/pregnancies/{pregnancy_id}/tasks").json()
+        tasks = client.get(
+            f"/pregnancies/{pregnancy_id}/tasks", headers={"Authorization": f"Bearer {token}"}
+        ).json()
         assert any(t["week_to"] == 32 and t["week_from"] == 30 for t in tasks)
     finally:
         with SessionLocal() as db:

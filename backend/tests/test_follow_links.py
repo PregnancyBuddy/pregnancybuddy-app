@@ -12,13 +12,19 @@ from fastapi.testclient import TestClient
 from app.database import SessionLocal
 from app.main import app
 from app.models import FollowLink, Pregnancy, TaskRule, User, UserTask
+from app.security import create_access_token
 
 client = TestClient(app)
 
 
+def log_in(user: User) -> None:
+    """Send the login token of this user with every request of this test (reset after the test)."""
+    client.headers["Authorization"] = f"Bearer {create_access_token(user)}"
+
+
 @pytest.fixture
 def pregnancy_id():
-    """User + pregnancy (week 14) + 2 tasks (one open, one done); everything deleted after the test."""
+    """User + pregnancy (week 14) + 2 tasks (one open, one done), logged in; everything deleted after the test."""
     with SessionLocal() as db:
         user = User(
             id=uuid.uuid4(),
@@ -50,9 +56,11 @@ def pregnancy_id():
         ])
         db.commit()
         ids = (user.id, pregnancy.id, open_rule.id, done_rule.id)
+        log_in(user)
 
     yield ids[1]
 
+    client.headers.pop("Authorization", None)
     user_id, preg_id, *rule_ids = ids
     with SessionLocal() as db:
         # Its tasks and follow links are deleted by the database (ON DELETE CASCADE).
@@ -91,10 +99,11 @@ def test_create_link_gives_secret_url(pregnancy_id):
     assert link["show_planning"] is False
 
 
-def test_unknown_pregnancy_gives_404():
-    unknown = uuid.uuid4()
-    assert client.post(f"/pregnancies/{unknown}/follow-links", json={"name": "mama"}).status_code == 404
-    assert client.get(f"/pregnancies/{unknown}/follow-links").status_code == 404
+def test_unknown_pregnancy_gives_404(make_account):
+    unknown, headers = uuid.uuid4(), make_account().headers
+    response = client.post(f"/pregnancies/{unknown}/follow-links", json={"name": "mama"}, headers=headers)
+    assert response.status_code == 404
+    assert client.get(f"/pregnancies/{unknown}/follow-links", headers=headers).status_code == 404
 
 
 def test_empty_name_is_refused(pregnancy_id):

@@ -108,7 +108,7 @@ def test_create_also_creates_tasks(woman, task_rule_id):
     due_date = (date.today() + timedelta(days=179)).isoformat()
     response = create(woman, due_date=due_date)
 
-    tasks = client.get(f"/pregnancies/{response.json()['id']}/tasks").json()
+    tasks = client.get(f"/pregnancies/{response.json()['id']}/tasks", headers=woman.headers).json()
     assert any(task["week_to"] == 32 for task in tasks)
 
 
