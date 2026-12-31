@@ -2,6 +2,8 @@
 
 GET    /pregnancies/{id}/medical-appointments  -> all appointments, the earliest first
 POST   /pregnancies/{id}/medical-appointments  -> add an appointment
+PATCH  /medical-appointments/{id}              -> change an appointment
+DELETE /medical-appointments/{id}              -> delete an appointment
 
 Only for the owner of the pregnancy (token): 404 for someone else's.
 Title and location are encrypted in the database (EncryptedText). Never log them.
@@ -9,12 +11,16 @@ An appointment with a buddy or midwife of the app is something else: see help_re
 """
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import MedicalAppointment, Pregnancy, User
-from app.schemas.medical_appointments import MedicalAppointmentCreate, MedicalAppointmentRead
+from app.schemas.medical_appointments import (
+    MedicalAppointmentCreate,
+    MedicalAppointmentRead,
+    MedicalAppointmentUpdate,
+)
 from app.security import get_current_user
 
 router = APIRouter(tags=["medical appointments"])
@@ -28,6 +34,19 @@ def _check_pregnancy(db: Session, pregnancy_id: uuid.UUID, user: User) -> None:
     pregnancy = db.get(Pregnancy, pregnancy_id)
     if pregnancy is None or pregnancy.user_id != user.id:
         raise HTTPException(status_code=404, detail="Pregnancy not found")
+
+
+def _get_appointment(db: Session, appointment_id: uuid.UUID, user: User) -> MedicalAppointment:
+    """Load an appointment of the logged-in user, or answer 404 (also when it is not hers)."""
+    appointment = (
+        db.query(MedicalAppointment)
+        .join(Pregnancy, MedicalAppointment.pregnancy_id == Pregnancy.id)
+        .filter(MedicalAppointment.id == appointment_id, Pregnancy.user_id == user.id)
+        .first()
+    )
+    if appointment is None:
+        raise HTTPException(status_code=404, detail="Appointment not found")
+    return appointment
 
 
 # --- Appointments -----------------------------------------------------------------
@@ -70,3 +89,34 @@ def create_medical_appointment(
     db.commit()
     db.refresh(appointment)
     return appointment
+
+
+@router.patch("/medical-appointments/{appointment_id}", response_model=MedicalAppointmentRead)
+def update_medical_appointment(
+    appointment_id: uuid.UUID,
+    data: MedicalAppointmentUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MedicalAppointment:
+    """Change an appointment. Only the fields that are sent change.
+
+    401 without login, 404 if it does not exist or is not hers, 422 for an empty body.
+    """
+    appointment = _get_appointment(db, appointment_id, user)
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(appointment, field, value)
+    db.commit()
+    db.refresh(appointment)
+    return appointment
+
+
+@router.delete("/medical-appointments/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_medical_appointment(
+    appointment_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Delete an appointment. 401 without login, 404 if it does not exist or is not hers."""
+    db.delete(_get_appointment(db, appointment_id, user))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

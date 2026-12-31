@@ -154,3 +154,41 @@ def test_list_and_create_only_for_the_owner(owner, stranger):
 def test_unknown_pregnancy_gives_404(owner):
     path = f"/pregnancies/{uuid.uuid4()}/medical-appointments"
     assert client.get(path, headers=owner.headers).status_code == 404
+
+
+# --- Endpoints: change and delete an appointment ----------------------------------
+
+
+def test_change_only_the_sent_fields(owner):
+    created = add_appointment(owner)
+    path = f"/medical-appointments/{created['id']}"
+
+    changed = client.patch(path, json={"location": "Praktijk De Wieg"}, headers=owner.headers)
+    assert changed.status_code == 200
+    assert changed.json() == {**created, "location": "Praktijk De Wieg"}
+
+    cleared = client.patch(path, json={"title": None}, headers=owner.headers).json()
+    assert cleared["title"] is None  # null clears an optional field
+    assert client.get(appointments_path(owner), headers=owner.headers).json() == [cleared]
+
+
+def test_empty_change_gives_422(owner):
+    created = add_appointment(owner)
+    response = client.patch(f"/medical-appointments/{created['id']}", json={}, headers=owner.headers)
+    assert response.status_code == 422
+
+
+def test_delete_appointment(owner):
+    path = f"/medical-appointments/{add_appointment(owner)['id']}"
+    assert client.delete(path, headers=owner.headers).status_code == 204
+    assert client.get(appointments_path(owner), headers=owner.headers).json() == []
+    assert client.delete(path, headers=owner.headers).status_code == 404  # already gone
+
+
+def test_change_and_delete_only_for_the_owner(owner, stranger):
+    created = add_appointment(owner)
+    path = f"/medical-appointments/{created['id']}"
+    for headers, expected in ((None, 401), (stranger, 404)):
+        assert client.patch(path, json={"title": "Spion"}, headers=headers).status_code == expected
+        assert client.delete(path, headers=headers).status_code == expected
+    assert client.get(appointments_path(owner), headers=owner.headers).json() == [created]  # nothing changed
