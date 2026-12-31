@@ -276,6 +276,17 @@ def test_only_an_admin_can_recognize(make_buddy, make_account, role):
 # --- GET /buddies -----------------------------------------------------------------
 
 
+def test_first_name_in_the_list_and_the_profile_but_no_email(make_buddy, viewer):
+    buddy = make_buddy(recognized=True)
+    params = {"postal_code": TEST_POSTAL_CODE}
+    listed = client.get("/buddies", params=params, headers=viewer.headers)
+    profile = client.get(f"/buddies/{buddy['id']}", headers=viewer.headers)
+
+    assert [b["first_name"] for b in listed.json()] == ["Test"]  # the name of make_account
+    assert profile.json()["first_name"] == "Test"
+    assert "@" not in listed.text + profile.text
+
+
 def list_ids(viewer, **params):
     """The ids of the helpers in GET /buddies, for our test postal code."""
     params = {"postal_code": TEST_POSTAL_CODE, **params}

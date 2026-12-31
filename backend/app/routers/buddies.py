@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.models import (
@@ -174,7 +174,11 @@ def list_buddies(
     db: Session = Depends(get_db),
 ) -> list[BuddyProfile]:
     """Return only recognised helpers, optionally filtered by postal code, kind of helper or help."""
-    query = db.query(BuddyProfile).filter(BuddyProfile.recognized.is_(True))
+    query = (
+        db.query(BuddyProfile)
+        .options(joinedload(BuddyProfile.user))  # load the first names in the same query
+        .filter(BuddyProfile.recognized.is_(True))
+    )
     if postal_code is not None:
         query = query.filter(BuddyProfile.postal_code == postal_code)
     if helper_type is not None:

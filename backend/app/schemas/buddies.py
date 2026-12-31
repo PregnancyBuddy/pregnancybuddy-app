@@ -69,6 +69,7 @@ class BuddyRead(BaseModel):
 
     id: uuid.UUID
     user_id: uuid.UUID
+    first_name: str | None = Field(description="First name only, never the last name", examples=["Youssef"])
     helper_type: str = Field(description="buddy (practical help) or midwife (medical help)")
     organisation_id: uuid.UUID | None
     recognized: bool = Field(description="True once the helper is recognised")
