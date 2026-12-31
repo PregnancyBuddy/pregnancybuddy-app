@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.routers import (
+    admin,
     auth,
     buddies,
     calendar,
@@ -52,6 +53,7 @@ app.include_router(health_settings.router)
 app.include_router(medical_appointments.router)
 app.include_router(notifications.router)
 app.include_router(auth.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")
