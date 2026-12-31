@@ -3,12 +3,23 @@
 The last tests run the real seed (database needed: run inside Docker). That is safe: the
 seed skips everything that already exists, so it only adds the test data once.
 """
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import make_url
 
 from app.database import SessionLocal
 from app.main import app
-from app.models import BuddyProfile, Pregnancy, User
-from app.seed import APP_ACCOUNTS, APP_TEST_PASSWORD, seed
+from app.models import BuddyProfile, Pregnancy, TaskRule, User
+from app.seed import (
+    APP_ACCOUNTS,
+    APP_TEST_PASSWORD,
+    LOCAL_DATABASE_HOSTS,
+    TEST_BUDDY_USER_ID,
+    TEST_USER_ID,
+    fill,
+    is_local_database,
+    seed,
+)
 from app.seed_data import TASK_RULES, WEEK_INFO
 
 client = TestClient(app)
@@ -83,3 +94,56 @@ def test_running_the_seed_twice_creates_each_account_once():
         profile = db.query(BuddyProfile).filter_by(user_id=youssef.id).one()
         assert profile.recognized is True
         assert profile.postal_code == "1070"
+
+
+# --- On a real server (Azure) ---
+
+
+@pytest.mark.parametrize("host", LOCAL_DATABASE_HOSTS)
+def test_your_own_pc_is_local(host):
+    assert is_local_database(make_url(f"postgresql+psycopg://user:secret@{host}:5432/pregnancybuddy"))
+
+
+@pytest.mark.parametrize("url", [
+    "postgresql+psycopg://user:secret@pregnancybuddy.postgres.database.azure.com:5432/db?sslmode=require",
+    "postgresql+psycopg://user:secret@db.example.com/db",  # only the exact name "db" is local
+    "postgresql+psycopg:///db",  # no host at all: be careful
+])
+def test_every_other_database_is_a_real_server(url):
+    assert not is_local_database(make_url(url))
+
+
+@pytest.fixture
+def empty_db():
+    """The database as if the seed never ran: the seed users get another e-mail and the content of
+    the seed another name. Nothing is committed: rollback puts everything back."""
+    session = SessionLocal()
+    try:
+        for user in session.query(User).all():
+            user.email = f"old-{user.id}@pregnancybuddy.test"
+        for rule in session.query(TaskRule).all():
+            rule.title = f"Old {rule.id}"
+        session.flush()
+        yield session
+    finally:
+        session.rollback()
+        session.close()
+
+
+def test_real_server_gets_the_content_but_no_users(empty_db):
+    users_before = empty_db.query(User).count()
+
+    fill(empty_db, local=False)
+
+    assert empty_db.query(User).count() == users_before
+    titles = {title for (title,) in empty_db.query(TaskRule.title)}
+    assert {rule["title"] for rule in TASK_RULES} <= titles
+
+
+def test_your_own_pc_gets_all_test_accounts(empty_db):
+    fill(empty_db, local=True)
+
+    emails = {email for (email,) in empty_db.query(User.email)}
+    assert {email for email, *_ in APP_ACCOUNTS} <= emails
+    assert empty_db.get(User, TEST_USER_ID) is not None
+    assert empty_db.get(User, TEST_BUDDY_USER_ID) is not None

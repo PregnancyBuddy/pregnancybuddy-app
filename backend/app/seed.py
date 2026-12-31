@@ -1,4 +1,4 @@
-"""Seed script: fills the local database with fixed test data.
+"""Seed script: fills the database with the content of the app and, only on your own PC, with test data.
 
 Run it with:
     docker compose exec api python -m app.seed
@@ -11,16 +11,20 @@ Running it twice is safe: existing rows are not created again.
 Also loads the example task_rules and week_info from app/seed_data.py
 and creates the tasks of the test pregnancy.
 
-It also creates the 4 test accounts of the app (the same as the mock accounts in
-frontend/src/services/auth.ts), so the app works the same with or without the mock:
-sarah@, lien@, buddy@ and geblokkeerd@voorbeeld.be, all with the password "Wachtwoord12".
-Test data only: never run this seed for real users on Azure.
+It also creates the test accounts of the app (APP_ACCOUNTS, the same as the mock accounts in
+frontend/src/services/auth.ts), so the app works the same with or without the mock.
+
+On a real server (Azure) only the content is loaded: task rules, week info and the sources of
+the chatbot. The password of the test accounts is public and one of them is an admin, so they
+must never exist there. The script looks at the database it writes to (is_local_database).
 """
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
+from sqlalchemy import URL
+
 from app.chat_content import SOURCES
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.models import BuddyProfile, Organisation, Pregnancy, Source, TaskRule, User, WeekInfo
 from app.routers.pregnancies import delete_after_date
 from app.security import hash_password
@@ -52,50 +56,71 @@ APP_ACCOUNTS = [
 # Sarah's pregnancy, like the mock in frontend/src/services/zwangerschap.ts.
 SARAH_DAYS_UNTIL_DUE = 140
 
+# The database on your own PC: "db" is its name in docker-compose.yml. Every other host is a real
+# server, so a new or unknown server is always treated as the careful case.
+LOCAL_DATABASE_HOSTS = ("db", "localhost", "127.0.0.1")
+
+
+def is_local_database(url: URL) -> bool:
+    """True if this is the database on your own PC, False for a server like Azure."""
+    return url.host in LOCAL_DATABASE_HOSTS
+
 
 def seed() -> None:
-    """Create the test user and the test pregnancy if they do not exist yet."""
+    """Fill the database this script is connected to."""
     with SessionLocal() as db:
-        if db.get(User, TEST_USER_ID) is None:
-            db.add(
-                User(
-                    id=TEST_USER_ID,
-                    email=TEST_EMAIL,
-                    password_hash="not-a-real-hash",
-                    role="pregnant",
-                    first_name="Test",
-                    language="nl",
-                    status="active",
-                )
-            )
-            print("Created test user")
-        else:
-            print("Test user already exists")
-
-        if db.get(Pregnancy, TEST_PREGNANCY_ID) is None:
-            db.add(
-                Pregnancy(
-                    id=TEST_PREGNANCY_ID,
-                    user_id=TEST_USER_ID,
-                    due_date=TEST_DUE_DATE,
-                    status="active",
-                    delete_after=delete_after_date(TEST_DUE_DATE),
-                    born=False,
-                )
-            )
-            print("Created test pregnancy")
-        else:
-            print("Test pregnancy already exists")
-
-        db.flush()  # the user and pregnancy must exist before the tasks
-        load_content(db)
-        load_chat_sources(db)
-        load_buddy(db)
-        load_app_accounts(db)
-        pregnancy = db.get(Pregnancy, TEST_PREGNANCY_ID)
-        print(f"Created {len(generate_user_tasks(db, pregnancy))} task(s) for the test pregnancy")
-
+        fill(db, local=is_local_database(engine.url))
         db.commit()
+
+
+def fill(db, local: bool) -> None:
+    """Load the content and, only on a local database, the test data. The caller commits."""
+    load_content(db)
+    load_chat_sources(db)
+    if not local:
+        print("Real server: only the content is loaded, no test accounts")
+        return
+    load_test_pregnancy(db)
+    load_buddy(db)
+    load_app_accounts(db)
+
+
+def load_test_pregnancy(db) -> None:
+    """Create the test user, her pregnancy and her tasks if they do not exist yet."""
+    if db.get(User, TEST_USER_ID) is None:
+        db.add(
+            User(
+                id=TEST_USER_ID,
+                email=TEST_EMAIL,
+                password_hash="not-a-real-hash",
+                role="pregnant",
+                first_name="Test",
+                language="nl",
+                status="active",
+            )
+        )
+        print("Created test user")
+    else:
+        print("Test user already exists")
+
+    if db.get(Pregnancy, TEST_PREGNANCY_ID) is None:
+        db.add(
+            Pregnancy(
+                id=TEST_PREGNANCY_ID,
+                user_id=TEST_USER_ID,
+                due_date=TEST_DUE_DATE,
+                status="active",
+                delete_after=delete_after_date(TEST_DUE_DATE),
+                born=False,
+            )
+        )
+        print("Created test pregnancy")
+    else:
+        print("Test pregnancy already exists")
+
+    db.flush()  # the user and pregnancy must exist before the tasks
+    pregnancy = db.get(Pregnancy, TEST_PREGNANCY_ID)
+    print(f"Created {len(generate_user_tasks(db, pregnancy))} task(s) for the test pregnancy")
 
 
 def load_content(db) -> None:
@@ -171,7 +196,6 @@ def load_buddy(db) -> None:
         print("Example buddy already exists")
 
 
-
 def load_app_accounts(db) -> None:
     """Create the test accounts of the app (APP_ACCOUNTS); skip an account whose e-mail already exists."""
     organisation = db.query(Organisation).filter_by(name=ORGANISATION["name"]).first()
@@ -222,4 +246,4 @@ def load_app_accounts(db) -> None:
 
 if __name__ == "__main__":
     seed()
-    print(f"Done. Try: http://localhost:8000/pregnancies/{TEST_PREGNANCY_ID}/week")
+    print("Done")
