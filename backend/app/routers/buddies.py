@@ -4,11 +4,11 @@ Two kinds of helpers:
 - buddy   = mantelzorger: only practical help (groceries, accompaniment, household), always with a vzw;
 - midwife = vroedvrouw: only medical help (home visit), with a vzw or independent (then paid).
 
-POST  /organisations            -> add a vzw (admin, later)
+POST  /organisations            -> add a vzw (only an admin, token)
 GET   /organisations            -> all vzw's, e.g. to choose one in the app
 POST  /buddies                  -> helper profile of the logged-in buddy or midwife (token)
 GET   /me/buddy-profile         -> the helper profile of the logged-in helper (token)
-PATCH /buddies/{id}/recognize   -> simulated recognition (admin, later)
+PATCH /buddies/{id}/recognize   -> simulated recognition (only an admin, token)
 GET   /buddies/{id}             -> one helper, e.g. when the pregnant woman clicks on her (token)
 GET   /buddies                  -> recognised helpers, by postal code, kind of helper or help (token)
 """
@@ -47,8 +47,13 @@ ALLOWED_HELP_TYPES = {"buddy": PRACTICAL_HELP_TYPES, "midwife": MEDICAL_HELP_TYP
 
 
 @router.post("/organisations", response_model=OrganisationRead, status_code=status.HTTP_201_CREATED)
-def create_organisation(data: OrganisationCreate, db: Session = Depends(get_db)) -> Organisation:
-    """Add a vzw. 409 if a vzw with the same name already exists."""
+def create_organisation(
+    data: OrganisationCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Organisation:
+    """Add a vzw. 401 without login, 403 if the user is not an admin, 409 if the name already exists."""
+    require_role(user, "admin")
     if db.query(Organisation).filter_by(name=data.name).first() is not None:
         raise HTTPException(status_code=409, detail="Organisation already exists")
 
@@ -125,11 +130,16 @@ def get_my_buddy_profile(
 
 
 @router.patch("/buddies/{buddy_id}/recognize", response_model=BuddyRead)
-def recognize_buddy(buddy_id: uuid.UUID, db: Session = Depends(get_db)) -> BuddyProfile:
-    """Mark a helper as recognised (simulated, done by an admin). 404 if unknown.
+def recognize_buddy(
+    buddy_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> BuddyProfile:
+    """Mark a helper as recognised (simulated). 401 without login, 403 if not an admin, 404 if unknown.
 
     Recognising a helper twice changes nothing: the first date is kept.
     """
+    require_role(user, "admin")
     profile = db.get(BuddyProfile, buddy_id)
     if profile is None:
         raise HTTPException(status_code=404, detail="Buddy not found")
