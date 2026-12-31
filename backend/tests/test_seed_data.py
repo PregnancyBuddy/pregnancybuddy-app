@@ -16,10 +16,12 @@ from app.seed import (
     LOCAL_DATABASE_HOSTS,
     TEST_BUDDY_USER_ID,
     TEST_USER_ID,
+    account_password,
     fill,
     is_local_database,
     seed,
 )
+from app.security import verify_password
 from app.seed_data import TASK_RULES, WEEK_INFO
 
 client = TestClient(app)
@@ -130,18 +132,47 @@ def empty_db():
         session.close()
 
 
+def test_password_per_kind_of_database():
+    secret = "a-long-secret-password"
+    assert account_password(local=True, secret=None) == APP_TEST_PASSWORD
+    assert account_password(local=True, secret=secret) == APP_TEST_PASSWORD
+    assert account_password(local=False, secret=secret) == secret
+    assert account_password(local=False, secret=None) is None
+    assert account_password(local=False, secret="") is None
+
+
+@pytest.mark.parametrize("secret", [APP_TEST_PASSWORD, "too-short"])
+def test_public_or_short_password_is_refused_on_a_server(secret):
+    with pytest.raises(ValueError):
+        account_password(local=False, secret=secret)
+
+
 def test_real_server_gets_the_content_but_no_users(empty_db):
     users_before = empty_db.query(User).count()
 
-    fill(empty_db, local=False)
+    fill(empty_db, local=False, password=None)
 
     assert empty_db.query(User).count() == users_before
     titles = {title for (title,) in empty_db.query(TaskRule.title)}
     assert {rule["title"] for rule in TASK_RULES} <= titles
 
 
+def test_demo_on_a_server_uses_the_secret_password(empty_db, capsys):
+    secret = "a-long-secret-password"
+    users_before = empty_db.query(User).count()
+
+    fill(empty_db, local=False, password=secret)
+
+    accounts = [empty_db.query(User).filter_by(email=email).one() for email, *_ in APP_ACCOUNTS]
+    assert empty_db.query(User).count() == users_before + len(accounts)  # not the users with fixed ids
+    for account in accounts:
+        assert verify_password(secret, account.password_hash)
+        assert not verify_password(APP_TEST_PASSWORD, account.password_hash)
+    assert secret not in capsys.readouterr().out  # never in the logs
+
+
 def test_your_own_pc_gets_all_test_accounts(empty_db):
-    fill(empty_db, local=True)
+    fill(empty_db, local=True, password=APP_TEST_PASSWORD)
 
     emails = {email for (email,) in empty_db.query(User.email)}
     assert {email for email, *_ in APP_ACCOUNTS} <= emails
