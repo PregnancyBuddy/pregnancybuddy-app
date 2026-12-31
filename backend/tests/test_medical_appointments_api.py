@@ -3,11 +3,16 @@
 Real database: run inside Docker. make_account deletes the users and all their data again.
 The tables themselves are tested in tests/test_medical_appointments.py.
 """
+import uuid
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from typing import get_args
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.main import app
 from app.models import MEDICAL_APPOINTMENT_KINDS
 from app.schemas.medical_appointments import (
     AppointmentKind,
@@ -16,6 +21,8 @@ from app.schemas.medical_appointments import (
     QuestionCreate,
     QuestionUpdate,
 )
+
+client = TestClient(app)
 
 BLOOD_TEST = {
     "kind": "blood_test",
@@ -64,3 +71,86 @@ def test_wrong_question_is_refused(text):
 def test_wrong_question_change_is_refused(body):
     with pytest.raises(ValidationError):
         QuestionUpdate(**body)
+
+
+# --- Endpoints: helpers -----------------------------------------------------------
+
+
+@dataclass
+class Owner:
+    """A logged-in woman with a pregnancy."""
+
+    headers: dict
+    pregnancy_id: str
+
+
+@pytest.fixture
+def owner(make_account) -> Owner:
+    account = make_account("pregnant")
+    due_date = (date.today() + timedelta(days=179)).isoformat()
+    response = client.post("/pregnancies", json={"due_date": due_date}, headers=account.headers)
+    return Owner(account.headers, response.json()["id"])
+
+
+@pytest.fixture
+def stranger(make_account) -> dict:
+    """Login of another pregnant woman: she may not see or change the owner's data."""
+    return make_account("pregnant").headers
+
+
+def appointments_path(owner: Owner) -> str:
+    return f"/pregnancies/{owner.pregnancy_id}/medical-appointments"
+
+
+def add_appointment(owner: Owner, **changes) -> dict:
+    response = client.post(appointments_path(owner), json={**BLOOD_TEST, **changes}, headers=owner.headers)
+    assert response.status_code == 201
+    return response.json()
+
+
+# --- Endpoints: list and create appointments --------------------------------------
+
+
+def test_new_appointment_is_in_the_list(owner):
+    assert client.get(appointments_path(owner), headers=owner.headers).json() == []
+
+    created = add_appointment(owner)
+    assert (created["kind"], created["title"], created["location"]) == (
+        "blood_test", "Derde bloedafname", "Labo ziekenhuis"
+    )
+    # Same moment, whatever the time zone of the answer is.
+    assert datetime.fromisoformat(created["starts_at"]) == datetime.fromisoformat(BLOOD_TEST["starts_at"])
+    assert client.get(appointments_path(owner), headers=owner.headers).json() == [created]
+
+
+def test_title_and_location_are_optional(owner):
+    body = {"kind": "ultrasound", "starts_at": BLOOD_TEST["starts_at"]}
+    response = client.post(appointments_path(owner), json=body, headers=owner.headers)
+    assert response.status_code == 201
+    assert (response.json()["title"], response.json()["location"]) == (None, None)
+
+
+def test_earliest_appointment_first(owner):
+    add_appointment(owner, title="Second", starts_at="2027-03-01T09:00:00+01:00")
+    add_appointment(owner, title="First", starts_at="2027-02-01T09:00:00+01:00")
+    answer = client.get(appointments_path(owner), headers=owner.headers).json()
+    assert [a["title"] for a in answer] == ["First", "Second"]
+
+
+def test_wrong_appointment_gives_422(owner):
+    body = {**BLOOD_TEST, "starts_at": "2027-02-03T10:30:00"}  # no time zone
+    assert client.post(appointments_path(owner), json=body, headers=owner.headers).status_code == 422
+
+
+def test_list_and_create_only_for_the_owner(owner, stranger):
+    path = appointments_path(owner)
+    assert client.get(path).status_code == 401
+    assert client.post(path, json=BLOOD_TEST).status_code == 401
+    assert client.get(path, headers=stranger).status_code == 404
+    assert client.post(path, json=BLOOD_TEST, headers=stranger).status_code == 404
+    assert client.get(path, headers=owner.headers).json() == []
+
+
+def test_unknown_pregnancy_gives_404(owner):
+    path = f"/pregnancies/{uuid.uuid4()}/medical-appointments"
+    assert client.get(path, headers=owner.headers).status_code == 404
