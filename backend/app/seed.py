@@ -1,4 +1,4 @@
-"""Seed script: fills the local database with fixed test data.
+"""Seed script: fills the database with the content of the app and, only on your own PC, with test data.
 
 Run it with:
     docker compose exec api python -m app.seed
@@ -11,16 +11,23 @@ Running it twice is safe: existing rows are not created again.
 Also loads the example task_rules and week_info from app/seed_data.py
 and creates the tasks of the test pregnancy.
 
-It also creates the 4 test accounts of the app (the same as the mock accounts in
-frontend/src/services/auth.ts), so the app works the same with or without the mock:
-sarah@, lien@, buddy@ and geblokkeerd@voorbeeld.be, all with the password "Wachtwoord12".
-Test data only: never run this seed for real users on Azure.
+It also creates the test accounts of the app (APP_ACCOUNTS, the same as the mock accounts in
+frontend/src/services/auth.ts), so the app works the same with or without the mock.
+
+On a real server (Azure) only the content is loaded: task rules, week info and the sources of
+the chatbot. The password of the test accounts is public and one of them is an admin, so they
+must never exist there. The script looks at the database it writes to (is_local_database).
+For a demo on the server, set SEED_PASSWORD: then the same accounts are made with that secret
+password. Accounts that exist already keep their password.
 """
+import os
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
+from sqlalchemy import URL
+
 from app.chat_content import SOURCES
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.models import BuddyProfile, Organisation, Pregnancy, Source, TaskRule, User, WeekInfo
 from app.routers.pregnancies import delete_after_date
 from app.security import hash_password
@@ -37,7 +44,7 @@ TEST_BUDDY_PROFILE_ID = uuid.UUID("44444444-4444-4444-4444-444444444444")
 TEST_EMAIL = "seed@pregnancybuddy.test"
 
 # Test accounts of the app (same as the mock accounts in frontend/src/services/auth.ts).
-# Test data only: this password is public, so never use these accounts on a real server.
+# This password is public (the repository too), so it only works on your own PC: see account_password().
 APP_TEST_PASSWORD = "Wachtwoord12"
 APP_ACCOUNTS = [
     # e-mail, first name, role, consent given, status
@@ -46,56 +53,99 @@ APP_ACCOUNTS = [
     ("buddy@voorbeeld.be", "Youssef", "buddy", True, "active"),  # recognised buddy in 1070 Anderlecht
     ("geblokkeerd@voorbeeld.be", "Eva", "pregnant", True, "blocked"),  # login gives 403
     # Admin dashboard. The only way to get an admin: nobody can register with this role.
-    # The repository and the password are public, so this account must NEVER exist on Azure.
     ("beheer@voorbeeld.be", "Hassan", "admin", True, "active"),
 ]
 # Sarah's pregnancy, like the mock in frontend/src/services/zwangerschap.ts.
 SARAH_DAYS_UNTIL_DUE = 140
 
+# The database on your own PC: "db" is its name in docker-compose.yml. Every other host is a real
+# server, so a new or unknown server is always treated as the careful case.
+LOCAL_DATABASE_HOSTS = ("db", "localhost", "127.0.0.1")
+MIN_SEED_PASSWORD_LENGTH = 12
+
+
+def is_local_database(url: URL) -> bool:
+    """True if this is the database on your own PC, False for a server like Azure."""
+    return url.host in LOCAL_DATABASE_HOSTS
+
+
+def account_password(local: bool, secret: str | None) -> str | None:
+    """The password for the test accounts, or None if they must not be created.
+
+    On your own PC always the public test password. On a server only a secret one (SEED_PASSWORD);
+    a short password or the public one is refused with a ValueError.
+    """
+    if local:
+        return APP_TEST_PASSWORD
+    if not secret:
+        return None
+    if len(secret) < MIN_SEED_PASSWORD_LENGTH or secret == APP_TEST_PASSWORD:
+        raise ValueError(
+            f"SEED_PASSWORD must have at least {MIN_SEED_PASSWORD_LENGTH} characters"
+            " and cannot be the public test password"
+        )
+    return secret
+
 
 def seed() -> None:
-    """Create the test user and the test pregnancy if they do not exist yet."""
+    """Fill the database this script is connected to."""
+    local = is_local_database(engine.url)
+    password = account_password(local, os.environ.get("SEED_PASSWORD"))  # wrong: stop before writing anything
     with SessionLocal() as db:
-        if db.get(User, TEST_USER_ID) is None:
-            db.add(
-                User(
-                    id=TEST_USER_ID,
-                    email=TEST_EMAIL,
-                    password_hash="not-a-real-hash",
-                    role="pregnant",
-                    first_name="Test",
-                    language="nl",
-                    status="active",
-                )
-            )
-            print("Created test user")
-        else:
-            print("Test user already exists")
-
-        if db.get(Pregnancy, TEST_PREGNANCY_ID) is None:
-            db.add(
-                Pregnancy(
-                    id=TEST_PREGNANCY_ID,
-                    user_id=TEST_USER_ID,
-                    due_date=TEST_DUE_DATE,
-                    status="active",
-                    delete_after=delete_after_date(TEST_DUE_DATE),
-                    born=False,
-                )
-            )
-            print("Created test pregnancy")
-        else:
-            print("Test pregnancy already exists")
-
-        db.flush()  # the user and pregnancy must exist before the tasks
-        load_content(db)
-        load_chat_sources(db)
-        load_buddy(db)
-        load_app_accounts(db)
-        pregnancy = db.get(Pregnancy, TEST_PREGNANCY_ID)
-        print(f"Created {len(generate_user_tasks(db, pregnancy))} task(s) for the test pregnancy")
-
+        fill(db, local, password)
         db.commit()
+
+
+def fill(db, local: bool, password: str | None) -> None:
+    """Load the content, the test accounts (if there is a password) and, only on a local
+    database, the test pregnancy and buddy with fixed ids. The caller commits."""
+    load_content(db)
+    load_chat_sources(db)
+    if local:
+        load_test_pregnancy(db)
+        load_buddy(db)
+    if password is None:
+        print("Real server without SEED_PASSWORD: no test accounts")
+    else:
+        load_app_accounts(db, password)
+
+
+def load_test_pregnancy(db) -> None:
+    """Create the test user, her pregnancy and her tasks if they do not exist yet."""
+    if db.get(User, TEST_USER_ID) is None:
+        db.add(
+            User(
+                id=TEST_USER_ID,
+                email=TEST_EMAIL,
+                password_hash="not-a-real-hash",
+                role="pregnant",
+                first_name="Test",
+                language="nl",
+                status="active",
+            )
+        )
+        print("Created test user")
+    else:
+        print("Test user already exists")
+
+    if db.get(Pregnancy, TEST_PREGNANCY_ID) is None:
+        db.add(
+            Pregnancy(
+                id=TEST_PREGNANCY_ID,
+                user_id=TEST_USER_ID,
+                due_date=TEST_DUE_DATE,
+                status="active",
+                delete_after=delete_after_date(TEST_DUE_DATE),
+                born=False,
+            )
+        )
+        print("Created test pregnancy")
+    else:
+        print("Test pregnancy already exists")
+
+    db.flush()  # the user and pregnancy must exist before the tasks
+    pregnancy = db.get(Pregnancy, TEST_PREGNANCY_ID)
+    print(f"Created {len(generate_user_tasks(db, pregnancy))} task(s) for the test pregnancy")
 
 
 def load_content(db) -> None:
@@ -138,14 +188,19 @@ def load_chat_sources(db) -> None:
     db.flush()
 
 
-def load_buddy(db) -> None:
-    """Create the example vzw and one recognised buddy, if they do not exist yet."""
+def load_organisation(db) -> Organisation:
+    """Return the example vzw; create it if it does not exist yet."""
     organisation = db.query(Organisation).filter_by(name=ORGANISATION["name"]).first()
     if organisation is None:
         organisation = Organisation(**ORGANISATION)
         db.add(organisation)
         db.flush()
+    return organisation
 
+
+def load_buddy(db) -> None:
+    """Create one recognised buddy of the example vzw, if she does not exist yet."""
+    organisation = load_organisation(db)
     if db.get(User, TEST_BUDDY_USER_ID) is None:
         db.add(User(
             id=TEST_BUDDY_USER_ID,
@@ -171,17 +226,16 @@ def load_buddy(db) -> None:
         print("Example buddy already exists")
 
 
-
-def load_app_accounts(db) -> None:
+def load_app_accounts(db, password: str) -> None:
     """Create the test accounts of the app (APP_ACCOUNTS); skip an account whose e-mail already exists."""
-    organisation = db.query(Organisation).filter_by(name=ORGANISATION["name"]).first()
+    organisation = load_organisation(db)
     created = 0
     for email, first_name, role, consent, status in APP_ACCOUNTS:
         if db.query(User).filter_by(email=email).first() is not None:
             continue
         user = User(
             email=email,
-            password_hash=hash_password(APP_TEST_PASSWORD),
+            password_hash=hash_password(password),
             role=role,
             first_name=first_name,
             language="nl",
@@ -217,9 +271,11 @@ def load_app_accounts(db) -> None:
                 help_types=BUDDY["help_types"],
             ))
     db.flush()
-    print(f"Created {created} app test account(s) (password {APP_TEST_PASSWORD})")
+    # Never print a secret password: the output can end up in the logs of the server.
+    shown = password if password == APP_TEST_PASSWORD else "from SEED_PASSWORD"
+    print(f"Created {created} app test account(s) (password {shown})")
 
 
 if __name__ == "__main__":
     seed()
-    print(f"Done. Try: http://localhost:8000/pregnancies/{TEST_PREGNANCY_ID}/week")
+    print("Done")
