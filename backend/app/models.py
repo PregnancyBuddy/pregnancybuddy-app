@@ -454,6 +454,11 @@ class BuddyProfile(Base):
     user: Mapped["User"] = relationship()
     organisation: Mapped["Organisation | None"] = relationship(back_populates="buddies")
 
+    @property
+    def first_name(self) -> str | None:
+        """First name of the helper (from her account), so the app can show who comes to help."""
+        return self.user.first_name
+
 
 class AvailabilitySlot(Base):
     """A free time slot that a helper (buddy or midwife) publishes, e.g. Monday 9:00-11:00.

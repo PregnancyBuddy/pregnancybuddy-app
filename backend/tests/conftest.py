@@ -2,7 +2,7 @@
 
 make_account registers a real user through POST /auth/register and gives back her id
 and the headers with her login token. After the test every account is deleted again,
-with all its data (app/privacy.py delete_account).
+with all its data (app/privacy.py delete_account). admin is such an account with the role admin.
 """
 import uuid
 from dataclasses import dataclass
@@ -57,3 +57,13 @@ def make_account():
         for user in db.query(User).filter(User.id.in_(created)).all():
             delete_account(db, user)
         db.commit()
+
+
+@pytest.fixture
+def admin(make_account) -> Account:
+    """A logged-in admin. Nobody can register as admin, so the role is changed in the database."""
+    account = make_account()
+    with SessionLocal() as db:
+        db.get(User, account.id).role = "admin"
+        db.commit()
+    return account

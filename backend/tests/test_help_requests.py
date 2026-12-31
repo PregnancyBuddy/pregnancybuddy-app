@@ -55,11 +55,12 @@ def organisations():
 
 
 @pytest.fixture
-def make_helper(make_account, organisations):
+def make_helper(make_account, organisations, admin):
     """Register a helper (buddy or midwife) with a profile; recognised unless asked otherwise."""
 
     def _make(role="buddy", recognized=True) -> Helper:
-        organisation = client.post("/organisations", json={"name": f"Test vzw {uuid.uuid4()}"}).json()
+        body = {"name": f"Test vzw {uuid.uuid4()}"}
+        organisation = client.post("/organisations", json=body, headers=admin.headers).json()
         organisations.append(uuid.UUID(organisation["id"]))
         account = make_account(role)
         help_types = ["medical_visit"] if role == "midwife" else ["groceries", "household"]
@@ -67,7 +68,7 @@ def make_helper(make_account, organisations):
             "organisation_id": organisation["id"], "postal_code": "9400", "help_types": help_types,
         }).json()
         if recognized:
-            client.patch(f"/buddies/{profile['id']}/recognize")
+            client.patch(f"/buddies/{profile['id']}/recognize", headers=admin.headers)
         return Helper(user_id=account.id, headers=account.headers, profile_id=profile["id"])
 
     return _make
