@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import make_url
 
+from app import seed as seed_module
 from app.database import SessionLocal
 from app.main import app
 from app.models import BuddyProfile, Pregnancy, TaskRule, User
@@ -169,6 +170,18 @@ def test_demo_on_a_server_uses_the_secret_password(empty_db, capsys):
         assert verify_password(secret, account.password_hash)
         assert not verify_password(APP_TEST_PASSWORD, account.password_hash)
     assert secret not in capsys.readouterr().out  # never in the logs
+
+
+def test_real_server_never_gets_the_users_with_fixed_ids(empty_db, monkeypatch):
+    # The other tests cannot see this: the users with fixed ids are already in the local database.
+    def only_on_your_own_pc(db):
+        raise AssertionError("only on your own PC")
+
+    monkeypatch.setattr(seed_module, "load_test_pregnancy", only_on_your_own_pc)
+    monkeypatch.setattr(seed_module, "load_buddy", only_on_your_own_pc)
+
+    fill(empty_db, local=False, password=None)
+    fill(empty_db, local=False, password="a-long-secret-password")
 
 
 def test_your_own_pc_gets_all_test_accounts(empty_db):
