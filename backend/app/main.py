@@ -21,6 +21,7 @@ from app.routers import (
     health_settings,
     help_requests,
     medical_appointments,
+    notifications,
     planning,
     pregnancies,
     tasks,
@@ -49,6 +50,7 @@ app.include_router(help_requests.router)
 app.include_router(chat.router)
 app.include_router(health_settings.router)
 app.include_router(medical_appointments.router)
+app.include_router(notifications.router)
 app.include_router(auth.router)
 
 
