@@ -195,6 +195,65 @@ def test_update_unknown_task_gives_404(make_account):
     assert response.status_code == 404
 
 
+# --- PATCH /tasks/{id}: hide, postpone, other date (screen V04) --------------------
+
+
+def first_task(pregnancy_id) -> dict:
+    return client.get(f"/pregnancies/{pregnancy_id}/tasks").json()[0]
+
+
+def test_hide_task_and_put_it_back(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    assert task["hidden"] is False
+
+    response = client.patch(f"/tasks/{task['id']}", json={"hidden": True})
+    assert response.status_code == 200
+    assert response.json()["hidden"] is True
+    assert response.json()["done"] is False  # the other fields do not change
+    assert first_task(pregnancy_with_tasks)["hidden"] is True  # still in the list
+
+    assert client.patch(f"/tasks/{task['id']}", json={"hidden": False}).json()["hidden"] is False
+
+
+def test_postpone_task_and_stop_postponing(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    day = (date.today() + timedelta(days=3)).isoformat()
+
+    postponed = client.patch(f"/tasks/{task['id']}", json={"snoozed_until": day}).json()
+    assert postponed["snoozed_until"] == day
+    assert postponed["deadline"] == task["deadline"]  # "later" does not move the deadline
+
+    again = client.patch(f"/tasks/{task['id']}", json={"snoozed_until": None})
+    assert again.status_code == 200
+    assert again.json()["snoozed_until"] is None
+
+
+def test_other_date_changes_the_deadline(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    assert task["overdue"] is True
+    day = (date.today() + timedelta(days=10)).isoformat()
+
+    changed = client.patch(f"/tasks/{task['id']}", json={"deadline": day}).json()
+    assert changed["deadline"] == day
+    assert changed["overdue"] is False
+
+
+def test_done_at_stays_when_another_field_changes(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    done_at = client.patch(f"/tasks/{task['id']}", json={"done": True}).json()["done_at"]
+
+    changed = client.patch(f"/tasks/{task['id']}", json={"hidden": True}).json()
+    assert changed["done"] is True
+    assert changed["done_at"] == done_at
+
+
+@pytest.mark.parametrize("body", [{}, {"done": None}, {"hidden": None}, {"deadline": None}])
+def test_empty_change_gives_422(pregnancy_with_tasks, body):
+    task = first_task(pregnancy_with_tasks)
+    assert client.patch(f"/tasks/{task['id']}", json=body).status_code == 422
+    assert first_task(pregnancy_with_tasks) == task  # nothing changed
+
+
 # --- POST /pregnancies creates the tasks at once ---------------------------------
 
 

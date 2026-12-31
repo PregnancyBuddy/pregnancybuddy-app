@@ -55,6 +55,14 @@ def test_after_the_seed_the_blocked_account_gets_403():
     assert login("geblokkeerd@voorbeeld.be").status_code == 403
 
 
+def test_after_the_seed_the_admin_can_log_in():
+    seed()
+    response = login("beheer@voorbeeld.be")
+    assert response.status_code == 200
+    assert response.json()["user"]["role"] == "admin"
+    assert response.json()["user"]["consent_at"] is not None
+
+
 def test_lien_has_no_consent_yet():
     seed()
     response = login("lien@voorbeeld.be")

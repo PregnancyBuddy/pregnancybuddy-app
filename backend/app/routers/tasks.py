@@ -1,4 +1,4 @@
-"""Task endpoints: list the tasks of a pregnancy and mark a task as done.
+"""Task endpoints: list the tasks of a pregnancy and change a task (tick, hide, postpone, other date).
 
 The tasks themselves are created by generate_user_tasks() (app/tasks.py).
 Login needed: only the owner sees and changes her tasks (404 for someone else's).
@@ -31,6 +31,8 @@ def _to_read(task: UserTask, today: date) -> UserTaskRead:
         done=task.done,
         done_at=task.done_at,
         overdue=not task.done and task.deadline < today,
+        hidden=task.hidden,
+        snoozed_until=task.snoozed_until,
     )
 
 
@@ -43,7 +45,8 @@ def list_tasks(
     """Return all tasks of this pregnancy, the first deadline first.
 
     401 without login. 404 if the pregnancy does not exist or is not hers.
-    An empty list means no tasks yet.
+    An empty list means no tasks yet. Hidden tasks are in the list too (hidden=true):
+    the app filters them, so she can put them back.
     """
     pregnancy = db.get(Pregnancy, pregnancy_id)
     if pregnancy is None or pregnancy.user_id != user.id:
@@ -67,17 +70,22 @@ def update_task(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserTaskRead:
-    """Tick (done=true) or untick (done=false) a task.
+    """Change a task: done, hidden ("not for me"), snoozed_until ("later") or deadline ("other date").
 
-    401 without login. 404 if the task does not exist or is not hers.
+    Only the fields that are sent change.
+
+    401 without login. 404 if the task does not exist or is not hers. 422 for an empty body.
     """
     task = db.get(UserTask, task_id)
     if task is None or task.user_id != user.id:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    task.done = body.done
-    # Remember when it was done; clear it again when the user unticks the task.
-    task.done_at = datetime.now(timezone.utc) if body.done else None
+    changes = body.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(task, field, value)
+    if "done" in changes:
+        # Remember when it was done; clear it again when the user unticks the task.
+        task.done_at = datetime.now(timezone.utc) if task.done else None
     db.commit()
     db.refresh(task)
     return _to_read(task, date.today())

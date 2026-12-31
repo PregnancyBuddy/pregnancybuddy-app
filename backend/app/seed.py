@@ -45,6 +45,9 @@ APP_ACCOUNTS = [
     ("lien@voorbeeld.be", "Lien", "pregnant", False, "active"),  # sees the consent screen first
     ("buddy@voorbeeld.be", "Youssef", "buddy", True, "active"),  # recognised buddy in 1070 Anderlecht
     ("geblokkeerd@voorbeeld.be", "Eva", "pregnant", True, "blocked"),  # login gives 403
+    # Admin dashboard. The only way to get an admin: nobody can register with this role.
+    # The repository and the password are public, so this account must NEVER exist on Azure.
+    ("beheer@voorbeeld.be", "Hassan", "admin", True, "active"),
 ]
 # Sarah's pregnancy, like the mock in frontend/src/services/zwangerschap.ts.
 SARAH_DAYS_UNTIL_DUE = 140
@@ -170,7 +173,7 @@ def load_buddy(db) -> None:
 
 
 def load_app_accounts(db) -> None:
-    """Create the 4 test accounts of the app; skip an account whose e-mail already exists."""
+    """Create the test accounts of the app (APP_ACCOUNTS); skip an account whose e-mail already exists."""
     organisation = db.query(Organisation).filter_by(name=ORGANISATION["name"]).first()
     created = 0
     for email, first_name, role, consent, status in APP_ACCOUNTS:

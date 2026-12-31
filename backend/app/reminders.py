@@ -7,8 +7,9 @@ A hidden task ("not for me") gets no reminders; a postponed task ("later") gets 
 
 Two layers, like app/tasks.py:
 - reminder_due(): pure logic, no database (easy to test);
-- plan_reminders(): finds today's reminders in the database and saves them as notifications.
-Sending them to the phones with Expo Push comes later, when the frontend is ready.
+- plan_reminders(): finds today's reminders in the database and saves them as notifications;
+- drop_outdated_reminders(): deletes unsent reminders that are no longer needed.
+The daily job (app/daily_job.py) sends them to the phones with Expo Push.
 """
 from datetime import date, timedelta
 
@@ -28,6 +29,38 @@ def reminder_due(deadline: date, done: bool, today: date) -> bool:
     if done:
         return False
     return deadline - timedelta(days=REMINDER_DAYS_BEFORE) <= today <= deadline
+
+
+def drop_outdated_reminders(db: Session, today: date | None = None) -> int:
+    """Delete the unsent task reminders that are no longer needed; return how many.
+
+    A reminder can stay unsent for some days (no phone yet, Expo not reachable). Meanwhile she may
+    have done, hidden or postponed the task, chosen another date, or closed the pregnancy.
+    Then she must not get the old reminder anymore. Only flushes: the caller commits.
+    """
+    today = today or date.today()
+
+    unsent = (
+        db.query(Notification, UserTask, Pregnancy.status)
+        .join(UserTask, Notification.user_task_id == UserTask.id)
+        .join(Pregnancy, UserTask.pregnancy_id == Pregnancy.id)
+        .filter(Notification.kind == "task_reminder", Notification.sent_at.is_(None))
+        .all()
+    )
+    dropped = 0
+    for notification, task, pregnancy_status in unsent:
+        postponed = task.snoozed_until is not None and task.snoozed_until > today
+        still_needed = (
+            pregnancy_status == "active"
+            and not task.hidden
+            and not postponed
+            and reminder_due(task.deadline, task.done, today)
+        )
+        if not still_needed:
+            db.delete(notification)
+            dropped += 1
+    db.flush()
+    return dropped
 
 
 def plan_reminders(db: Session, today: date | None = None) -> list[Notification]:
