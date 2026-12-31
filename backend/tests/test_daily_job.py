@@ -164,3 +164,70 @@ def test_expo_down_does_not_crash_the_job(db):
     assert summary["push_errors"] >= 1
     assert db.query(Notification).filter_by(user_id=user.id, sent_at=None).count() == 1  # goes tomorrow
     assert db.get(Pregnancy, expired_id) is None  # old data is still deleted
+
+
+# --- old unsent reminders ----------------------------------------------------------------
+
+
+def unsent_reminder(db, days_until_deadline=2) -> tuple[UserTask, str]:
+    """A task with a reminder of yesterday that was never sent; returns the task and the phone's token."""
+    user, token = add_user(db)
+    pregnancy = add_pregnancy(db, user, task_deadlines=[TODAY + timedelta(days=days_until_deadline)])
+    task = db.query(UserTask).filter_by(pregnancy_id=pregnancy.id).one()
+    db.add(Notification(
+        user_id=user.id, user_task_id=task.id, kind="task_reminder", send_on=TODAY - timedelta(days=1)
+    ))
+    db.flush()
+    return task, token
+
+
+def test_old_reminder_of_an_open_task_is_still_sent(db):
+    _, token = unsent_reminder(db)
+    fake = FakeSend()
+
+    run_daily_job(db, TODAY, send=fake)
+
+    assert len(pushes_to(fake, token)) == 1
+
+
+@pytest.mark.parametrize("change", [
+    {"done": True},
+    {"hidden": True},
+    {"snoozed_until": TODAY + timedelta(days=1)},
+    {"deadline": TODAY + timedelta(days=30)},  # she chose another date
+    {"deadline": TODAY - timedelta(days=1)},  # nothing is sent after the deadline
+])
+def test_old_reminder_is_dropped_when_not_needed_anymore(db, change):
+    task, token = unsent_reminder(db)
+    for field, value in change.items():
+        setattr(task, field, value)
+    db.flush()
+    fake = FakeSend()
+
+    summary = run_daily_job(db, TODAY, send=fake)
+
+    assert pushes_to(fake, token) == []
+    assert summary["reminders_dropped"] >= 1
+    assert db.query(Notification).filter_by(user_task_id=task.id).count() == 0
+
+
+def test_old_reminder_is_dropped_when_the_pregnancy_is_closed(db):
+    task, token = unsent_reminder(db)
+    task.pregnancy.status = "closed"
+    db.flush()
+    fake = FakeSend()
+
+    run_daily_job(db, TODAY, send=fake)
+
+    assert pushes_to(fake, token) == []
+
+
+def test_sent_reminders_are_kept(db):
+    task, _ = unsent_reminder(db)
+    run_daily_job(db, TODAY, send=FakeSend())
+    task.done = True
+    db.flush()
+
+    run_daily_job(db, TODAY, send=FakeSend())
+
+    assert db.query(Notification).filter_by(user_task_id=task.id).count() == 2  # yesterday's and today's

@@ -6,7 +6,8 @@ Run it once a day (locally by hand, on Azure later as a Container Apps Job):
 Steps:
 1. delete_expired_data() (app/privacy.py, Hassan): delete pregnancies 12 months after the due date.
    Done first, so old data is deleted even when sending the pushes fails.
-2. plan_reminders(): a notification for every open task that needs a reminder today;
+2. drop_outdated_reminders(): forget old unsent reminders of tasks that are done, hidden or postponed now;
+   plan_reminders(): a notification for every open task that needs a reminder today;
 3. send every notification that is not sent yet: ONE generic push per user and kind
    (three open tasks = one message, not three), then mark them as sent.
    If Expo cannot be reached, the error is logged and the notifications stay unsent (they go tomorrow);
@@ -23,7 +24,7 @@ from app.database import SessionLocal
 from app.models import Device, Notification, User
 from app.privacy import delete_expired_data
 from app.push import send_push, text_for
-from app.reminders import plan_reminders
+from app.reminders import drop_outdated_reminders, plan_reminders
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +40,8 @@ def run_daily_job(db: Session, today: date | None = None, send=send_push) -> dic
     # 1. Old data first: this must happen even if the pushes fail later.
     summary = {"pregnancies_deleted": delete_expired_data(db, today)}
 
-    # 2. Today's reminders.
+    # 2. First forget the old reminders that are not needed anymore, then plan today's.
+    summary["reminders_dropped"] = drop_outdated_reminders(db, today)
     summary.update({"planned": len(plan_reminders(db, today)), "pushes": 0, "push_errors": 0, "devices_removed": 0})
 
     # 3. Unsent notifications, grouped per user and kind.

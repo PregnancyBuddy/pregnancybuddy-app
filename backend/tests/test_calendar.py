@@ -13,6 +13,7 @@ from app.calendar_feed import build_ics
 from app.database import SessionLocal
 from app.main import app
 from app.models import CalendarFeed, Pregnancy, TaskRule, User, UserTask
+from app.security import create_access_token
 
 client = TestClient(app)
 NOW = datetime(2026, 12, 8, 10, 0, tzinfo=timezone.utc)
@@ -54,9 +55,15 @@ def test_ics_without_tasks_is_still_valid():
 # --- Endpoints (real database) ------------------------------------------------------
 
 
+def log_in(user: User) -> None:
+    """Send the login token of this user with every request of this test (reset after the test)."""
+    client.headers["Authorization"] = f"Bearer {create_access_token(user)}"
+
+
+
 @pytest.fixture
 def user_with_tasks():
-    """User + pregnancy + 2 tasks (one open, one done); everything deleted after the test."""
+    """User + pregnancy + 2 tasks (one open, one done), logged in; everything deleted after the test."""
     with SessionLocal() as db:
         user = User(
             id=uuid.uuid4(),
@@ -87,9 +94,11 @@ def user_with_tasks():
         ])
         db.commit()
         ids = (user.id, pregnancy.id, open_rule.id, done_rule.id)
+        log_in(user)
 
     yield ids[0]
 
+    client.headers.pop("Authorization", None)
     user_id, pregnancy_id, *rule_ids = ids
     with SessionLocal() as db:
         db.query(CalendarFeed).filter_by(user_id=user_id).delete()
@@ -137,8 +146,9 @@ def test_revoked_feed_gives_404_and_new_link_works(user_with_tasks):
     assert client.get(feed_path(new_url)).status_code == 200
 
 
-def test_unknown_user_gives_404():
-    assert client.post(f"/users/{uuid.uuid4()}/calendar-feed").status_code == 404
+def test_unknown_user_gives_404(make_account):
+    headers = make_account().headers
+    assert client.post(f"/users/{uuid.uuid4()}/calendar-feed", headers=headers).status_code == 404
 
 
 def test_unknown_token_gives_404():

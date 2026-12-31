@@ -1,6 +1,7 @@
 """Calendar feed endpoints: create or revoke the secret iCal link, and serve the .ics file.
 
-For now the user_id is in the URL (no login yet); later this becomes /me/calendar-feed.
+Creating and revoking the link needs a login, and user_id must be the logged-in user
+(404 for someone else). GET /calendar/{token}.ics stays public: the secret token is the key.
 """
 import secrets
 import uuid
@@ -13,6 +14,7 @@ from app.calendar_feed import build_ics
 from app.database import get_db
 from app.models import CalendarFeed, User, UserTask
 from app.schemas.calendar import CalendarFeedRead
+from app.security import get_current_user
 
 router = APIRouter(tags=["calendar"])
 
@@ -26,6 +28,12 @@ def _active_feed(db: Session, user_id: uuid.UUID) -> CalendarFeed | None:
     )
 
 
+def _check_own(user_id: uuid.UUID, user: User) -> None:
+    """404 if the user_id in the URL is not the logged-in user (we do not tell who exists)."""
+    if user_id != user.id:
+        raise HTTPException(status_code=404, detail="User not found")
+
+
 def _feed_url(request: Request, token: str) -> str:
     """Full URL of the feed, with the address the API is running on (localhost now, Azure later)."""
     return str(request.url_for("get_calendar_feed", token=token))
@@ -33,11 +41,16 @@ def _feed_url(request: Request, token: str) -> str:
 
 @router.post("/users/{user_id}/calendar-feed", response_model=CalendarFeedRead)
 def create_calendar_feed(
-    user_id: uuid.UUID, request: Request, db: Session = Depends(get_db)
+    user_id: uuid.UUID,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> CalendarFeedRead:
-    """Return the user's secret calendar link; creates one if she has none yet. 404 if no user."""
-    if db.get(User, user_id) is None:
-        raise HTTPException(status_code=404, detail="User not found")
+    """Return the user's secret calendar link; creates one if she has none yet.
+
+    401 without login, 404 if user_id is not the logged-in user.
+    """
+    _check_own(user_id, user)
 
     feed = _active_feed(db, user_id)
     if feed is None:
@@ -49,11 +62,17 @@ def create_calendar_feed(
 
 
 @router.delete("/users/{user_id}/calendar-feed", status_code=204)
-def revoke_calendar_feed(user_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
+def revoke_calendar_feed(
+    user_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
     """Revoke the link (e.g. when it was shared by mistake); the calendar stops updating.
 
-    A new POST then creates a new link. 404 if the user has no active link.
+    A new POST then creates a new link. 401 without login, 404 if user_id is not the
+    logged-in user or if she has no active link.
     """
+    _check_own(user_id, user)
     feed = _active_feed(db, user_id)
     if feed is None:
         raise HTTPException(status_code=404, detail="No active calendar feed")

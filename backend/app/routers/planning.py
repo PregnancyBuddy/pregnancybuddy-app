@@ -1,4 +1,7 @@
-"""Planning endpoints: pregnancy week, week info (later: tasks, reminders)."""
+"""Planning endpoints: pregnancy week and week info.
+
+Login needed: only the owner of the pregnancy (404 for someone else's).
+"""
 import uuid
 from datetime import date
 
@@ -16,6 +19,7 @@ from app.planning import (
     trimester,
 )
 from app.schemas.planning import PregnancyWeek, PregnancyWeekInfo
+from app.security import get_current_user
 
 router = APIRouter(prefix="/pregnancies", tags=["planning"])
 
@@ -23,10 +27,10 @@ router = APIRouter(prefix="/pregnancies", tags=["planning"])
 # --- Helpers shared by the endpoints below -------------------------------------
 
 
-def _get_pregnancy(db: Session, pregnancy_id: uuid.UUID) -> Pregnancy:
-    """Load the pregnancy or answer 404."""
+def _get_pregnancy(db: Session, pregnancy_id: uuid.UUID, user: User) -> Pregnancy:
+    """Load the pregnancy of the logged-in user, or answer 404 (also when it is not hers)."""
     pregnancy = db.get(Pregnancy, pregnancy_id)
-    if pregnancy is None:
+    if pregnancy is None or pregnancy.user_id != user.id:
         raise HTTPException(status_code=404, detail="Pregnancy not found")
     return pregnancy
 
@@ -52,13 +56,18 @@ def _get_week(due_date: date, today: date) -> int:
 
 
 @router.get("/{pregnancy_id}/week", response_model=PregnancyWeek)
-def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)) -> PregnancyWeek:
+def get_pregnancy_week(
+    pregnancy_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> PregnancyWeek:
     """Return the current pregnancy week, trimester and progress.
 
     Uses due_date, or calculates it from last_period_date.
-    404 if the pregnancy does not exist, 422 if it has no dates or has not started yet.
+    401 without login, 404 if the pregnancy does not exist or is not hers,
+    422 if it has no dates or has not started yet.
     """
-    pregnancy = _get_pregnancy(db, pregnancy_id)
+    pregnancy = _get_pregnancy(db, pregnancy_id, user)
     due_date = _get_due_date(pregnancy)
     today = date.today()
     week = _get_week(due_date, today)
@@ -76,20 +85,22 @@ def get_pregnancy_week(pregnancy_id: uuid.UUID, db: Session = Depends(get_db)) -
 
 @router.get("/{pregnancy_id}/week-info", response_model=PregnancyWeekInfo)
 def get_pregnancy_week_info(
-    pregnancy_id: uuid.UUID, db: Session = Depends(get_db)
+    pregnancy_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> PregnancyWeekInfo:
     """Return the info for the current week (baby size, baby text, body text).
 
     The texts are in the language of the user (nl or fr). If there is no text
     in that language yet, we fall back to Dutch, because nl is written first.
-    404 if the pregnancy does not exist or if there is no info for this week yet.
+    401 without login. 404 if the pregnancy does not exist or is not hers,
+    or if there is no info for this week yet.
     """
-    pregnancy = _get_pregnancy(db, pregnancy_id)
+    pregnancy = _get_pregnancy(db, pregnancy_id, user)
     week = _get_week(_get_due_date(pregnancy), date.today())
 
-    # Language of the user who owns the pregnancy; "nl" if unknown.
-    user = db.get(User, pregnancy.user_id)
-    language = user.language if user and user.language else "nl"
+    # Language of the logged-in user (she owns the pregnancy); "nl" if unknown.
+    language = user.language or "nl"
 
     # Try the user's language first, then Dutch as fallback.
     info = None

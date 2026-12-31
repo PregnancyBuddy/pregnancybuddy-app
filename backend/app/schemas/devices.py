@@ -9,10 +9,9 @@ from pydantic import BaseModel, Field
 class DeviceRegister(BaseModel):
     """Body of POST /devices: the app sends its Expo push token after login.
 
-    The user_id is sent in the request for now; after the login it comes from the token.
+    The user comes from the login token, not from the body.
     """
 
-    user_id: uuid.UUID
     push_token: str = Field(
         max_length=255,
         pattern=r"^Expo(nent)?PushToken\[.+\]$",  # the format Expo gives to the app

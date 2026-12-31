@@ -18,6 +18,11 @@ from app.tasks import generate_user_tasks, tasks_to_create
 
 client = TestClient(app)
 
+
+def log_in(user: User) -> None:
+    """Send the login token of this user with every request of this test (reset after the test)."""
+    client.headers["Authorization"] = f"Bearer {create_access_token(user)}"
+
 # Due date 1 June 2027 -> pregnancy started 25 August 2026.
 DUE_DATE = date(2027, 6, 1)
 
@@ -108,7 +113,7 @@ def test_generate_user_tasks_saves_tasks_once():
 
 @pytest.fixture
 def pregnancy_with_tasks():
-    """Saved user + pregnancy (week 14) + 2 rules + their tasks; all deleted after the test."""
+    """Saved user + pregnancy (week 14) + 2 rules + their tasks, logged in; all deleted after the test."""
     with SessionLocal() as db:
         user = User(
             id=uuid.uuid4(),
@@ -141,9 +146,11 @@ def pregnancy_with_tasks():
             ))
         db.commit()
         ids = (user.id, pregnancy.id, late_rule.id, next_rule.id)
+        log_in(user)
 
     yield ids[1]
 
+    client.headers.pop("Authorization", None)
     user_id, pregnancy_id, *rule_ids = ids
     with SessionLocal() as db:
         db.delete(db.get(Pregnancy, pregnancy_id))  # the database deletes its tasks (CASCADE)
@@ -164,8 +171,8 @@ def test_list_tasks_sorted_by_deadline(pregnancy_with_tasks):
     assert tasks[1]["overdue"] is False
 
 
-def test_list_tasks_unknown_pregnancy_gives_404():
-    response = client.get(f"/pregnancies/{uuid.uuid4()}/tasks")
+def test_list_tasks_unknown_pregnancy_gives_404(make_account):
+    response = client.get(f"/pregnancies/{uuid.uuid4()}/tasks", headers=make_account().headers)
     assert response.status_code == 404
 
 
@@ -183,9 +190,68 @@ def test_tick_and_untick_task(pregnancy_with_tasks):
     assert unticked.json()["done_at"] is None
 
 
-def test_update_unknown_task_gives_404():
-    response = client.patch(f"/tasks/{uuid.uuid4()}", json={"done": True})
+def test_update_unknown_task_gives_404(make_account):
+    response = client.patch(f"/tasks/{uuid.uuid4()}", json={"done": True}, headers=make_account().headers)
     assert response.status_code == 404
+
+
+# --- PATCH /tasks/{id}: hide, postpone, other date (screen V04) --------------------
+
+
+def first_task(pregnancy_id) -> dict:
+    return client.get(f"/pregnancies/{pregnancy_id}/tasks").json()[0]
+
+
+def test_hide_task_and_put_it_back(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    assert task["hidden"] is False
+
+    response = client.patch(f"/tasks/{task['id']}", json={"hidden": True})
+    assert response.status_code == 200
+    assert response.json()["hidden"] is True
+    assert response.json()["done"] is False  # the other fields do not change
+    assert first_task(pregnancy_with_tasks)["hidden"] is True  # still in the list
+
+    assert client.patch(f"/tasks/{task['id']}", json={"hidden": False}).json()["hidden"] is False
+
+
+def test_postpone_task_and_stop_postponing(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    day = (date.today() + timedelta(days=3)).isoformat()
+
+    postponed = client.patch(f"/tasks/{task['id']}", json={"snoozed_until": day}).json()
+    assert postponed["snoozed_until"] == day
+    assert postponed["deadline"] == task["deadline"]  # "later" does not move the deadline
+
+    again = client.patch(f"/tasks/{task['id']}", json={"snoozed_until": None})
+    assert again.status_code == 200
+    assert again.json()["snoozed_until"] is None
+
+
+def test_other_date_changes_the_deadline(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    assert task["overdue"] is True
+    day = (date.today() + timedelta(days=10)).isoformat()
+
+    changed = client.patch(f"/tasks/{task['id']}", json={"deadline": day}).json()
+    assert changed["deadline"] == day
+    assert changed["overdue"] is False
+
+
+def test_done_at_stays_when_another_field_changes(pregnancy_with_tasks):
+    task = first_task(pregnancy_with_tasks)
+    done_at = client.patch(f"/tasks/{task['id']}", json={"done": True}).json()["done_at"]
+
+    changed = client.patch(f"/tasks/{task['id']}", json={"hidden": True}).json()
+    assert changed["done"] is True
+    assert changed["done_at"] == done_at
+
+
+@pytest.mark.parametrize("body", [{}, {"done": None}, {"hidden": None}, {"deadline": None}])
+def test_empty_change_gives_422(pregnancy_with_tasks, body):
+    task = first_task(pregnancy_with_tasks)
+    assert client.patch(f"/tasks/{task['id']}", json=body).status_code == 422
+    assert first_task(pregnancy_with_tasks) == task  # nothing changed
 
 
 # --- POST /pregnancies creates the tasks at once ---------------------------------
@@ -219,7 +285,9 @@ def test_create_pregnancy_also_creates_tasks():
         assert response.status_code == 201
         pregnancy_id = response.json()["id"]
 
-        tasks = client.get(f"/pregnancies/{pregnancy_id}/tasks").json()
+        tasks = client.get(
+            f"/pregnancies/{pregnancy_id}/tasks", headers={"Authorization": f"Bearer {token}"}
+        ).json()
         assert any(t["week_to"] == 32 and t["week_from"] == 30 for t in tasks)
     finally:
         with SessionLocal() as db:

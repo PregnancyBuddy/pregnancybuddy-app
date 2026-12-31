@@ -15,13 +15,19 @@ from fastapi.testclient import TestClient
 from app.database import SessionLocal
 from app.main import app
 from app.models import Pregnancy, Source, User, WeekInfo
+from app.security import create_access_token
 
 client = TestClient(app)
 
 
+def log_in(user: User) -> None:
+    """Send the login token of this user with every request of this test (reset after the test)."""
+    client.headers["Authorization"] = f"Bearer {create_access_token(user)}"
+
+
 @pytest.fixture
 def make_pregnancy():
-    """Create a test user + pregnancy; everything is deleted after the test."""
+    """Create a test user + pregnancy and log in as her; everything is deleted after the test."""
     created = []
 
     def _make(due_date=None, last_period_date=None, language="nl"):
@@ -47,10 +53,12 @@ def make_pregnancy():
             db.add(pregnancy)
             db.commit()
             created.append((user.id, pregnancy.id))
+            log_in(user)
             return pregnancy.id
 
     yield _make
 
+    client.headers.pop("Authorization", None)
     with SessionLocal() as db:
         for user_id, pregnancy_id in created:
             db.delete(db.get(Pregnancy, pregnancy_id))
@@ -99,13 +107,13 @@ def test_week_endpoint_uses_last_period_date(make_pregnancy):
     assert response.json()["due_date"] == (last_period + timedelta(days=280)).isoformat()
 
 
-def test_week_endpoint_unknown_id_gives_404():
-    response = client.get(f"/pregnancies/{uuid.uuid4()}/week")
+def test_week_endpoint_unknown_id_gives_404(make_account):
+    response = client.get(f"/pregnancies/{uuid.uuid4()}/week", headers=make_account().headers)
     assert response.status_code == 404
 
 
-def test_week_endpoint_invalid_id_gives_422():
-    response = client.get("/pregnancies/not-a-uuid/week")
+def test_week_endpoint_invalid_id_gives_422(make_account):
+    response = client.get("/pregnancies/not-a-uuid/week", headers=make_account().headers)
     assert response.status_code == 422
 
 
@@ -211,8 +219,8 @@ def test_week_info_without_info_gives_404(make_pregnancy):
     assert response.json()["detail"] == f"No week info for week {WEEK_INFO_WEEK} yet"
 
 
-def test_week_info_unknown_pregnancy_gives_404():
-    response = client.get(f"/pregnancies/{uuid.uuid4()}/week-info")
+def test_week_info_unknown_pregnancy_gives_404(make_account):
+    response = client.get(f"/pregnancies/{uuid.uuid4()}/week-info", headers=make_account().headers)
     assert response.status_code == 404
 
 
