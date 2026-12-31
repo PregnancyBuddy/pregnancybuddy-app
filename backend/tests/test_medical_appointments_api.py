@@ -192,3 +192,58 @@ def test_change_and_delete_only_for_the_owner(owner, stranger):
         assert client.patch(path, json={"title": "Spion"}, headers=headers).status_code == expected
         assert client.delete(path, headers=headers).status_code == expected
     assert client.get(appointments_path(owner), headers=owner.headers).json() == [created]  # nothing changed
+
+
+# --- Endpoints: questions ---------------------------------------------------------
+
+
+def questions_path(owner: Owner) -> str:
+    return f"/pregnancies/{owner.pregnancy_id}/questions"
+
+
+def add_question(owner: Owner, text: str = "Is mijn bloeddruk goed?") -> dict:
+    response = client.post(questions_path(owner), json={"text": text}, headers=owner.headers)
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_questions_are_listed_the_oldest_first(owner):
+    first = add_question(owner)
+    second = add_question(owner, "  Mag ik nog sporten?  ")
+    assert first["asked"] is False
+    assert second["text"] == "Mag ik nog sporten?"
+    assert client.get(questions_path(owner), headers=owner.headers).json() == [first, second]
+
+
+def test_mark_question_as_asked_and_change_the_text(owner):
+    question = add_question(owner)
+    path = f"/questions/{question['id']}"
+
+    asked = client.patch(path, json={"asked": True}, headers=owner.headers).json()
+    assert asked == {**question, "asked": True}  # the text does not change
+    changed = client.patch(path, json={"text": "Mag ik vliegen?"}, headers=owner.headers).json()
+    assert changed == {**question, "asked": True, "text": "Mag ik vliegen?"}
+
+
+def test_wrong_question_gives_422(owner):
+    assert client.post(questions_path(owner), json={"text": "  "}, headers=owner.headers).status_code == 422
+    path = f"/questions/{add_question(owner)['id']}"
+    assert client.patch(path, json={}, headers=owner.headers).status_code == 422
+
+
+def test_delete_question(owner):
+    path = f"/questions/{add_question(owner)['id']}"
+    assert client.delete(path, headers=owner.headers).status_code == 204
+    assert client.get(questions_path(owner), headers=owner.headers).json() == []
+    assert client.delete(path, headers=owner.headers).status_code == 404  # already gone
+
+
+def test_questions_only_for_the_owner(owner, stranger):
+    question = add_question(owner)
+    path = f"/questions/{question['id']}"
+    for headers, expected in ((None, 401), (stranger, 404)):
+        assert client.get(questions_path(owner), headers=headers).status_code == expected
+        assert client.post(questions_path(owner), json={"text": "Spion"}, headers=headers).status_code == expected
+        assert client.patch(path, json={"asked": True}, headers=headers).status_code == expected
+        assert client.delete(path, headers=headers).status_code == expected
+    assert client.get(questions_path(owner), headers=owner.headers).json() == [question]  # nothing changed
