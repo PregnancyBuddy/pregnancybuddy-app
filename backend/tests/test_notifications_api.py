@@ -3,7 +3,7 @@
 Real database: run inside Docker. make_account deletes the users and all their data again.
 """
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
@@ -82,3 +82,41 @@ def test_reminder_gives_the_task_but_not_its_title(make_account):
             db.query(UserTask).filter_by(task_rule_id=rule_id).delete()  # also deletes the notification
             db.query(TaskRule).filter_by(id=rule_id).delete()
             db.commit()
+
+
+# --- Mark as read -----------------------------------------------------------------
+
+
+def read_at(notification_id: str) -> datetime | None:
+    with SessionLocal() as db:
+        return db.get(Notification, uuid.UUID(notification_id)).read_at
+
+
+def test_mark_as_read_needs_login():
+    assert client.post(f"{PATH}/read").status_code == 401
+
+
+def test_all_my_notifications_become_read(make_account):
+    account = make_account()
+    add_notification(account.id)
+    add_notification(account.id, days_ago=2)
+
+    assert client.post(f"{PATH}/read", headers=account.headers).status_code == 204
+    assert [n["read"] for n in client.get(PATH, headers=account.headers).json()] == [True, True]
+
+    add_notification(account.id)  # a new one after reading is unread again
+    assert [n["read"] for n in client.get(PATH, headers=account.headers).json()] == [False, True, True]
+
+
+def test_other_users_future_and_already_read_ones_do_not_change(make_account):
+    mine, other = make_account(), make_account()
+    first_read = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+    already_read = add_notification(mine.id, read_at=first_read)
+    tomorrow = add_notification(mine.id, days_ago=-1)
+    of_other = add_notification(other.id)
+
+    client.post(f"{PATH}/read", headers=mine.headers)
+
+    assert read_at(already_read) == first_read
+    assert read_at(tomorrow) is None
+    assert read_at(of_other) is None

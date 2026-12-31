@@ -1,13 +1,14 @@
 """The notifications of the logged-in user, for the bell in the app (screen V09).
 
-GET /me/notifications  -> the list, the newest first
+GET  /me/notifications       -> the list, the newest first
+POST /me/notifications/read  -> mark all of them as read (she opened the list)
 
 The rows are made by the daily job (task reminders, app/reminders.py) and by
 POST /help-requests (a new request for a helper). They are deleted after 30 days (app/privacy.py).
 """
-from datetime import date
+from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Query, Session
 
 from app.database import get_db
@@ -49,3 +50,15 @@ def list_notifications(
         )
         for n in notifications
     ]
+
+
+@router.post("/me/notifications/read", status_code=status.HTTP_204_NO_CONTENT)
+def mark_notifications_read(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> Response:
+    """Mark all her notifications as read; the first time of reading is kept. 401 without login."""
+    _my_notifications(db, user).filter(Notification.read_at.is_(None)).update(
+        {"read_at": datetime.now(timezone.utc)}, synchronize_session=False
+    )
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
