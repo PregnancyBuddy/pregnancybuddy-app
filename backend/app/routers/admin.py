@@ -1,6 +1,7 @@
 """Endpoints for the admin dashboard. Every endpoint here needs a login with the role admin.
 
 GET /admin/buddies  -> the helpers with their vzw, e.g. those who still wait for recognition
+GET /admin/stats    -> the numbers of the dashboard (only counts)
 
 Recognising a helper is PATCH /buddies/{id}/recognize (app/routers/buddies.py).
 Privacy: never show names, addresses or health data of pregnant women here.
@@ -8,9 +9,10 @@ Privacy: never show names, addresses or health data of pregnant women here.
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session, joinedload
 
+from app.admin_stats import admin_stats
 from app.database import get_db
 from app.models import BuddyProfile, User
-from app.schemas.admin import AdminBuddyRead
+from app.schemas.admin import AdminBuddyRead, AdminStats
 from app.security import get_current_user, require_role
 
 
@@ -47,3 +49,9 @@ def list_all_buddies(recognized: bool | None = None, db: Session = Depends(get_d
         )
         for profile in query.order_by(User.created_at, BuddyProfile.id)
     ]
+
+
+@router.get("/stats", response_model=AdminStats)
+def get_stats(db: Session = Depends(get_db)) -> AdminStats:
+    """Return the numbers of the dashboard. Only counts, no personal data."""
+    return admin_stats(db)
