@@ -16,6 +16,13 @@ export default function MeldingenScherm() {
   const gekozen =
     meldingen.find((m) => m.id === gekozenId) ?? meldingen.find((m) => m.status === 'open') ?? meldingen[0];
 
+  /** Houdt de melding gekozen na een actie, zodat je het resultaat ziet in plaats van meteen de volgende open melding. */
+  function doe(actie: (id: string) => void) {
+    if (!gekozen) return;
+    setGekozenId(gekozen.id);
+    actie(gekozen.id);
+  }
+
   return (
     <BeheerPagina titel="Meldingen" ondertitel="Meldingen over buddy's en over taken in de app.">
       <View style={styles.rij}>
@@ -29,9 +36,9 @@ export default function MeldingenScherm() {
               key={gekozen.id}
               melding={gekozen}
               taken={data.taken}
-              onBlokkeer={() => blokkeerBuddy(gekozen.id)}
-              onWaarschuw={() => stuurWaarschuwing(gekozen.id)}
-              onSluit={() => sluitMelding(gekozen.id)}
+              onBlokkeer={() => doe(blokkeerBuddy)}
+              onWaarschuw={() => doe(stuurWaarschuwing)}
+              onSluit={() => doe(sluitMelding)}
             />
           </View>
         ) : null}
