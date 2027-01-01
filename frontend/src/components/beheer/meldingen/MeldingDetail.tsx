@@ -1,5 +1,6 @@
 /** Detail van één melding rechts op het scherm, met de acties van de beheerder. */
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ArrowRight, Ban, Flag, TriangleAlert } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -21,6 +22,8 @@ type MeldingDetailProps = {
 export function MeldingDetail({ melding, taken, onBlokkeer, onWaarschuw, onSluit }: MeldingDetailProps) {
   const taak = taakVanMelding(melding, taken);
   const open = melding.status === 'open';
+  // Blokkeren is zwaar: eerst vragen of het echt de bedoeling is.
+  const [bevestig, setBevestig] = useState(false);
 
   return (
     <BeheerKaart>
@@ -46,11 +49,21 @@ export function MeldingDetail({ melding, taken, onBlokkeer, onWaarschuw, onSluit
         <Rij label="Gemeld door" waarde={melding.gemeldDoor ?? 'Anoniem'} />
       </View>
 
-      {open ? (
+      {open && bevestig && melding.onderwerp === 'buddy' ? (
+        <View style={styles.bevestig}>
+          <Text style={styles.bevestigTekst}>
+            {melding.buddy} blokkeren? De buddy kan dan geen hulp meer aanbieden.
+          </Text>
+          <View style={styles.acties}>
+            <BeheerKnop titel="Ja, blokkeren" variant="gevaar" onPress={onBlokkeer} />
+            <BeheerKnop titel="Annuleren" variant="rand" onPress={() => setBevestig(false)} />
+          </View>
+        </View>
+      ) : open ? (
         <View style={styles.acties}>
           {melding.onderwerp === 'buddy' ? (
             <>
-              <BeheerKnop titel="Buddy blokkeren" variant="gevaar" icoon={Ban} onPress={onBlokkeer} />
+              <BeheerKnop titel="Buddy blokkeren" variant="gevaar" icoon={Ban} onPress={() => setBevestig(true)} />
               <BeheerKnop
                 titel={melding.gewaarschuwd ? 'Waarschuwing gestuurd' : 'Waarschuwing sturen'}
                 variant="rand"
@@ -144,6 +157,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  bevestig: {
+    gap: 12,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: badgeKleuren.rood.achtergrond,
+  },
+  bevestigTekst: {
+    fontFamily: lettertypen.tekstHalfvet,
+    fontSize: 14,
+    color: badgeKleuren.rood.tekst,
   },
   afgesloten: {
     fontFamily: lettertypen.tekstMedium,

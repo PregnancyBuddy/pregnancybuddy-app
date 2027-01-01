@@ -25,6 +25,8 @@ export default function MeldingenScherm() {
         {gekozen && data ? (
           <View style={styles.detail}>
             <MeldingDetail
+              // Een andere melding kiezen begint opnieuw, zonder open bevestiging.
+              key={gekozen.id}
               melding={gekozen}
               taken={data.taken}
               onBlokkeer={() => blokkeerBuddy(gekozen.id)}
