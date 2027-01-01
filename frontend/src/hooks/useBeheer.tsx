@@ -3,7 +3,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { naarIso, vandaag } from '@/utils/datum';
 
-import { haalBeheerData, type BeheerData, type Erkenning } from '@/services/beheerder';
+import { haalBeheerData, type BeheerData, type Erkenning, type Melding } from '@/services/beheerder';
 import { telDashboard } from '@/utils/beheerDashboard';
 
 type BeheerWaarde = {
@@ -17,6 +17,11 @@ type BeheerWaarde = {
   /** Buddy erkennen. TODO backend: de activatiecode echt mailen. */
   keurBuddyGoed: (id: string) => void;
   weigerBuddy: (id: string) => void;
+  /** Sluit de melding af en blokkeert de buddy. TODO backend: de buddy echt blokkeren. */
+  blokkeerBuddy: (meldingId: string) => void;
+  /** De melding blijft open, maar de buddy krijgt een waarschuwing. TODO backend: echt versturen. */
+  stuurWaarschuwing: (meldingId: string) => void;
+  sluitMelding: (meldingId: string) => void;
 };
 
 const BeheerContext = createContext<BeheerWaarde | null>(null);
@@ -53,6 +58,21 @@ export function BeheerProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  /** Past één melding aan, met een regel in de recente activiteit. */
+  function wijzigMelding(id: string, wijziging: Partial<Melding>, actie: string) {
+    setData((oud) => {
+      if (!oud) return oud;
+      const melding = oud.meldingen.find((m) => m.id === id);
+      if (!melding) return oud;
+      const over = melding.onderwerp === 'buddy' ? melding.buddy : melding.titel;
+      return {
+        ...oud,
+        activiteit: [{ id: `${id}-${actie}`, datum: naarIso(vandaag()), wie: 'Beheerder', actie, over }, ...oud.activiteit],
+        meldingen: oud.meldingen.map((m) => (m.id === id ? ({ ...m, ...wijziging } as Melding) : m)),
+      };
+    });
+  }
+
   const waarde: BeheerWaarde = {
     data,
     fout,
@@ -60,6 +80,10 @@ export function BeheerProvider({ children }: { children: ReactNode }) {
     zetGebeld: (id, gebeld) => wijzigErkenning(id, { bijVzwBevestigd: gebeld }),
     keurBuddyGoed: (id) => wijzigErkenning(id, { status: 'erkend' }, 'Keurde een buddy goed'),
     weigerBuddy: (id) => wijzigErkenning(id, { status: 'geweigerd' }, 'Weigerde een buddy'),
+    blokkeerBuddy: (id) =>
+      wijzigMelding(id, { status: 'afgesloten', uitkomst: 'buddy_geblokkeerd' }, 'Blokkeerde een buddy'),
+    stuurWaarschuwing: (id) => wijzigMelding(id, { gewaarschuwd: true }, 'Stuurde een waarschuwing'),
+    sluitMelding: (id) => wijzigMelding(id, { status: 'afgesloten', uitkomst: 'afgesloten' }, 'Sloot een melding af'),
   };
 
   return <BeheerContext value={waarde}>{children}</BeheerContext>;

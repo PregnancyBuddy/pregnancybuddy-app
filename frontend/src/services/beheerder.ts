@@ -26,6 +26,10 @@ type MeldingBasis = {
   datum: string;
   dringend: boolean;
   status: 'open' | 'afgesloten';
+  /** Hoe de beheerder de melding afsloot. */
+  uitkomst?: 'buddy_geblokkeerd' | 'afgesloten';
+  /** De buddy kreeg al een waarschuwing voor deze melding. */
+  gewaarschuwd?: boolean;
 };
 
 /** Een melding gaat over een buddy of over een taak. */
