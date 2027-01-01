@@ -46,7 +46,7 @@ export function DataTable<Rij>({
             ))}
           </View>
           {rijen.map((rij) => (
-            <View key={sleutel(rij)} role="row" style={styles.rij}>
+            <View key={sleutel(rij)} role="row" testID={`rij-${sleutel(rij)}`} style={styles.rij}>
               {kolommen.map((k) => {
                 const inhoud = k.toon(rij);
                 return (
